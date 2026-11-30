@@ -21,7 +21,6 @@ import json
 
 import numpy as np
 import pandas as pd
-import xgboost as xgb
 
 from .config import CITIES, RESULTS
 
@@ -39,6 +38,7 @@ COLUMNS = ["baseline_week_mw", "typical_hour_mw", *[f"{g.lower().replace(' ', '_
 def explain(model, inputs, baseline_mw):
     """One row per hour: the baseline week, the typical hour and each group's share, in MW. The row sums to
     the forecast."""
+    import xgboost as xgb  # here, so the website build can read GROUPS without the model's libraries
     names = list(inputs.columns)
     covered = [f for features in GROUPS.values() for f in features]
     if sorted(covered) != sorted(names):
