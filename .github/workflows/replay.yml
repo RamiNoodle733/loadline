@@ -1,0 +1,53 @@
+name: Replay a brief
+
+# Writes the brief a past day would have gotten, using only what existed at that day's deadline
+# (10:00 Central the day before), and saves it to briefs/replays/. Run it from the Actions tab.
+
+on:
+  workflow_dispatch:
+    inputs:
+      day:
+        description: "Past day to replay, as YYYY-MM-DD (for example 2026-07-22)"
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: nightly
+  cancel-in-progress: false
+
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - uses: actions/cache/restore@v6
+        with:
+          path: data/raw/eia
+          key: eia-${{ github.run_id }}
+          restore-keys: eia-
+      - uses: actions/cache@v6
+        with:
+          path: data/raw/models
+          key: embedding-model-bge-small-en-v1.5
+      - run: pip install -e .
+      - name: Write the brief for that day
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          DAY: ${{ inputs.day }}
+        run: python -m loadline.brief --day "$DAY"
+      - name: Publish
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ -d briefs ]; then git add briefs; fi
+          if git diff --cached --quiet; then echo "Nothing new to publish"; exit 0; fi
+          git commit -m "Replay brief for ${DAY}"
+          git pull --rebase
+          git push
+        env:
+          DAY: ${{ inputs.day }}

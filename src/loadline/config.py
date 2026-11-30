@@ -8,6 +8,9 @@ PROCESSED = ROOT / "data" / "processed"
 RESULTS = ROOT / "results"
 FORECASTS = ROOT / "forecasts"          # one file per forecast day, published by the nightly job
 TRACK_RECORD = ROOT / "track_record"    # how every published forecast turned out
+BRIEFS = ROOT / "briefs"                # the agent's plain-English brief for each forecast day
+RAW_NWS = ROOT / "data" / "raw" / "nws"         # National Weather Service forecast discussions
+MODEL_CACHE = ROOT / "data" / "raw" / "models"  # the small text-embedding model used for search
 
 TZ = "America/Chicago"  # ERCOT's operating days run on Central time
 FIRST_DAY = "2024-01-01"
@@ -35,3 +38,12 @@ DEMAND_LAG_HOURS = (48, 168)  # same hour 2 days earlier, same hour 1 week earli
 # The live model's settings, frozen from the backtest's 2025 tuning (python -m loadline.backtest).
 MODEL_VERSION = "v2"
 LIVE_MODEL = {"max_depth": 4, "n_estimators": 1000, "recency_half_life_days": None}
+
+# The briefing agent (python -m loadline.brief).
+AGENT_MODEL = "claude-opus-5-5"
+AGENT_EFFORT = "high"
+AGENT_MAX_MODEL_CALLS = 12   # hard stop for the tool loop
+AGENT_MAX_REVISIONS = 2      # times the number checker can send a draft back
+
+# NWS forecast offices covering the four cities.
+NWS_OFFICES = {"FWD": "Dallas/Fort Worth", "HGX": "Houston/Galveston", "EWX": "Austin/San Antonio"}

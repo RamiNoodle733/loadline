@@ -1,0 +1,145 @@
+"""Write the plain-English brief for a forecast day: python -m loadline.brief
+
+  python -m loadline.brief                     brief for tomorrow (the nightly job runs this)
+  python -m loadline.brief --day 2026-07-22    replay a past day using only what existed at its deadline
+  python -m loadline.brief --show-context      print what the agent would read; no model call, no key needed
+
+The agent works under the forecast's rule: it sees only what existed at 10:00 Central on day D-1.
+Needs ANTHROPIC_API_KEY. Without it the brief is skipped and the nightly job carries on.
+"""
+import argparse
+import json
+import os
+from datetime import datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
+
+import pandas as pd
+
+from . import eia, live, weather
+from .agent import facts as fact_sheet
+from .agent import workflow
+from .agent.discussions import Library
+from .agent.tools import Toolbox
+from .config import AGENT_MODEL, BRIEFS, FORECASTS, TZ
+
+
+def load_dotenv(path=None):
+    """Read KEY=VALUE lines from a local .env file (git ignores it), without overriding real settings."""
+    from .config import ROOT
+    path = path or ROOT / ".env"
+    if path.exists():
+        for line in path.read_text(encoding="utf-8").splitlines():
+            key, sep, value = line.strip().partition("=")
+            if sep and key and not key.startswith("#"):
+                os.environ.setdefault(key.strip(), value.strip().strip('"').strip("'"))
+
+
+def deadline(day):
+    """10:00 Central on day D-1, in UTC: the forecast's deadline, and the agent's."""
+    day_before = pd.Timestamp(day) - pd.Timedelta(days=1)
+    return (day_before + pd.Timedelta(hours=10)).tz_localize(TZ).tz_convert("UTC")
+
+
+def prepare(day, forecast, demand, weather_frame, use_embeddings=True):
+    rows = fact_sheet.context_rows(day, demand, weather_frame)
+    daily = fact_sheet.daily_table(rows)
+    backtest = fact_sheet.backtest_daily(day)
+    sheet = fact_sheet.fact_sheet(day, forecast, rows, daily, backtest, fact_sheet.live_scores(day))
+    library = Library.load(min(deadline(day), pd.Timestamp.now(tz="UTC")), use_embeddings=use_embeddings)
+    sheet["forecast_discussions_available"] = library.sources()
+    return sheet, Toolbox(day, forecast, rows, daily, backtest, library, sheet), library
+
+
+def render(sheet, state):
+    forecast, weather_ = sheet["loadline_forecast"], sheet["weather_forecast"]
+    verified = state["status"] == "verified"
+    lines = [f"# Loadline brief: {sheet['day_label']}", ""]
+    lines += [state["draft"], ""] if verified else [
+        "_The written brief didn't pass the number check, so only the forecast numbers are shown._", ""]
+    lines += ["| Tomorrow | |", "|---|---|",
+              f"| Forecast peak | {forecast['peak_gw']} GW, {forecast['peak_hour']} Central |",
+              f"| Forecast low | {forecast['low_gw']} GW, {forecast['low_hour']} Central |",
+              f"| Texas high / low | {weather_['texas_high_f']}°F / {weather_['texas_low_f']}°F |", ""]
+    if verified:
+        lines.append(f"All {state['report']['numbers_checked']} numbers in the brief were checked against "
+                     "the forecast data before publishing.")
+    lines.append(f"Written by Claude ({state.get('served_by') or AGENT_MODEL}) from Loadline's forecast, "
+                 "which was issued before the day began. Independent project; not affiliated with ERCOT.")
+    return "\n".join(lines) + "\n"
+
+
+def record(sheet, state):
+    return {
+        "day": sheet["day"],
+        "written_at_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "model": state.get("served_by") or AGENT_MODEL,
+        "status": state["status"],
+        "numbers_checked": state["report"].get("numbers_checked"),
+        "revisions": state["revisions"],
+        "brief": state["draft"] if state["status"] == "verified" else None,
+        "rejected_numbers": state["report"].get("unsupported", []),
+        "tool_calls": [{"tool": t["tool"], "input": t["input"], "failed": t["failed"]} for t in state["tool_log"]],
+        "usage": state["usage"],
+        "facts": sheet,
+    }
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Write the plain-English brief for a forecast day.")
+    parser.add_argument("--day", help="replay this past day instead of writing tomorrow's brief")
+    parser.add_argument("--skip-download", action="store_true", help="use the data already on disk")
+    parser.add_argument("--show-context", action="store_true", help="print what the agent would read and stop")
+    args = parser.parse_args()
+
+    if not args.skip_download:
+        eia.download()
+        weather.download()
+    demand, weather_frame = eia.load(), weather.load()
+
+    tomorrow = datetime.now(ZoneInfo(TZ)).date() + timedelta(days=1)
+    day = pd.Timestamp(args.day or tomorrow)
+    replay = day.date() < tomorrow
+    published = FORECASTS / f"{day.date()}.json"
+    if published.exists():
+        forecast = json.loads(published.read_text())
+    elif replay or args.show_context:
+        forecast = live.make_forecast(day, demand, weather_frame)
+        if replay:
+            forecast["issued_at_utc"] = deadline(day).isoformat()  # what the forecast would have been then
+    else:
+        print(f"No published forecast for {day.date()} yet, so there's no brief to write.")
+        return
+    if not replay and not args.show_context and (BRIEFS / f"{day.date()}.md").exists():
+        print(f"The brief for {day.date()} is already written.")
+        return
+
+    sheet, toolbox, library = prepare(day, forecast, demand, weather_frame)
+    if library.problems:
+        print("Some forecast discussions were unavailable:", "; ".join(library.problems))
+
+    if args.show_context:
+        print(json.dumps(sheet, indent=1, ensure_ascii=False))
+        print("\nfind_similar_days ->", toolbox.run("find_similar_days", {"count": 5})[0])
+        hits = toolbox.run("search_forecast_discussions", {"query": "temperatures, fronts and heat or cold", "office": "any"})
+        print("\nsearch_forecast_discussions ->", hits[0][:3000])
+        return
+
+    load_dotenv()
+    if not (os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("ANTHROPIC_AUTH_TOKEN")):
+        print("No ANTHROPIC_API_KEY, so the brief was skipped.")
+        return
+    import anthropic
+    state = workflow.run(anthropic.Anthropic(), toolbox, sheet)
+    print(f"Brief for {day.date()}: {state['status']} after {state['model_calls']} model call(s), "
+          f"{len(state['tool_log'])} tool call(s), {state['revisions']} revision(s).")
+
+    folder = BRIEFS / "replays" if replay else BRIEFS
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / f"{day.date()}.md").write_text(render(sheet, state), encoding="utf-8")
+    (folder / f"{day.date()}.json").write_text(json.dumps(record(sheet, state), indent=1, ensure_ascii=False,
+                                                          default=str) + "\n", encoding="utf-8")
+    print(f"Saved {folder.name}/{day.date()}.md")
+
+
+if __name__ == "__main__":
+    main()

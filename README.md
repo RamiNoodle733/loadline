@@ -13,6 +13,46 @@ A GitHub Actions job runs every day, the day before the forecast day. It commits
 Once EIA publishes the actual demand, about a day after the day ends, the forecast is scored in
 [track_record/](track_record/README.md).
 
+## The daily brief
+
+After each forecast is published, an AI agent (Claude, run as a LangGraph workflow) writes a short,
+plain-English brief for the people who run power plants: tomorrow's peak and when it hits, what's
+driving it, how much to trust it, and which hours to watch. Briefs are saved in [briefs/](briefs).
+
+The agent works under the forecast's deadline (10:00 Central the day before) and can use:
+
+- a fact sheet computed by code: the forecast, recent actual demand, the weather forecast, the track record
+- **similar past days**: the days most like tomorrow, how high they peaked, and how far off the forecast was
+- **National Weather Service forecast discussions**: the latest from the Dallas/Fort Worth, Houston and
+  Austin/San Antonio offices issued before the deadline, split into passages and searched with a local
+  embedding model (retrieval-augmented generation)
+- the hourly forecast and each city's weather
+
+**The number rule.** The model writes the words; code supplies the numbers. Every number in a draft has
+to appear in the fact sheet or a tool result. A checker verifies that before anything is published,
+sends a failing draft back with the reason (up to twice), and if it still fails, publishes only the
+forecast table.
+
+```mermaid
+graph TD;
+  start([forecast published]) --> write
+  write -- tool calls --> tools --> write
+  write -- draft --> check
+  check -- a number isn't backed by the data --> write
+  check -- every number checks out --> publish([brief published])
+```
+
+Replay any past day with only what existed at its deadline:
+
+```sh
+python -m loadline.brief --day 2026-07-22 --show-context   # what the agent would read; no API key needed
+python -m loadline.brief --day 2026-07-22                  # writes briefs/replays/2026-07-22.md
+```
+
+Writing a brief needs `ANTHROPIC_API_KEY`; the nightly job reads it from the repository's secrets and
+skips the brief without it. It runs on Claude Opus 5.5, and if a safety check ever declines a request,
+the API retries it on Anthropic's recommended fallback model.
+
 ## Backtest results
 
 Every hour from January 1 to November 28, 2026, forecast as if at 10:00 Central the day before.
@@ -59,3 +99,5 @@ pytest                              # the no-peeking tests
   [EIA-930](https://www.eia.gov/electricity/930-content/about.html) (public domain).
 - Archived weather forecasts: [Open-Meteo](https://open-meteo.com/) Previous Runs API, ECMWF IFS
   model. Weather data by Open-Meteo.com, licensed CC BY 4.0.
+- Forecast discussions: National Weather Service offices FWD, HGX and EWX, retrieved from the
+  [Iowa Environmental Mesonet](https://mesonet.agron.iastate.edu/) archive of NWS text products.
