@@ -53,8 +53,12 @@ def make_forecast(day, demand, weather_frame):
     model = backtest._fit(spec, LIVE_MODEL, train)
     inputs = backtest._inputs(spec, target)
     predicted = target[spec["anchor"]] * (1 + model.predict(inputs))
-    parts = drivers.explain(model, inputs, target[spec["anchor"]])  # what each kind of input contributes
-    return {
+    try:  # what each kind of input contributes; extra, so it must never stop the forecast
+        parts = drivers.for_json(drivers.explain(model, inputs, target[spec["anchor"]]))
+    except Exception as error:
+        print(f"Couldn't split the forecast into its drivers ({error}); publishing it without them.")
+        parts = None
+    forecast = {
         "day": str(day.date()),
         "issued_at_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "model": f"loadline {MODEL_VERSION}",
@@ -67,8 +71,10 @@ def make_forecast(day, demand, weather_frame):
                    "hour_end_central": stamp.tz_convert(TZ).isoformat(),
                    "loadline_mw": round(float(value))}
                   for stamp, value in predicted.items()],
-        "drivers": drivers.for_json(parts),
     }
+    if parts:
+        forecast["drivers"] = parts
+    return forecast
 
 
 def score(demand):
