@@ -6,6 +6,7 @@ evaluation. GitHub Actions rebuilds and publishes it after every nightly run. `-
 resized pictures in site/img from visuals/ and brand/.
 """
 import argparse
+import hashlib
 import html
 import json
 import re
@@ -450,6 +451,12 @@ def build(out):
     leftover = re.findall(r"\{\{\w+\}\}", page)
     if leftover:
         raise SystemExit(f"Template placeholders left unfilled: {leftover}")
+
+    # Stamp each stylesheet and script with a hash of its contents, so a browser that cached an older
+    # version fetches the new one as soon as it changes.
+    for name in ("style.css", "app.js", "js/year.js", "js/emblem.js"):
+        stamp = hashlib.sha1((SITE / name).read_bytes()).hexdigest()[:10]
+        page = page.replace(f'"{name}"', f'"{name}?v={stamp}"')
 
     if out.exists():
         shutil.rmtree(out)
