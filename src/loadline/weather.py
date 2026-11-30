@@ -13,9 +13,9 @@ Weather data by Open-Meteo.com, licensed CC BY 4.0.
 from datetime import date, timedelta
 
 import pandas as pd
-import requests
 
 from .config import CITIES, FIRST_DAY, RAW_WEATHER, WEATHER_MODEL
+from .http import TIMEOUT, session
 
 URL = "https://previous-runs-api.open-meteo.com/v1/forecast"
 VARIABLES = {
@@ -34,14 +34,22 @@ def _chunks(first, last, days=180):
 
 
 def download(last_day=None):
+    """Save each city's archived forecasts. With a saved copy on disk, only the last week is fetched again:
+    a forecast made for a past hour never changes, so older rows are kept as they are."""
     RAW_WEATHER.mkdir(parents=True, exist_ok=True)
     first = date.fromisoformat(FIRST_DAY)
     # Two days past today in UTC covers every hour of tomorrow in Central time.
     last = last_day or date.today() + timedelta(days=2)
+    http = session()
     for city, point in CITIES.items():
+        path = RAW_WEATHER / f"{WEATHER_MODEL}_{city}.csv"
+        saved = pd.read_csv(path) if path.exists() else None
+        begin = first
+        if saved is not None and len(saved):
+            begin = max(first, date.fromisoformat(str(saved["time"].max())[:10]) - timedelta(days=7))
         pieces = []
-        for start, end in _chunks(first, last):
-            response = requests.get(URL, timeout=120, params={
+        for start, end in _chunks(begin, last):
+            response = http.get(URL, timeout=TIMEOUT, params={
                 "latitude": point["lat"],
                 "longitude": point["lon"],
                 "hourly": ",".join(VARIABLES),
@@ -54,7 +62,9 @@ def download(last_day=None):
             response.raise_for_status()
             pieces.append(pd.DataFrame(response.json()["hourly"]))
         frame = pd.concat(pieces, ignore_index=True)
-        frame.to_csv(RAW_WEATHER / f"{WEATHER_MODEL}_{city}.csv", index=False)
+        if saved is not None:
+            frame = pd.concat([saved[saved["time"] < frame["time"].min()], frame], ignore_index=True)
+        frame.to_csv(path, index=False)
         filled = frame["temperature_2m_previous_day2"].notna()
         print(f"Weather {city}: {len(frame):,} hours, 48h-ahead forecast present for "
               f"{filled.sum():,} (from {frame.loc[filled, 'time'].min()})")

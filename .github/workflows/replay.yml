@@ -1,25 +1,26 @@
-name: Replay a brief
+name: Replay briefs
 
-# Writes the brief a past day would have gotten, using only what existed at that day's deadline
+# Writes the brief each past day would have gotten, using only what existed at that day's deadline
 # (10:00 Central the day before), and saves it to briefs/replays/. Run it from the Actions tab.
 
 on:
   workflow_dispatch:
     inputs:
-      day:
-        description: "Past day to replay, as YYYY-MM-DD (for example 2026-07-22)"
+      days:
+        description: "Past days to replay, as YYYY-MM-DD separated by spaces (for example: 2026-07-22 2026-01-26)"
         required: true
 
 permissions:
   contents: write
 
 concurrency:
-  group: nightly
+  group: replay
   cancel-in-progress: false
 
 jobs:
   replay:
     runs-on: ubuntu-latest
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -30,24 +31,37 @@ jobs:
           path: data/raw/eia
           key: eia-${{ github.run_id }}
           restore-keys: eia-
+      - uses: actions/cache/restore@v6
+        with:
+          path: data/raw/weather
+          key: weather-${{ github.run_id }}
+          restore-keys: weather-
       - uses: actions/cache@v6
         with:
           path: data/raw/models
           key: embedding-model-bge-small-en-v1.5
       - run: pip install -e .
-      - name: Write the brief for that day
+      - name: Download the newest data
+        run: python -m loadline.fetch
+      - name: Write the brief for each day
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          DAY: ${{ inputs.day }}
-        run: python -m loadline.brief --day "$DAY"
+          DAYS: ${{ inputs.days }}
+        run: |
+          : > failed.txt
+          for day in $DAYS; do
+            python -m loadline.brief --day "$day" --skip-download || echo "$day" >> failed.txt
+          done
       - name: Publish
+        env:
+          DAYS: ${{ inputs.days }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           if [ -d briefs ]; then git add briefs; fi
           if git diff --cached --quiet; then echo "Nothing new to publish"; exit 0; fi
-          git commit -m "Replay brief for ${DAY}"
-          git pull --rebase
-          git push
-        env:
-          DAY: ${{ inputs.day }}
+          git commit -m "Replay briefs: ${DAYS}"
+          for attempt in 1 2 3; do git pull --rebase && git push && exit 0; sleep 10; done
+          exit 1
+      - name: Report days that failed
+        run: if [ -s failed.txt ]; then echo "These days failed: $(cat failed.txt)"; exit 1; fi

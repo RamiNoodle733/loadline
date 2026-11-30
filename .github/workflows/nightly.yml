@@ -16,6 +16,7 @@ concurrency:
 jobs:
   forecast:
     runs-on: ubuntu-latest
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -26,6 +27,11 @@ jobs:
           path: data/raw/eia
           key: eia-${{ github.run_id }}
           restore-keys: eia-
+      - uses: actions/cache@v6
+        with:
+          path: data/raw/weather
+          key: weather-${{ github.run_id }}
+          restore-keys: weather-
       - uses: actions/cache@v6
         with:
           path: data/raw/models
@@ -48,4 +54,5 @@ jobs:
           if [ -d briefs ]; then git add briefs; fi
           if git diff --cached --quiet; then echo "Nothing new to publish"; exit 0; fi
           git commit -m "Nightly run $(date -u +%Y-%m-%dT%H:%MZ)"
-          git push
+          for attempt in 1 2 3; do git pull --rebase && git push && exit 0; sleep 10; done
+          exit 1

@@ -8,9 +8,9 @@ import csv
 from datetime import date, timedelta
 
 import pandas as pd
-import requests
 
 from .config import RAW_EIA
+from .http import TIMEOUT, session
 
 REVISION_WINDOW = timedelta(days=45)  # EIA keeps revising recent hours, so refresh until then
 
@@ -37,8 +37,7 @@ def _periods(first_year=2024):
 def _fetch_period(year, half):
     url = URL.format(year=year, half=half)
     rows = []
-    with requests.get(url, stream=True, timeout=120,
-                      headers={"User-Agent": "loadline-research/0.1"}) as response:
+    with session().get(url, stream=True, timeout=TIMEOUT) as response:
         if response.status_code == 404:  # EIA hasn't started this file yet
             return None
         response.raise_for_status()
