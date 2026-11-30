@@ -85,6 +85,23 @@ Full numbers, model history and month-by-month results: [results/scorecard.md](r
 
 ![Texas power demand on two real 2026 days](results/two_real_days.png)
 
+## Experiment tracking (MLflow)
+
+With MLflow installed (`uv pip install -e ".[track]"`), the backtest and the AI analyst's evaluation are
+logged as experiments ([src/loadline/tracking.py](src/loadline/tracking.py)):
+
+- **loadline-backtest:** each of the 36 tuning settings (18 per model, scored on July to December 2025)
+  as its own run, so the search can be compared side by side; then the walk-forward result, with the
+  chosen settings as parameters, the scorecard as metrics, each month's average miss as a curve, and the
+  predictions as an artifact.
+- **loadline-agent-eval:** the analyst's number-check pass rate, risk-call accuracy and cost, with one point
+  per replayed brief, so a new prompt or model can be compared with this one.
+
+`python -m loadline.backtest --through 2026-11-28 --results <folder>` logs a run that reproduces
+[results/scorecard.json](results/scorecard.json) exactly.
+
+![MLflow comparing the tuning runs' error and bias](results/mlflow_runs.png)
+
 ## How much does each +1°F raise demand?
 
 **Each +1°F adds 1.07 GW to a summer weekday's peak** (95% CI 0.97 to 1.15 GW). That's from 252 summer
@@ -119,6 +136,9 @@ python -m loadline.live --dry-run   # show tomorrow's forecast without saving it
 python -m loadline.evaluate         # score the replayed AI briefs (results/brief_eval.md)
 python -m loadline.site             # build the website into _site/
 pytest                              # the no-peeking tests
+
+uv pip install -e ".[track]"        # optional: log the backtest and the evaluation to MLflow
+mlflow ui --backend-store-uri sqlite:///mlflow.db
 ```
 
 ## Data

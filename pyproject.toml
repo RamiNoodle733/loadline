@@ -15,4 +15,5 @@ where = ["src"]
 
 [project.optional-dependencies]
 dev = ["pytest"]
+track = ["mlflow>=3"]  # experiment tracking (tracking.py); not needed by the nightly job
 brand = ["shapely>=2", "pillow"]  # only for the scripts in brand/

@@ -6,3 +6,6 @@ data/raw/
 .env
 _site/
 .claude/
+mlflow.db
+mlartifacts/
+mlruns/

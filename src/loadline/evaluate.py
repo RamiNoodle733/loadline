@@ -14,7 +14,8 @@ import re
 
 import pandas as pd
 
-from .config import BRIEFS, RESULTS
+from . import tracking
+from .config import AGENT_MODEL, BRIEFS, RESULTS
 
 BIG_MISS_GW = 3.0  # a peak miss this large is one a plant operator would act on
 
@@ -163,6 +164,26 @@ def main():
                      f"| {r.trust_call or ''} | {right} | {r.numbers_checked} | {r.revisions} |")
     (RESULTS / "brief_eval.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("\n".join(lines[5:22]))
+    log(table, summary)
+
+
+def log(table, summary):
+    """The evaluation as an MLflow run, so successive versions of the analyst can be compared."""
+    with tracking.run("loadline-agent-eval", f"{summary['briefs']} replayed briefs", agent_model=AGENT_MODEL) as mlflow:
+        if not mlflow:
+            return
+        mlflow.log_params({"briefs": summary["briefs"], "first_day": table["day"].min(), "last_day": table["day"].max(),
+                           "big_miss_gw": BIG_MISS_GW, "agent_model": AGENT_MODEL})
+        rates = {"first_draft_pass_rate": summary["passed_first_draft"] / summary["briefs"],
+                 "trust_call_accuracy": summary["trust_calls_right"] / max(summary["trust_calls"], 1),
+                 "big_miss_call_accuracy": summary["big_miss_calls_right"] / max(summary["big_miss_calls"], 1)}
+        mlflow.log_metrics({**{key: float(value) for key, value in summary.items()
+                               if isinstance(value, (int, float)) and not isinstance(value, bool)}, **rates})
+        for step, row in enumerate(table.itertuples(), start=1):  # one point per brief, in date order
+            mlflow.log_metrics({"brief.numbers_checked": row.numbers_checked, "brief.cost_usd": row.cost_usd,
+                                "brief.tool_calls": row.tool_calls}, step=step)
+        for name in ("brief_eval.md", "brief_eval.json"):
+            mlflow.log_artifact(str(RESULTS / name))
 
 
 if __name__ == "__main__":
