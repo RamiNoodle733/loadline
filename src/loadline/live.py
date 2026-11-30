@@ -23,6 +23,10 @@ from .config import FORECASTS, LIVE_MODEL, MODEL_VERSION, TRACK_RECORD, TZ, WEAT
 REQUIRED = ["baseline_mw", "demand_2_days_ago", "demand_1_week_ago", "texas_temp"]
 
 
+class NotReady(SystemExit):
+    """EIA hasn't published the day before yesterday's demand yet, so the forecast has to wait."""
+
+
 def day_hours(day):
     """UTC end time of every hour in a Central-time operating day (23, 24 or 25 hours)."""
     start = pd.Timestamp(day).tz_localize(TZ)
@@ -36,8 +40,8 @@ def make_forecast(day, demand, weather_frame):
     hours = day_hours(day)
     day_2_before = day_hours(day - pd.Timedelta(days=2))
     if demand["demand_mw"].reindex(day_2_before).isna().any():
-        raise SystemExit(f"Actual demand for {(day - pd.Timedelta(days=2)).date()} isn't published yet. "
-                         "Try again later.")
+        raise NotReady(f"Actual demand for {(day - pd.Timedelta(days=2)).date()} isn't published yet. "
+                       "Try again later.")
     known = demand[demand.index <= day_2_before[-1]]
     rows = features.build(known.reindex(known.index.union(hours)), weather_frame)
     target = rows.loc[hours]
@@ -123,6 +127,8 @@ def main():
     parser.add_argument("--dry-run", action="store_true", help="print the forecast; save nothing")
     parser.add_argument("--day", help="forecast this day instead of tomorrow (dry runs only)")
     parser.add_argument("--skip-download", action="store_true", help="use the data already on disk")
+    parser.add_argument("--wait-ok", action="store_true",
+                        help="if EIA hasn't published the data yet, stop quietly; a later run will forecast")
     args = parser.parse_args()
     if args.day and not args.dry_run:
         parser.error("--day only works with --dry-run; published forecasts are always for tomorrow")
@@ -140,7 +146,13 @@ def main():
     if path.exists() and not args.dry_run:
         print(f"Forecast for {day} is already published.")
         return
-    forecast = make_forecast(day, demand, weather_frame)
+    try:
+        forecast = make_forecast(day, demand, weather_frame)
+    except NotReady as waiting:
+        if not args.wait_ok:
+            raise
+        print(f"{waiting} A later run today will publish the forecast.")
+        return
     peak = max(forecast["hours"], key=lambda h: h["loadline_mw"])
     print(f"Forecast for {day}: peak {peak['loadline_mw'] / 1000:.1f} GW, "
           f"hour ending {peak['hour_end_central'][11:16]} Central")

@@ -1,9 +1,15 @@
 name: Nightly forecast
 
 on:
+  # EIA posts the day before yesterday's demand some time in the morning, Central. The first run is at
+  # noon CST (1 p.m. CDT); later runs catch late days. Once the forecast is out, a run only scores and
+  # retries a missing brief. All five run the day before the forecast day, Central time.
   schedule:
-    - cron: "0 18 * * *"  # 18:00 UTC = noon CST / 1 p.m. CDT, after EIA's daily update (~15:45 UTC)
-    - cron: "0 23 * * *"  # backup, in case EIA or the first run was late
+    - cron: "0 18 * * *"  # noon CST
+    - cron: "0 20 * * *"  # 2 p.m. CST
+    - cron: "0 23 * * *"  # 5 p.m. CST
+    - cron: "0 2 * * *"   # 8 p.m. CST
+    - cron: "0 4 * * *"   # 10 p.m. CST, the last try: fails loudly if the data still isn't there
   workflow_dispatch:
 
 permissions:
@@ -40,7 +46,10 @@ jobs:
       - name: Check the model and the agent can't see past their deadline
         run: pytest -q
       - name: Score past forecasts and forecast tomorrow
-        run: python -m loadline.live
+        env:
+          LAST_TRY: ${{ github.event.schedule == '0 4 * * *' }}
+        run: |
+          if [ "$LAST_TRY" = "true" ]; then python -m loadline.live; else python -m loadline.live --wait-ok; fi
       - name: Write tomorrow's brief (skipped without an API key; never blocks the forecast)
         continue-on-error: true
         env:
