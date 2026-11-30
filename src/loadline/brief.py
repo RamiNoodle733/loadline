@@ -68,7 +68,7 @@ def render(sheet, state):
     return "\n".join(lines) + "\n"
 
 
-def record(sheet, state):
+def record(sheet, state, forecast=None):
     return {
         "day": sheet["day"],
         "written_at_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
@@ -81,6 +81,8 @@ def record(sheet, state):
         "tool_calls": [{"tool": t["tool"], "input": t["input"], "failed": t["failed"]} for t in state["tool_log"]],
         "usage": state["usage"],
         "facts": sheet,
+        "forecast_hours": [{"hour_end_central": h["hour_end_central"], "loadline_mw": h["loadline_mw"]}
+                           for h in (forecast or {}).get("hours", [])],
     }
 
 
@@ -136,7 +138,7 @@ def main():
     folder = BRIEFS / "replays" if replay else BRIEFS
     folder.mkdir(parents=True, exist_ok=True)
     (folder / f"{day.date()}.md").write_text(render(sheet, state), encoding="utf-8")
-    (folder / f"{day.date()}.json").write_text(json.dumps(record(sheet, state), indent=1, ensure_ascii=False,
+    (folder / f"{day.date()}.json").write_text(json.dumps(record(sheet, state, forecast), indent=1, ensure_ascii=False,
                                                           default=str) + "\n", encoding="utf-8")
     print(f"Saved {folder.name}/{day.date()}.md")
 

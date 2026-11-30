@@ -1,5 +1,9 @@
 # Loadline
 
+**Live site: [raminoodle733.github.io/loadline](https://raminoodle733.github.io/loadline/)**, with tomorrow's forecast, the AI analyst's brief and the track record.
+
+![A year of Texas power demand, one line per day, rendered in Blender](site/img/og.jpg)
+
 Every day, Loadline forecasts tomorrow's hourly electricity demand on the Texas grid (ERCOT),
 publishes the forecast before that day begins, and later scores it against what actually happened
 and against ERCOT's own day-ahead forecast.

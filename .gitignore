@@ -4,3 +4,5 @@ data/raw/
 *.egg-info/
 .pytest_cache/
 .env
+_site/
+.claude/
