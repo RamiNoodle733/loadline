@@ -1,0 +1,248 @@
+{
+ "day": "2026-04-22",
+ "written_at_utc": "2026-11-30T16:26:10+00:00",
+ "model": "claude-opus-5-5",
+ "status": "verified",
+ "numbers_checked": 29,
+ "revisions": 0,
+ "brief": "**Loadline forecast for Wednesday: peak of 57.2 GW at 6–7 p.m. Central (independent forecast, not ERCOT's)**\n\n- **What drives it:** The rain is ending and Wednesday should be warmer. The Texas high is forecast at 74°F, up from 67°F on Monday. Clouds should break up in the afternoon, but showers and storms may linger east of I-35 and around Houston. It's an ordinary spring day with no heat or cold concerns.\n- **Compared with recent days:** The forecast peak is well above Monday's 50.4 GW. It's below the 59.7 GW on Wednesday, April 23, 2025.\n- **How much to trust it:** Over the past 30 days the forecast has been fairly accurate, missing by 1.3 GW per hour on average. But on similar past days, peaks ran 14.1% above their own baseline week, compared with 10.4% in this forecast. On the one similar day we can check, April 10, Loadline's peak was 4.0 GW too low. The actual peak could come in higher than forecast, unless afternoon storms keep the east cooler.\n- **Hours to watch:** Demand stays near the peak from 4–5 p.m. through 8–9 p.m.\n\nSources: National Weather Service forecast discussions from Dallas/Fort Worth (FWD, 636 AM CDT Tue Apr 21 2026), Houston/Galveston (HGX, 638 AM CDT Tue Apr 21 2026) and Austin/San Antonio (EWX, 544 AM CDT Tue Apr 21 2026).",
+ "rejected_numbers": [],
+ "tool_calls": [
+  {
+   "tool": "find_similar_days",
+   "input": {
+    "count": 5
+   },
+   "failed": false
+  },
+  {
+   "tool": "search_forecast_discussions",
+   "input": {
+    "query": "Wednesday temperatures, fronts, storms, rain chances",
+    "office": "any"
+   },
+   "failed": false
+  },
+  {
+   "tool": "get_hourly_forecast",
+   "input": {},
+   "failed": false
+  },
+  {
+   "tool": "search_forecast_discussions",
+   "input": {
+    "query": "Wednesday rain, clouds and high temperatures",
+    "office": "FWD"
+   },
+   "failed": false
+  }
+ ],
+ "usage": {
+  "input_tokens": 8,
+  "output_tokens": 1463,
+  "cache_creation_input_tokens": 7710,
+  "cache_read_input_tokens": 9236
+ },
+ "facts": {
+  "day": "2026-04-22",
+  "day_label": "Wednesday, April 22, 2026",
+  "day_type": "weekday",
+  "holiday_name": null,
+  "forecast_issued_central": "Tuesday, April 21, 2026, 10:00 a.m.",
+  "loadline_forecast": {
+   "peak_gw": 57.2,
+   "peak_hour": "6–7 p.m.",
+   "low_gw": 42.9,
+   "low_hour": "2–3 a.m.",
+   "average_gw": 50.8,
+   "hours_in_day": 24,
+   "model": "loadline v2",
+   "peak_vs_its_baseline_week_pct": 10.4
+  },
+  "last_full_day": {
+   "date": "2026-04-20",
+   "label": "Monday, April 20, 2026",
+   "actual_peak_gw": 50.4,
+   "actual_peak_hour": "8–9 p.m.",
+   "actual_average_gw": 46.3,
+   "tomorrow_peak_minus_this_peak_gw": 6.8,
+   "tomorrow_peak_vs_this_peak_pct": 13.5
+  },
+  "baseline_week": {
+   "from": "2026-04-14",
+   "to": "2026-04-20",
+   "average_gw": 51.8
+  },
+  "same_weekday_last_year": {
+   "date": "2025-04-23",
+   "label": "Wednesday, April 23, 2025",
+   "actual_peak_gw": 59.7,
+   "actual_peak_hour": "5–6 p.m.",
+   "tomorrow_peak_minus_that_peak_gw": -2.5
+  },
+  "highest_demand_in_data": {
+   "data_starts": "2024-01-01",
+   "peak_gw": 85.5,
+   "date": "2024-08-20",
+   "label": "Tuesday, August 20, 2024",
+   "hour": "5–6 p.m.",
+   "tomorrow_forecast_is_above_it": false,
+   "gap_between_tomorrow_forecast_and_it_gw": 28.3
+  },
+  "weather_forecast": {
+   "source": "ECMWF forecast made about 48 hours ahead, via Open-Meteo",
+   "texas_note": "Texas = population-weighted average of Dallas, Houston, San Antonio and Austin",
+   "texas_high_f": 74,
+   "texas_low_f": 62,
+   "cities": {
+    "Dallas": {
+     "high_f": 73,
+     "low_f": 60,
+     "highest_dew_point_f": 66
+    },
+    "Houston": {
+     "high_f": 77,
+     "low_f": 63,
+     "highest_dew_point_f": 68
+    },
+    "San Antonio": {
+     "high_f": 80,
+     "low_f": 65,
+     "highest_dew_point_f": 68
+    },
+    "Austin": {
+     "high_f": 77,
+     "low_f": 64,
+     "highest_dew_point_f": 69
+    }
+   },
+   "last_full_day_observed_texas_high_f": 67,
+   "last_full_day_observed_texas_low_f": 55,
+   "texas_high_change_vs_last_full_day_f": 7
+  },
+  "track_record": {
+   "backtest_last_30_days": {
+    "from": "2026-03-22",
+    "to": "2026-04-20",
+    "average_hourly_miss_gw": 1.3,
+    "average_peak_error_gw": -0.3,
+    "note": "peak error is forecast minus actual; negative means the forecast was too low"
+   }
+  },
+  "forecast_discussions_available": [
+   {
+    "office": "FWD",
+    "office_name": "Dallas/Fort Worth",
+    "issued": "636 AM CDT Tue Apr 21 2026"
+   },
+   {
+    "office": "HGX",
+    "office_name": "Houston/Galveston",
+    "issued": "638 AM CDT Tue Apr 21 2026"
+   },
+   {
+    "office": "EWX",
+    "office_name": "Austin/San Antonio",
+    "issued": "544 AM CDT Tue Apr 21 2026"
+   }
+  ]
+ },
+ "forecast_hours": [
+  {
+   "hour_end_central": "2026-04-22T01:00:00-05:00",
+   "loadline_mw": 44746
+  },
+  {
+   "hour_end_central": "2026-04-22T02:00:00-05:00",
+   "loadline_mw": 43079
+  },
+  {
+   "hour_end_central": "2026-04-22T03:00:00-05:00",
+   "loadline_mw": 42907
+  },
+  {
+   "hour_end_central": "2026-04-22T04:00:00-05:00",
+   "loadline_mw": 43044
+  },
+  {
+   "hour_end_central": "2026-04-22T05:00:00-05:00",
+   "loadline_mw": 43200
+  },
+  {
+   "hour_end_central": "2026-04-22T06:00:00-05:00",
+   "loadline_mw": 44433
+  },
+  {
+   "hour_end_central": "2026-04-22T07:00:00-05:00",
+   "loadline_mw": 47403
+  },
+  {
+   "hour_end_central": "2026-04-22T08:00:00-05:00",
+   "loadline_mw": 48530
+  },
+  {
+   "hour_end_central": "2026-04-22T09:00:00-05:00",
+   "loadline_mw": 48932
+  },
+  {
+   "hour_end_central": "2026-04-22T10:00:00-05:00",
+   "loadline_mw": 49842
+  },
+  {
+   "hour_end_central": "2026-04-22T11:00:00-05:00",
+   "loadline_mw": 51039
+  },
+  {
+   "hour_end_central": "2026-04-22T12:00:00-05:00",
+   "loadline_mw": 52357
+  },
+  {
+   "hour_end_central": "2026-04-22T13:00:00-05:00",
+   "loadline_mw": 53457
+  },
+  {
+   "hour_end_central": "2026-04-22T14:00:00-05:00",
+   "loadline_mw": 54559
+  },
+  {
+   "hour_end_central": "2026-04-22T15:00:00-05:00",
+   "loadline_mw": 55333
+  },
+  {
+   "hour_end_central": "2026-04-22T16:00:00-05:00",
+   "loadline_mw": 55705
+  },
+  {
+   "hour_end_central": "2026-04-22T17:00:00-05:00",
+   "loadline_mw": 56354
+  },
+  {
+   "hour_end_central": "2026-04-22T18:00:00-05:00",
+   "loadline_mw": 56778
+  },
+  {
+   "hour_end_central": "2026-04-22T19:00:00-05:00",
+   "loadline_mw": 57236
+  },
+  {
+   "hour_end_central": "2026-04-22T20:00:00-05:00",
+   "loadline_mw": 56868
+  },
+  {
+   "hour_end_central": "2026-04-22T21:00:00-05:00",
+   "loadline_mw": 56262
+  },
+  {
+   "hour_end_central": "2026-04-22T22:00:00-05:00",
+   "loadline_mw": 54873
+  },
+  {
+   "hour_end_central": "2026-04-22T23:00:00-05:00",
+   "loadline_mw": 51845
+  },
+  {
+   "hour_end_central": "2026-04-23T00:00:00-05:00",
+   "loadline_mw": 49339
+  }
+ ]
+}
