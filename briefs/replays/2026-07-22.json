@@ -1,0 +1,142 @@
+{
+ "day": "2026-07-22",
+ "written_at_utc": "2026-11-30T16:01:30+00:00",
+ "model": "claude-opus-5-5",
+ "status": "verified",
+ "numbers_checked": 30,
+ "revisions": 0,
+ "brief": "**Wednesday, July 22: Loadline forecasts an 87.0 GW peak at 5–6 p.m. Central**\n\n- **What drives the day:** Heat. The Texas high is 101°F and the overnight low stays at 81°F. Dallas and Austin reach 102°F. NWS Houston expects heat index values \"perhaps in the 110-115 degree range.\"\n- **Compared with recent days:** The forecast is 1.7 GW above Monday's 85.3 GW peak. It's also 1.5 GW above the highest demand in our data, 85.5 GW on August 20, 2024.\n- **How much to trust it:** Less than usual, and the risk leans toward a lower peak. Loadline puts the peak 33.2% above its baseline week, but similar hot days averaged 21.5%, and none went above 85.5 GW. NWS Fort Worth also expects a backdoor cold front that could cool northeast Texas. Over the last 30 days, the peak forecast was off by 0.3 GW on average.\n- **Hours to watch:** 4–7 p.m. Over those hours, the forecast stays between 86.7 and 87.0 GW.\n\nSources: NWS Dallas/Fort Worth, 534 AM CDT Tue Jul 21 2026; NWS Houston/Galveston, 625 AM CDT Tue Jul 21 2026.",
+ "rejected_numbers": [],
+ "tool_calls": [
+  {
+   "tool": "find_similar_days",
+   "input": {
+    "count": 5
+   },
+   "failed": false
+  },
+  {
+   "tool": "search_forecast_discussions",
+   "input": {
+    "query": "heat advisory extreme heat Wednesday",
+    "office": "any"
+   },
+   "failed": false
+  },
+  {
+   "tool": "get_hourly_forecast",
+   "input": {},
+   "failed": false
+  }
+ ],
+ "usage": {
+  "input_tokens": 6,
+  "output_tokens": 1442,
+  "cache_creation_input_tokens": 6453,
+  "cache_read_input_tokens": 2991
+ },
+ "facts": {
+  "day": "2026-07-22",
+  "day_label": "Wednesday, July 22, 2026",
+  "day_type": "weekday",
+  "holiday_name": null,
+  "forecast_issued_central": "Tuesday, July 21, 2026, 10:00 a.m.",
+  "loadline_forecast": {
+   "peak_gw": 87.0,
+   "peak_hour": "5–6 p.m.",
+   "low_gw": 60.0,
+   "low_hour": "4–5 a.m.",
+   "average_gw": 74.2,
+   "hours_in_day": 24,
+   "model": "loadline v2",
+   "peak_vs_its_baseline_week_pct": 33.2
+  },
+  "last_full_day": {
+   "date": "2026-07-20",
+   "label": "Monday, July 20, 2026",
+   "actual_peak_gw": 85.3,
+   "actual_peak_hour": "5–6 p.m.",
+   "actual_average_gw": 70.9,
+   "tomorrow_peak_minus_this_peak_gw": 1.7,
+   "tomorrow_peak_vs_this_peak_pct": 2.0
+  },
+  "baseline_week": {
+   "from": "2026-07-14",
+   "to": "2026-07-20",
+   "average_gw": 65.3
+  },
+  "same_weekday_last_year": {
+   "date": "2025-07-23",
+   "label": "Wednesday, July 23, 2025",
+   "actual_peak_gw": 80.9,
+   "actual_peak_hour": "5–6 p.m.",
+   "tomorrow_peak_minus_that_peak_gw": 6.1
+  },
+  "highest_demand_in_data": {
+   "data_starts": "2024-01-01",
+   "peak_gw": 85.5,
+   "date": "2024-08-20",
+   "label": "Tuesday, August 20, 2024",
+   "hour": "5–6 p.m.",
+   "tomorrow_forecast_is_above_it": true,
+   "gap_between_tomorrow_forecast_and_it_gw": 1.5
+  },
+  "weather_forecast": {
+   "source": "ECMWF forecast made about 48 hours ahead, via Open-Meteo",
+   "texas_note": "Texas = population-weighted average of Dallas, Houston, San Antonio and Austin",
+   "texas_high_f": 101,
+   "texas_low_f": 81,
+   "cities": {
+    "Dallas": {
+     "high_f": 102,
+     "low_f": 87,
+     "highest_dew_point_f": 73
+    },
+    "Houston": {
+     "high_f": 99,
+     "low_f": 78,
+     "highest_dew_point_f": 78
+    },
+    "San Antonio": {
+     "high_f": 101,
+     "low_f": 78,
+     "highest_dew_point_f": 70
+    },
+    "Austin": {
+     "high_f": 102,
+     "low_f": 77,
+     "highest_dew_point_f": 74
+    }
+   },
+   "last_full_day_observed_texas_high_f": 96,
+   "last_full_day_observed_texas_low_f": 77,
+   "texas_high_change_vs_last_full_day_f": 5
+  },
+  "track_record": {
+   "backtest_last_30_days": {
+    "from": "2026-06-21",
+    "to": "2026-07-20",
+    "average_hourly_miss_gw": 1.5,
+    "average_peak_error_gw": 0.3,
+    "note": "peak error is forecast minus actual; negative means the forecast was too low"
+   }
+  },
+  "forecast_discussions_available": [
+   {
+    "office": "FWD",
+    "office_name": "Dallas/Fort Worth",
+    "issued": "534 AM CDT Tue Jul 21 2026"
+   },
+   {
+    "office": "HGX",
+    "office_name": "Houston/Galveston",
+    "issued": "625 AM CDT Tue Jul 21 2026"
+   },
+   {
+    "office": "EWX",
+    "office_name": "Austin/San Antonio",
+    "issued": "757 AM CDT Tue Jul 21 2026"
+   }
+  ]
+ }
+}

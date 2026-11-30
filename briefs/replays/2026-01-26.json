@@ -1,0 +1,142 @@
+{
+ "day": "2026-01-26",
+ "written_at_utc": "2026-11-30T16:02:05+00:00",
+ "model": "claude-opus-5-5",
+ "status": "verified",
+ "numbers_checked": 34,
+ "revisions": 0,
+ "brief": "**Loadline forecasts Monday's peak at 77.0 GW, 8–9 a.m. Central (7–8 a.m. is tied at 77.0 GW)**\n\n- **Driver:** Arctic cold. Loadline's weather input has a Texas low of 20°F and a high of 36°F, with Dallas at 15°F. An Extreme Cold Warning is in effect, and wind chills could reach 5 below zero in northern areas.\n- **Versus recent days:** Saturday peaked at 70.5 GW, and the baseline week averaged 54.1 GW. This is a big step up.\n- **Trust:** In similar cold weekdays, demand peaked an average of 41.1% above each day's own baseline week. That's close to tomorrow's forecast of 42.3% above baseline, but the range was wide, and one similar day reached 80.2 GW. Lean high. Over the past 30 days, our forecast peaks have run 1.1 GW low on average. Houston forecasters also expect lows in the low to mid 10s Monday morning, colder than the 23°F in our Houston input, which was made about 48 hours ahead.\n- **Watch:** Demand ramps up from 5 a.m. to 9 a.m. A second peak of 74.4 GW is expected from 7 to 9 p.m. as temperatures drop again.\n\nSources: NWS FWD 550 AM CST Sun Jan 25 2026; HGX 609 AM CST Sun Jan 25 2026; EWX 531 AM CST Sun Jan 25 2026. Loadline is independent of ERCOT; this is not an official forecast.",
+ "rejected_numbers": [],
+ "tool_calls": [
+  {
+   "tool": "find_similar_days",
+   "input": {
+    "count": 5
+   },
+   "failed": false
+  },
+  {
+   "tool": "search_forecast_discussions",
+   "input": {
+    "query": "arctic cold front timing freeze wind chill Monday",
+    "office": "any"
+   },
+   "failed": false
+  },
+  {
+   "tool": "get_hourly_forecast",
+   "input": {},
+   "failed": false
+  }
+ ],
+ "usage": {
+  "input_tokens": 6,
+  "output_tokens": 1788,
+  "cache_creation_input_tokens": 6334,
+  "cache_read_input_tokens": 2982
+ },
+ "facts": {
+  "day": "2026-01-26",
+  "day_label": "Monday, January 26, 2026",
+  "day_type": "weekday",
+  "holiday_name": null,
+  "forecast_issued_central": "Sunday, January 25, 2026, 10:00 a.m.",
+  "loadline_forecast": {
+   "peak_gw": 77.0,
+   "peak_hour": "8–9 a.m.",
+   "low_gw": 65.9,
+   "low_hour": "2–3 p.m.",
+   "average_gw": 72.0,
+   "hours_in_day": 24,
+   "model": "loadline v2",
+   "peak_vs_its_baseline_week_pct": 42.3
+  },
+  "last_full_day": {
+   "date": "2026-01-24",
+   "label": "Saturday, January 24, 2026",
+   "actual_peak_gw": 70.5,
+   "actual_peak_hour": "7–8 p.m.",
+   "actual_average_gw": 62.5,
+   "tomorrow_peak_minus_this_peak_gw": 6.5,
+   "tomorrow_peak_vs_this_peak_pct": 9.3
+  },
+  "baseline_week": {
+   "from": "2026-01-18",
+   "to": "2026-01-24",
+   "average_gw": 54.1
+  },
+  "same_weekday_last_year": {
+   "date": "2025-01-27",
+   "label": "Monday, January 27, 2025",
+   "actual_peak_gw": 57.5,
+   "actual_peak_hour": "8–9 a.m.",
+   "tomorrow_peak_minus_that_peak_gw": 19.5
+  },
+  "highest_demand_in_data": {
+   "data_starts": "2024-01-01",
+   "peak_gw": 85.5,
+   "date": "2024-08-20",
+   "label": "Tuesday, August 20, 2024",
+   "hour": "5–6 p.m.",
+   "tomorrow_forecast_is_above_it": false,
+   "gap_between_tomorrow_forecast_and_it_gw": 8.5
+  },
+  "weather_forecast": {
+   "source": "ECMWF forecast made about 48 hours ahead, via Open-Meteo",
+   "texas_note": "Texas = population-weighted average of Dallas, Houston, San Antonio and Austin",
+   "texas_high_f": 36,
+   "texas_low_f": 20,
+   "cities": {
+    "Dallas": {
+     "high_f": 30,
+     "low_f": 15,
+     "highest_dew_point_f": 12
+    },
+    "Houston": {
+     "high_f": 40,
+     "low_f": 23,
+     "highest_dew_point_f": 21
+    },
+    "San Antonio": {
+     "high_f": 41,
+     "low_f": 23,
+     "highest_dew_point_f": 23
+    },
+    "Austin": {
+     "high_f": 38,
+     "low_f": 22,
+     "highest_dew_point_f": 20
+    }
+   },
+   "last_full_day_observed_texas_high_f": 47,
+   "last_full_day_observed_texas_low_f": 27,
+   "texas_high_change_vs_last_full_day_f": -11
+  },
+  "track_record": {
+   "backtest_last_30_days": {
+    "from": "2026-01-01",
+    "to": "2026-01-24",
+    "average_hourly_miss_gw": 1.8,
+    "average_peak_error_gw": -1.1,
+    "note": "peak error is forecast minus actual; negative means the forecast was too low"
+   }
+  },
+  "forecast_discussions_available": [
+   {
+    "office": "FWD",
+    "office_name": "Dallas/Fort Worth",
+    "issued": "550 AM CST Sun Jan 25 2026"
+   },
+   {
+    "office": "HGX",
+    "office_name": "Houston/Galveston",
+    "issued": "609 AM CST Sun Jan 25 2026"
+   },
+   {
+    "office": "EWX",
+    "office_name": "Austin/San Antonio",
+    "issued": "531 AM CST Sun Jan 25 2026"
+   }
+  ]
+ }
+}

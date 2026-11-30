@@ -1,0 +1,142 @@
+{
+ "day": "2026-11-26",
+ "written_at_utc": "2026-11-30T16:02:31+00:00",
+ "model": "claude-opus-5-5",
+ "status": "verified",
+ "numbers_checked": 37,
+ "revisions": 0,
+ "brief": "**Thanksgiving peak: 58.5 GW at 7–8 a.m. Central (Loadline forecast, not ERCOT)**\n\n- **What drives the day:** A cold, sunny morning after a cold front. The Texas low is 39°F and the high is 54°F. Forecasters in Dallas/Fort Worth have issued a Freeze Warning, and Houston forecasters expect the first freeze in the Brazos Valley and Piney Woods. Heating pushes demand to its peak in the morning, and it falls to 50.3 GW at 3–4 p.m.\n- **Compared with recent days:** Tomorrow's peak is about the same as Tuesday's actual 58.8 GW, but well above last Thanksgiving's 49.1 GW.\n- **How much to trust it:** Moderately. Cold holiday mornings like January 19, 2026 (62.0 GW) and December 31, 2025 (58.8 GW) peaked at 7–8 a.m., just like this forecast. Milder Thanksgiving days in 2024 peaked at only 48.2 GW. Similar days averaged 11.7% above their baseline week, while this forecast is 15.7% above, so the peak could come in lower. Over the last 30 days, though, Loadline's peaks ran 0.7 GW too low on average.\n- **Hours to watch:** 6–7 a.m. through 8–9 a.m., and 8–9 p.m., when demand rises again to 55.4 GW.\n\nSources: HGX 522 AM CST Wed Nov 25 2026; FWD 503 AM CST Wed Nov 25 2026.",
+ "rejected_numbers": [],
+ "tool_calls": [
+  {
+   "tool": "find_similar_days",
+   "input": {
+    "count": 5
+   },
+   "failed": false
+  },
+  {
+   "tool": "search_forecast_discussions",
+   "input": {
+    "query": "cold front timing Thanksgiving temperatures",
+    "office": "any"
+   },
+   "failed": false
+  },
+  {
+   "tool": "get_hourly_forecast",
+   "input": {},
+   "failed": false
+  }
+ ],
+ "usage": {
+  "input_tokens": 6,
+  "output_tokens": 1764,
+  "cache_creation_input_tokens": 7112,
+  "cache_read_input_tokens": 2997
+ },
+ "facts": {
+  "day": "2026-11-26",
+  "day_label": "Thursday, November 26, 2026",
+  "day_type": "holiday",
+  "holiday_name": "Thanksgiving Day",
+  "forecast_issued_central": "Wednesday, November 25, 2026, 10:00 a.m.",
+  "loadline_forecast": {
+   "peak_gw": 58.5,
+   "peak_hour": "7–8 a.m.",
+   "low_gw": 50.3,
+   "low_hour": "3–4 p.m.",
+   "average_gw": 53.5,
+   "hours_in_day": 24,
+   "model": "loadline v2",
+   "peak_vs_its_baseline_week_pct": 15.7
+  },
+  "last_full_day": {
+   "date": "2026-11-24",
+   "label": "Tuesday, November 24, 2026",
+   "actual_peak_gw": 58.8,
+   "actual_peak_hour": "6–7 p.m.",
+   "actual_average_gw": 54.0,
+   "tomorrow_peak_minus_this_peak_gw": -0.3,
+   "tomorrow_peak_vs_this_peak_pct": -0.5
+  },
+  "baseline_week": {
+   "from": "2026-11-18",
+   "to": "2026-11-24",
+   "average_gw": 50.6
+  },
+  "same_weekday_last_year": {
+   "date": "2025-11-27",
+   "label": "Thursday, November 27, 2025",
+   "actual_peak_gw": 49.1,
+   "actual_peak_hour": "11 a.m.–noon",
+   "tomorrow_peak_minus_that_peak_gw": 9.4
+  },
+  "highest_demand_in_data": {
+   "data_starts": "2024-01-01",
+   "peak_gw": 91.1,
+   "date": "2026-07-22",
+   "label": "Wednesday, July 22, 2026",
+   "hour": "5–6 p.m.",
+   "tomorrow_forecast_is_above_it": false,
+   "gap_between_tomorrow_forecast_and_it_gw": 32.6
+  },
+  "weather_forecast": {
+   "source": "ECMWF forecast made about 48 hours ahead, via Open-Meteo",
+   "texas_note": "Texas = population-weighted average of Dallas, Houston, San Antonio and Austin",
+   "texas_high_f": 54,
+   "texas_low_f": 39,
+   "cities": {
+    "Dallas": {
+     "high_f": 50,
+     "low_f": 37,
+     "highest_dew_point_f": 33
+    },
+    "Houston": {
+     "high_f": 56,
+     "low_f": 41,
+     "highest_dew_point_f": 35
+    },
+    "San Antonio": {
+     "high_f": 59,
+     "low_f": 40,
+     "highest_dew_point_f": 39
+    },
+    "Austin": {
+     "high_f": 58,
+     "low_f": 39,
+     "highest_dew_point_f": 37
+    }
+   },
+   "last_full_day_observed_texas_high_f": 51,
+   "last_full_day_observed_texas_low_f": 43,
+   "texas_high_change_vs_last_full_day_f": 3
+  },
+  "track_record": {
+   "backtest_last_30_days": {
+    "from": "2026-10-26",
+    "to": "2026-11-24",
+    "average_hourly_miss_gw": 1.0,
+    "average_peak_error_gw": -0.7,
+    "note": "peak error is forecast minus actual; negative means the forecast was too low"
+   }
+  },
+  "forecast_discussions_available": [
+   {
+    "office": "FWD",
+    "office_name": "Dallas/Fort Worth",
+    "issued": "503 AM CST Wed Nov 25 2026"
+   },
+   {
+    "office": "HGX",
+    "office_name": "Houston/Galveston",
+    "issued": "522 AM CST Wed Nov 25 2026"
+   },
+   {
+    "office": "EWX",
+    "office_name": "Austin/San Antonio",
+    "issued": "504 AM CST Wed Nov 25 2026"
+   }
+  ]
+ }
+}
