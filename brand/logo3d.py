@@ -26,6 +26,7 @@ ap.add_argument("--out", required=True, help="output path prefix; _<view>.png is
 ap.add_argument("--views", default="hero")
 ap.add_argument("--res", default="1600x1600")
 ap.add_argument("--samples", type=int, default=128)
+ap.add_argument("--glb", help="also export the emblem's three plates to this GLB file, for the website")
 args = ap.parse_args(argv)
 
 
@@ -408,7 +409,16 @@ VIEWS = {
     "icon": ((0.0, -34.0, 0.0), (0.0, 0.0, 0.0), 125, 11.0, True, False),
     "light": ((0.0, -34.0, 0.0), (0.0, 0.0, 0.0), 165, 11.0, False, True),
 }
-for name in args.views.split(","):
+if args.glb:  # the plates alone, with their materials; the page supplies its own lighting
+    bpy.ops.object.select_all(action="DESELECT")
+    for obj in emblem:
+        obj.select_set(True)
+    bpy.context.view_layer.objects.active = emblem[0]
+    bpy.ops.export_scene.gltf(filepath=args.glb, export_format="GLB", use_selection=True, export_apply=True,
+                              export_yup=True, export_tangents=True)
+    print("wrote", args.glb)
+
+for name in [view for view in args.views.split(",") if view in VIEWS]:
     loc, target, lens, fstop, show_tile, studio_light = VIEWS[name]
     tile.hide_render = not show_tile
     dark_backdrop.hide_render = studio_light

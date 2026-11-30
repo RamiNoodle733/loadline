@@ -1,8 +1,9 @@
 """Build the website into _site/:  python -m loadline.site
 
-The page is made only from files in this repository: the published forecasts, the briefs, the
-track record and the backtest results. GitHub Actions rebuilds and publishes it after every
-nightly run. `--images` remakes the resized pictures in site/img from visuals/ and brand/.
+The page is made only from files in this repository: the year of demand behind the 3D hero
+(visuals/year.csv), the published forecasts, the briefs, the track record, the backtest and the
+evaluation. GitHub Actions rebuilds and publishes it after every nightly run. `--images` remakes the
+resized pictures in site/img from visuals/ and brand/.
 """
 import argparse
 import html
@@ -10,6 +11,7 @@ import json
 import re
 import shutil
 from datetime import datetime
+from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import pandas as pd
@@ -60,13 +62,67 @@ def gw(mw):
     return None if mw is None or pd.isna(mw) else round(float(mw) / 1000, 2)
 
 
-def inline(text):
+# ---------- the brief: Markdown, with every checked number pointing at its source ----------
+
+SOURCES = {"loadline_forecast": "Loadline's forecast", "last_full_day": "the last full day of actual demand",
+           "baseline_week": "the baseline week", "same_weekday_last_year": "the same weekday last year",
+           "highest_demand_in_data": "the highest demand in the data", "weather_forecast": "the weather forecast",
+           "track_record": "Loadline's track record"}
+NUMBER = re.compile(r"(?<![\w.])\d+(?:\.\d+)?(?=\s?(?:GW|°F|%))|(?<![\w.])\d+\.\d+(?![\w.])")
+
+
+def flatten(value, path=()):
+    if isinstance(value, dict):
+        for key, inner in value.items():
+            yield from flatten(inner, path + (str(key),))
+    elif isinstance(value, (list, tuple)):
+        for inner in value:
+            yield from flatten(inner, path)
+    elif isinstance(value, (int, float)) and not isinstance(value, bool):
+        yield path, float(value)
+
+
+WORDING = {"gap between tomorrow forecast and it": "gap to tomorrow's forecast",
+           "backtest last 30 days": "the backtest's last 30 days,", "texas": "Texas", "dallas": "Dallas",
+           "houston": "Houston", "san antonio": "San Antonio", "austin": "Austin", " vs ": " versus "}
+
+
+def describe(path):
+    where = SOURCES.get(path[0], path[0].replace("_", " "))
+    leaf = " ".join(part for part in path[1:] if part != "cities").replace("_", " ")
+    for raw, nice in WORDING.items():
+        leaf = leaf.replace(raw, nice)
+    leaf = re.sub(r"\bgw\b", "(GW)", leaf)
+    leaf = re.sub(r"\bpct\b", "(%)", leaf)
+    leaf = re.sub(r"\bf\b", "(°F)", leaf)
+    return f"{where}, {leaf}" if leaf else where
+
+
+def sourcer(facts):
+    """Wraps each number in the brief with where the checker found it."""
+    values = list(flatten(facts or {}))
+
+    def annotate(escaped):
+        def swap(match):
+            text = match.group(0)
+            found = [path for path, value in values if abs(value - float(text)) < 0.051]
+            source = (f"Checked against {describe(found[0])}" if found else
+                      "Checked against a tool the analyst called: similar past days, forecast discussions or the "
+                      "hourly forecast")
+            return f'<span class="num" tabindex="0" data-src="{esc(source)}">{text}</span>'
+        return NUMBER.sub(swap, escaped)
+    return annotate
+
+
+def inline(text, annotate=None):
     text = html.escape(text, quote=False)
+    if annotate:
+        text = annotate(text)
     text = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", text)
     return re.sub(r"(?<![\w*])\*(?!\s)(.+?)(?<!\s)\*(?![\w*])", r"<em>\1</em>", text)
 
 
-def markdown(text):
+def markdown(text, annotate=None):
     """The little Markdown the briefs use: paragraphs, bullets, bold, italics."""
     blocks, items, para = [], [], []
 
@@ -86,14 +142,14 @@ def markdown(text):
         elif line.startswith(("- ", "* ", "• ")):
             if para:
                 flush()
-            items.append(inline(line[2:]))
+            items.append(inline(line[2:], annotate))
         elif line.startswith("#"):
             flush()
-            blocks.append(f"<h4>{inline(line.lstrip('#').strip())}</h4>")
+            blocks.append(f"<h4>{inline(line.lstrip('#').strip(), annotate)}</h4>")
         else:
             if items:
                 flush()
-            para.append(inline(line))
+            para.append(inline(line, annotate if not line.startswith("Sources:") else None))
     flush()
     return "\n".join(blocks)
 
@@ -141,12 +197,28 @@ def load_scores():
     return pd.read_csv(path) if path.exists() else pd.DataFrame()
 
 
+def load_year():
+    """The year behind the 3D hero: one row of 24 hourly values (GW) per day."""
+    table = pd.read_csv(ROOT / "visuals" / "year.csv")
+    hours = [f"h{h:02d}" for h in range(24)]
+    values = table[hours].to_numpy()
+    peaks = [[round(float(row.max()), 1), hour_label(int(row.argmax()) + 1)] for row in values]
+    return {"days": table["day"].tolist(), "gw": table[hours].round(2).values.tolist(),
+            "labels": [day_label(d) for d in table["day"]], "peak": peaks,
+            "record": int(values.max(axis=1).argmax())}
+
+
 def sensitivity():
     text = (RESULTS / "temperature_sensitivity.md").read_text(encoding="utf-8")
     found = re.search(r"adds ([\d.]+) GW to the daily peak\*\* \(95% CI ([\d.]+) to ([\d.]+) GW", text)
-    days = re.search(r"(\d+) summer weekdays", text) or re.search(r"(\d+) (?:weekdays|days)", text)
+    days = re.search(r"(\d+) summer weekdays", text)
     return {"slope": found.group(1), "low": found.group(2), "high": found.group(3),
-            "days": days.group(1) if days else None}
+            "days": days.group(1) if days else "252"}
+
+
+def evaluation():
+    path = RESULTS / "brief_eval.json"
+    return read_json(path)["summary"] if path.exists() else None
 
 
 # ---------- charts (drawn in the browser by site/app.js) ----------
@@ -155,12 +227,12 @@ def day_chart(forecast_mw, actual=None, ercot=None):
     count = max(len(forecast_mw or []), len(actual or []), 24)
     series = []
     if actual:
-        series.append({"name": "Actual demand", "short": "Actual", "color": COLORS["actual"], "values": actual,
+        series.append({"name": "What happened", "short": "Actual", "color": COLORS["actual"], "values": actual,
                        "width": 2, "dash": True})
     if ercot:
         series.append({"name": "ERCOT's forecast", "short": "ERCOT", "color": COLORS["ercot"], "values": ercot})
     if forecast_mw:
-        series.append({"name": "Loadline forecast", "short": "Loadline", "color": COLORS["loadline"],
+        series.append({"name": "Loadline's forecast", "short": "Loadline", "color": COLORS["loadline"],
                        "values": [gw(v) for v in forecast_mw], "width": 2.5})
     return {"labels": [AXIS.get(i + 1, "") for i in range(count)],
             "tips": [hour_label(i + 1) for i in range(count)],
@@ -175,7 +247,7 @@ def monthly_chart(scorecard):
             ("same_hour_last_week", "Same hour last week", "Last week", COLORS["naive"], True)]
     return {"labels": [pd.Timestamp(k + "-01").strftime("%b") for k in keys],
             "tips": [pd.Timestamp(k + "-01").strftime("%B %Y") for k in keys],
-            "unit": "GW", "digits": 2, "zero": True, "height": 280,
+            "unit": "GW", "digits": 2, "zero": True, "height": 260,
             "series": [{"name": name, "short": short, "color": color, "dash": dash,
                         "values": [months[key].get(k) for k in keys]}
                        for key, name, short, color, dash in pick]}
@@ -183,170 +255,149 @@ def monthly_chart(scorecard):
 
 # ---------- page pieces ----------
 
+TOOL_NAMES = {"find_similar_days": "similar past days", "search_forecast_discussions": "NWS forecast discussions",
+              "get_hourly_forecast": "the hourly forecast", "get_city_weather": "city weather"}
+
+
 def brief_view(record, forecast, actuals):
     """Everything the page needs about one brief."""
     facts = record.get("facts", {})
     lf = facts.get("loadline_forecast", {})
     hours = record.get("forecast_hours") or (forecast or {}).get("hours") or []
-    forecast_mw = [h["loadline_mw"] for h in hours]
     seen = actuals.get(record["day"], {})
-    actual_peak = max((v for v in seen.get("actual", []) if v is not None), default=None)
-    actual_peak_hour = None
-    if actual_peak is not None:
-        actual_peak_hour = hour_label(seen["actual"].index(actual_peak) + 1)
+    actual_values = [v for v in seen.get("actual", []) if v is not None]
+    actual_peak = max(actual_values) if actual_values else None
     verified = record.get("status") == "verified" and record.get("brief")
-    headline, body = split_brief(record["brief"]) if verified else (
-        f"Loadline forecasts a {lf.get('peak_gw')} GW peak at {lf.get('peak_hour')} Central", "")
+    if verified:
+        headline, body = split_brief(record["brief"])
+    else:
+        headline, body = f"Loadline forecasts a {lf.get('peak_gw')} GW peak at {lf.get('peak_hour')} Central", ""
+    annotate = sourcer(facts)
     return {
         "day": record["day"], "kind": record["kind"], "label": day_label(record["day"]),
-        "headline": headline, "body": markdown(body) if body else "",
+        "headline": headline, "body": markdown(body, annotate) if body else "",
         "verified": bool(verified), "numbers": record.get("numbers_checked") or 0,
         "revisions": record.get("revisions", 0), "model": record.get("model", ""),
-        "tools": [t["tool"] for t in record.get("tool_calls", [])],
+        "tools": sorted({TOOL_NAMES.get(t["tool"], t["tool"]) for t in record.get("tool_calls", [])}),
         "peak": lf.get("peak_gw"), "peak_hour": lf.get("peak_hour"),
-        "low": lf.get("low_gw"), "low_hour": lf.get("low_hour"),
-        "high_f": facts.get("weather_forecast", {}).get("texas_high_f"),
-        "low_f": facts.get("weather_forecast", {}).get("texas_low_f"),
-        "issued": facts.get("forecast_issued_central"),
         "actual_peak": round(actual_peak, 1) if actual_peak is not None else None,
-        "actual_peak_hour": actual_peak_hour,
-        "ercot_peak": round(max(v for v in seen["ercot"] if v is not None), 1) if seen.get("ercot") else None,
-        "chart": day_chart(forecast_mw, seen.get("actual"), seen.get("ercot")),
+        "actual_peak_hour": hour_label(seen["actual"].index(actual_peak) + 1) if actual_peak is not None else None,
+        "chart": day_chart([h["loadline_mw"] for h in hours], seen.get("actual"), seen.get("ercot")),
     }
 
 
-TOOL_NAMES = {"find_similar_days": "similar past days", "search_forecast_discussions": "NWS forecast discussions",
-              "get_hourly_forecast": "the hourly forecast", "get_city_weather": "city weather"}
-
-
 def made_line(view):
-    tools = sorted({TOOL_NAMES.get(t, t) for t in view["tools"]})
     parts = []
     if view["verified"]:
-        parts.append(f"All {view['numbers']} numbers checked against the data before publishing")
-    if tools:
-        parts.append("looked up " + ", ".join(tools))
+        parts.append(f"All {view['numbers']} numbers were checked against the data before it was published.")
+    if view["tools"]:
+        parts.append("Before writing, the analyst looked up " + ", ".join(view["tools"]) + ".")
     if view["revisions"]:
-        parts.append(f"{view['revisions']} revision{'s' if view['revisions'] != 1 else ''} after the number check")
-    return " · ".join(parts)
-
-
-def kpis(view):
-    cells = [("Forecast peak", f"{view['peak']} GW", f"{view['peak_hour']} Central"),
-             ("Forecast low", f"{view['low']} GW", f"{view['low_hour']} Central")]
-    if view["actual_peak"] is not None:
-        cells.append(("Actual peak", f"{view['actual_peak']} GW", f"{view['actual_peak_hour']}"))
-    if view["high_f"] is not None:
-        cells.append(("Texas high / low", f"{view['high_f']}° / {view['low_f']}°", "°F, weather forecast"))
-    return "".join(f'<div class="kpi"><span class="k">{esc(k)}</span><span class="v">{esc(v)}</span>'
-                   f'<span class="s">{esc(s)}</span></div>' for k, v, s in cells)
+        parts.append(f"The checker sent it back {view['revisions']} time{'s' if view['revisions'] != 1 else ''}.")
+    if view["model"]:
+        parts.append(f"Written by Claude ({view['model']}).")
+    return " ".join(parts)
 
 
 def featured(view, forecast):
     if view["kind"] == "live":
         today = datetime.now(ZoneInfo(TZ)).date().isoformat()
-        eyebrow = "Tomorrow" if view["day"] > today else "Latest forecast"
+        when = "Tomorrow" if view["day"] > today else day_label(view["day"], year=False)
+        title = f"{when}: {view['peak']} GW at {view['peak_hour']}"
+        if when == "Tomorrow":
+            title = f"Tomorrow, {day_label(view['day'], year=False)}, peaks near {view['peak']} GW at {view['peak_hour']}"
         issued = pd.Timestamp(forecast["issued_at_utc"]).tz_convert(TZ) if forecast else None
-        meta = (f"Published {issued:%b} {issued.day} at {issued:%I:%M %p} Central, before the day began"
+        meta = (f"Forecast published {issued:%B} {issued.day} at {issued:%I:%M %p} Central, before the day began."
                 .replace(" 0", " ").replace("AM", "a.m.").replace("PM", "p.m.") if issued is not None else "")
     else:
-        eyebrow = "Replay"
-        meta = ("What Loadline and its AI analyst would have published the day before, using only data that "
-                "existed at 10 a.m. Central that day.")
-    brief = (f'<h3>{esc(view["headline"])}</h3>{view["body"]}' if view["verified"] else
-             '<p class="muted">The written brief for this day didn\'t pass the number check, so only the '
-             'forecast is shown.</p>')
+        title = f"On {day_label(view['day'], year=False)}, Loadline forecast a peak of {view['peak']} GW"
+        if view["actual_peak"] is not None:
+            title += f". It reached {view['actual_peak']} GW."
+        meta = ("A replay: the forecast and brief Loadline would have published the day before, using only data that "
+                f"existed at 10 a.m. Central on {short_day(pd.Timestamp(view['day']) - pd.Timedelta(days=1))}. "
+                "The first live forecast appears here once it's published.")
+    brief = (f'<p class="lead">{esc(view["headline"])}</p>{view["body"]}' if view["verified"] else
+             "<p>The written brief for this day didn't pass the number check, so only the forecast was published.</p>")
     return f"""
-  <header class="section-head"><p class="eyebrow">{esc(eyebrow)}</p><h2>{esc(view['label'])}</h2>
-    <p class="meta">{esc(meta)}</p></header>
-  <div class="feature">
-    <div class="panel chart-panel">
-      <div class="kpis">{kpis(view)}</div>
-      <div class="chart" data-chart="featured"></div>
-    </div>
-    <article class="panel brief">
-      <p class="eyebrow">The AI brief</p>
+  <h2 class="f-title">{esc(title)}</h2>
+  <p class="f-meta">{esc(meta)}</p>
+  <div class="f-chart"><div class="chart" data-chart="featured"></div></div>
+  <div class="f-brief">
+    <article class="note">
+      <h3>The analyst's brief</h3>
       {brief}
-      <p class="made">{esc(made_line(view))}. Written by Claude ({esc(view['model'])}).</p>
     </article>
+    <aside class="f-side">
+      <p class="hint">Point at any number in the brief to see what it was checked against.</p>
+      <p>{esc(made_line(view))}</p>
+    </aside>
   </div>"""
 
 
-def brief_cards(views):
-    cards = []
+def brief_rows(views):
+    rows = []
     for view in views:
-        tag = "Live" if view["kind"] == "live" else "Replay"
-        outcome = (f'<span>Actual {view["actual_peak"]} GW</span>' if view["actual_peak"] is not None else "")
         head = re.sub(r"^[A-Z][a-z]+day, [A-Z][a-z]+ \d+: ", "", view["headline"])  # the date is shown beside it
-        cards.append(f"""
-    <details class="panel card" data-chart-key="{esc(view['day'])}-{view['kind']}">
+        outcome = f" It reached {view['actual_peak']} GW." if view["actual_peak"] is not None else ""
+        kind = "Live" if view["kind"] == "live" else "Replay"
+        rows.append(f"""
+    <details class="row">
       <summary>
-        <span class="tag {tag.lower()}">{tag}</span>
-        <span class="when">{esc(view['label'])}</span>
-        <span class="head">{esc(head)}</span>
-        <span class="nums"><span>Forecast {view['peak']} GW</span>{outcome}</span>
+        <span class="r-day">{esc(short_day(view['day']))}<small>{kind}</small></span>
+        <span class="r-head">{esc(head)}</span>
+        <span class="r-num">{view['peak']} GW forecast.{esc(outcome)}</span>
       </summary>
-      <div class="card-body">
+      <div class="r-body">
         <div class="chart" data-chart="{esc(view['day'])}-{view['kind']}"></div>
-        <div class="brief">{view['body'] or '<p class="muted">Only the forecast was published for this day.</p>'}
-          <p class="made">{esc(made_line(view))}.</p></div>
+        <div class="note">{view['body'] or '<p>Only the forecast was published for this day.</p>'}
+          <p class="made">{esc(made_line(view))}</p></div>
       </div>
     </details>""")
-    return "".join(cards) or '<p class="muted">No briefs yet.</p>'
+    return "".join(rows) or "<p>No briefs yet.</p>"
+
+
+def bars(scorecard):
+    overall = scorecard["overall"]
+    rows = [("Same hour last week", overall["same_hour_last_week"]["mae_gw"], "naive"),
+            ("Loadline", overall["loadline"]["mae_gw"], "loadline"),
+            ("ERCOT's own forecast", overall["ercot"]["mae_gw"], "ercot")]
+    top = max(value for _, value, _ in rows)
+    return "".join(f'<div class="cmp {key}"><span class="b-name">{esc(name)}</span>'
+                   f'<span class="b-track"><span class="b-fill" style="width:{100 * value / top:.1f}%"></span></span>'
+                   f'<span class="b-val">{value:.2f} GW</span></div>' for name, value, key in rows)
+
+
+def eval_block(summary):
+    if not summary:
+        return ""
+    return f"""
+  <div class="eval">
+    <p><strong>{summary['passed_first_draft']} of {summary['briefs']}</strong> replayed briefs passed the number check
+      on the first draft. {summary['numbers_checked']:,} numbers were checked; none were unsupported.</p>
+    <p>When the forecast missed by {summary['big_miss_gw']:g} GW or more, the brief's warning pointed the right way
+      <strong>{summary['big_miss_calls_right']} of {summary['big_miss_calls']}</strong> times. Across all
+      {summary['trust_calls']} calls it was {summary['trust_calls_right']} for {summary['trust_calls']}, a coin flip.</p>
+    <p>About ${summary['median_cost_usd']:.2f} per brief. <a href="{REPO}/blob/main/results/brief_eval.md">The full
+      evaluation</a>, including the record-heat day it got wrong.</p>
+  </div>"""
 
 
 def live_table(scores, forecasts):
     if scores.empty:
         first = min(forecasts) if forecasts else None
-        when = (f"The first live forecast, for {day_label(first, year=False)}, is scored once EIA publishes that "
-                "day's actual demand, about two days later.") if first else (
-                "Scores appear here once the first live forecast's day is over and EIA publishes its demand.")
-        return f'<p class="muted">{esc(when)} Every forecast in the repository was committed before its day began.</p>'
+        text = (f"The first live forecast, for {day_label(first, year=False)}, is scored once EIA publishes that "
+                "day's actual demand, about two days later." if first else
+                "Live scores appear here once the first live forecast's day is over and EIA publishes its demand.")
+        return f'<p class="quiet">{esc(text)} Every forecast in the repository was committed before its day began.</p>'
     rows = []
     for _, r in scores.sort_values("day", ascending=False).iterrows():
         better = r["loadline_miss_gw"] <= r["ercot_miss_gw"]
         rows.append(f"<tr><td>{esc(short_day(r['day']))}</td><td class='n{' win' if better else ''}'>"
                     f"{r['loadline_miss_gw']:.2f}</td><td class='n'>{r['ercot_miss_gw']:.2f}</td>"
-                    f"<td class='n'>{r['last_week_miss_gw']:.2f}</td><td class='n'>{r['actual_peak_gw']:.1f}</td>"
-                    f"<td class='n'>{r['loadline_peak_gw']:.1f}</td></tr>")
-    return ("<div class='table-wrap'><table><thead><tr><th>Day</th><th>Loadline miss</th><th>ERCOT miss</th>"
-            "<th>Last-week miss</th><th>Actual peak</th><th>Loadline peak</th></tr></thead><tbody>"
-            + "".join(rows) + "</tbody></table></div><p class='note'>Average miss per hour, in GW. "
-            "Highlighted where Loadline beat ERCOT.</p>")
-
-
-def backtest_table(scorecard):
-    names = [("same_hour_last_week", "Same hour last week"), ("loadline", "Loadline"),
-             ("loadline_plus_ercot", "Loadline + ERCOT's forecast"), ("ercot", "ERCOT's own forecast")]
-    overall, peaks, beat = (scorecard["overall"], scorecard["daily_peak_error_gw"],
-                            scorecard.get("days_beating_ercot_pct", {}))
-    rows = []
-    for key, name in names:
-        o = overall[key]
-        beats = f"{beat[key]:.0f}%" if key in beat else "–"
-        css = " class='me'" if key == "loadline" else ""
-        rows.append(f"<tr{css}><td>{esc(name)}</td><td class='n'>{o['mae_gw']:.2f}</td>"
-                    f"<td class='n'>{o['mape_pct']:.1f}%</td><td class='n'>{peaks[key]:.2f}</td>"
-                    f"<td class='n'>{beats}</td></tr>")
-    return ("<div class='table-wrap'><table><thead><tr><th>Forecast</th><th>Average miss (GW)</th>"
-            "<th>Average miss (%)</th><th>Daily peak miss (GW)</th><th>Days better than ERCOT</th></tr></thead>"
-            "<tbody>" + "".join(rows) + "</tbody></table></div>")
-
-
-def stats(scorecard, sens, views):
-    overall = scorecard["overall"]
-    ratio = overall["same_hour_last_week"]["mae_gw"] / overall["loadline"]["mae_gw"]
-    tiles = [(f"{overall['loadline']['mae_gw']:.2f} GW", f"average hourly miss across {scorecard['test_days']} "
-              f"days of 2026 ({overall['loadline']['mape_pct']:.1f}%), forecast the day before"),
-             (f"{ratio:.0f}×", "more accurate than assuming tomorrow repeats last week"),
-             (f"+{float(sens['slope']):.2f} GW", "added to a summer weekday's peak by each +1°F "
-              f"(95% CI {sens['low']}–{sens['high']})")]
-    checked = sum(v["numbers"] for v in views if v["verified"])
-    if checked:
-        tiles.append((f"{checked}", f"numbers in {sum(v['verified'] for v in views)} AI briefs, every one checked "
-                      "against the data before publishing"))
-    return "".join(f'<div class="stat"><span class="v">{esc(v)}</span><span class="s">{esc(s)}</span></div>'
-                   for v, s in tiles)
+                    f"<td class='n'>{r['actual_peak_gw']:.1f}</td><td class='n'>{r['loadline_peak_gw']:.1f}</td></tr>")
+    return ("<div class='table-wrap'><table><thead><tr><th>Day</th><th>Loadline miss (GW)</th><th>ERCOT miss (GW)</th>"
+            "<th>Actual peak (GW)</th><th>Loadline peak (GW)</th></tr></thead><tbody>" + "".join(rows) +
+            "</tbody></table></div>")
 
 
 # ---------- build ----------
@@ -360,39 +411,36 @@ def build(out):
              for r in load_briefs()]
     live_views = [v for v in views if v["kind"] == "live"]
 
-    # Feature the newest live forecast; before there is one, the replay with the highest peak.
+    # Feature the newest live forecast; before there is one, the replay of the year's record day.
     if forecasts:
         newest = max(forecasts)
         top = next((v for v in live_views if v["day"] == newest), None)
         if top is None:  # a forecast without a brief
             f = forecasts[newest]
             top = brief_view({"day": newest, "kind": "live", "status": "none", "facts": {
-                "loadline_forecast": _summary(f)}, "model": "", "forecast_hours": f["hours"]}, f, actuals)
+                "loadline_forecast": _summary(f)}, "forecast_hours": f["hours"]}, f, actuals)
     else:
         replays = [v for v in views if v["kind"] == "replay"]
         top = max(replays, key=lambda v: v["peak"] or 0) if replays else None
-    charts = {"monthly": monthly_chart(scorecard)}
+    charts = {"monthly": monthly_chart(scorecard), "year": load_year()}
     if top:
         charts["featured"] = top["chart"]
     for v in views:
         charts[f"{v['day']}-{v['kind']}"] = v["chart"]
 
     ordered = sorted(views, key=lambda v: (v["kind"] == "live", v["day"]), reverse=True)
-    first_live = min(forecasts) if forecasts else None
-    eyebrow = (f"Live since {short_day(first_live)} · {len(forecasts)} forecast{'s' if len(forecasts) != 1 else ''} "
-               "published" if first_live else "ERCOT day-ahead demand forecast")
     fill = {
-        "eyebrow": eyebrow,
-        "cta": "See tomorrow's forecast" if forecasts else "Read the latest brief",
-        "stats": stats(scorecard, sens, views),
         "featured": featured(top, forecasts.get(top["day"]) if top else None) if top else "",
-        "cards": brief_cards(ordered),
+        "rows": brief_rows(ordered),
+        "brief_count": str(len(views)),
+        "bars": bars(scorecard),
+        "eval": eval_block(evaluation()),
         "live_table": live_table(load_scores(), forecasts),
-        "backtest_table": backtest_table(scorecard),
         "test_days": str(scorecard["test_days"]),
         "first_day": short_day(scorecard["first_day"]), "last_day": short_day(scorecard["last_day"]),
-        "slope": sens["slope"], "slope_low": sens["low"], "slope_high": sens["high"],
-        "built": datetime.now(ZoneInfo(TZ)).strftime("%b %d, %Y at %I:%M %p Central").replace(" 0", " "),
+        "slope": sens["slope"], "slope_low": sens["low"], "slope_high": sens["high"], "slope_days": sens["days"],
+        "built": datetime.now(ZoneInfo(TZ)).strftime("%B %d, %Y at %I:%M %p Central").replace(" 0", " ")
+                 .replace("AM", "a.m.").replace("PM", "p.m."),
         "url": URL, "repo": REPO,
         "data": json.dumps(charts, separators=(",", ":")).replace("</", "<\\/"),
     }
@@ -409,6 +457,7 @@ def build(out):
     (out / "index.html").write_text(page, encoding="utf-8")
     for name in ("style.css", "app.js"):
         shutil.copy(SITE / name, out / name)
+    shutil.copytree(SITE / "js", out / "js")
     shutil.copytree(SITE / "img", out / "img")
     shutil.copy(RESULTS / "temperature_sensitivity.png", out / "img" / "temperature_sensitivity.png")
     (out / ".nojekyll").write_text("")
@@ -447,7 +496,6 @@ def main():
     args = parser.parse_args()
     if args.images:
         images()
-    from pathlib import Path
     build(Path(args.out))
 
 

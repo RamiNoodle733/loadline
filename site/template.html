@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Loadline: tomorrow's Texas power demand, forecast before the day begins</title>
-<meta name="description" content="A live forecast of every hour of Texas grid (ERCOT) demand, published the day before, explained by an AI analyst whose numbers are all checked, and scored against ERCOT's own forecast.">
+<meta name="description" content="A live forecast of every hour of Texas grid (ERCOT) demand, published the day before, explained by an AI analyst whose every number is checked, and scored against ERCOT's own forecast.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Loadline: tomorrow's Texas power demand">
 <meta property="og:description" content="Forecast before the day begins, explained by an AI analyst, scored against ERCOT.">
@@ -17,86 +17,104 @@
 <link rel="apple-touch-icon" href="img/icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Michroma&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Michroma&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<script type="importmap">
+{"imports": {"three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+             "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
 </head>
 <body>
-<header class="top">
-  <div class="wrap top-row">
-    <a class="brand" href="#"><img src="img/mark.svg" alt="" width="26" height="26"><span>LOADLINE</span></a>
-    <nav>
-      <a href="#tomorrow">Forecast</a><a href="#briefs">Briefs</a><a href="#record">Track record</a><a href="#method">How it works</a><a class="gh" href="{{repo}}">GitHub</a>
-    </nav>
-  </div>
+<a class="skip" href="#forecast">Skip to the forecast</a>
+<header class="bar">
+  <a class="mark" href="#top" aria-label="Loadline, back to top"><img src="img/mark.svg" alt="" width="22" height="22"><span>LOADLINE</span></a>
+  <nav aria-label="Sections">
+    <a href="#forecast">Forecast</a><a href="#how">How it works</a><a href="#record">Track record</a><a href="#briefs">Briefs</a><a href="{{repo}}">Code</a>
+  </nav>
 </header>
 
-<main>
-<section class="hero">
-  <div class="hero-art" role="img" aria-label="One year of Texas power demand, one glowing line per day, rendered in Blender"></div>
-  <div class="wrap hero-copy">
-    <p class="eyebrow">{{eyebrow}}</p>
-    <h1>Tomorrow's Texas power demand, forecast before the day begins.</h1>
-    <p class="lede">Every day, Loadline forecasts each hour of demand on the Texas grid (ERCOT) and publishes it before the day starts. An AI analyst explains the forecast in plain English, and code checks every number it writes. When the day is over, the forecast is scored against what happened and against ERCOT's own forecast.</p>
-    <p class="cta"><a class="btn" href="#tomorrow">{{cta}}</a><a class="btn ghost" href="{{repo}}">Read the code</a></p>
+<main id="top">
+<section class="hero" aria-labelledby="hero-title">
+  <canvas id="year" role="img" aria-label="A year of Texas power demand in 3D: 365 slices, one per day, each topped with that day's 24-hour load curve."></canvas>
+  <img class="hero-fallback" src="img/hero.jpg" alt="A year of Texas power demand rendered in Blender, one glowing line per day" hidden>
+  <div class="hero-copy">
+    <h1 id="hero-title">Tomorrow's Texas power demand, forecast before the day begins.</h1>
+    <p>Each line is one real day on the Texas grid, from November 2025 to November 2026. Every day at noon, Loadline forecasts the next one, an AI analyst explains it, and code checks every number before it's published.</p>
   </div>
-  <p class="wrap caption">The image: a real year of Texas demand, Nov 2025 to Nov 2026, one line per day, rendered in Blender. The white line is July 22, 2026, the year's 91.1 GW peak.</p>
+  <p class="readout" id="readout" aria-live="polite">Drag to turn the year. Point at any day to read it.</p>
 </section>
 
-<section class="wrap stats">{{stats}}</section>
+<section class="forecast wrap" id="forecast">{{featured}}</section>
 
-<section class="wrap section" id="tomorrow">{{featured}}</section>
-
-<section class="wrap section" id="briefs">
-  <header class="section-head"><p class="eyebrow">Briefs</p><h2>What the AI analyst wrote</h2>
-    <p class="meta">Live briefs are written the day before. Replays rerun a past day with only the data that existed at its deadline, so you can check them against what actually happened.</p></header>
-  <div class="cards">{{cards}}</div>
+<section class="how wrap" id="how" aria-labelledby="how-title">
+  <h2 id="how-title">How a forecast gets made</h2>
+  <figure class="step">
+    <img src="img/photo/forecast.jpg" alt="Steel transmission towers on Texas ranch land at night, their lines glowing green" width="1920" height="1080" loading="lazy">
+    <figcaption>
+      <span class="n">1</span>
+      <h3>Forecast</h3>
+      <p>At noon Central, a scheduled job downloads ERCOT's hourly demand from the U.S. Energy Information Administration and archived ECMWF weather forecasts for Dallas, Houston, San Antonio and Austin, then trains an XGBoost model and forecasts all 24 hours of tomorrow.</p>
+      <p>It may only use what existed at ERCOT's 10 a.m. day-ahead deadline: demand through two days earlier and weather forecasts made about 48 hours ahead. A test swaps every later value for random numbers and checks that the forecast doesn't move.</p>
+    </figcaption>
+  </figure>
+  <figure class="step flip">
+    <img src="img/photo/brief.jpg" alt="A control-room desk at night with a printed note under a steel desk lamp, green load curves on screens behind" width="1920" height="1080" loading="lazy">
+    <figcaption>
+      <span class="n">2</span>
+      <h3>Brief</h3>
+      <p>An AI analyst, Claude running in a LangGraph workflow, writes a short note for the people who run power plants: the peak and when it hits, what's driving it, how far to trust it, and which hours to watch.</p>
+      <p>Before writing, it can pull up the most similar past days, search the National Weather Service's forecast discussions for the Dallas/Fort Worth, Houston and Austin/San Antonio offices, and read the hourly forecast.</p>
+    </figcaption>
+  </figure>
+  <figure class="step">
+    <img src="img/photo/check.jpg" alt="A brushed-steel caliper measuring a machined steel block, an emerald glint along its edge" width="1920" height="1080" loading="lazy">
+    <figcaption>
+      <span class="n">3</span>
+      <h3>Check</h3>
+      <p>The model writes the words; code supplies the numbers. Every number in a draft must appear in the fact sheet or in something a tool returned. A failing draft goes back with the reason, up to twice, and if it still fails, only the forecast is published.</p>
+      <p>Two days later, when the actual demand is published, the forecast is scored against it and against ERCOT's own day-ahead forecast.</p>
+    </figcaption>
+  </figure>
 </section>
 
-<section class="wrap section" id="record">
-  <header class="section-head"><p class="eyebrow">Track record</p><h2>How the forecasts did</h2></header>
-  <h3 class="sub">Live forecasts</h3>
+<section class="record wrap" id="record" aria-labelledby="record-title">
+  <h2 id="record-title">How the forecasts did</h2>
+  <p class="lede">Every hour of 2026 so far ({{first_day}} to {{last_day}}), forecast as if at 10 a.m. the day before, with each month's model trained only on earlier data. ERCOT's own forecast, built with far more data, is still more accurate. Loadline is about three times better than assuming tomorrow repeats last week.</p>
+  <div class="bars" role="img" aria-label="Average miss per hour in 2026: same hour last week 4.43 GW, Loadline 1.48 GW, ERCOT's own forecast 1.01 GW">{{bars}}</div>
+  <h3>Average miss per hour, month by month</h3>
+  <div class="chart" data-chart="monthly"></div>
+  <h3>The AI analyst, tested on {{brief_count}} days</h3>
+  {{eval}}
+  <h3>Live forecasts</h3>
   {{live_table}}
-  <h3 class="sub">2026 backtest</h3>
-  <p class="meta">Every hour from {{first_day}} to {{last_day}} ({{test_days}} days), forecast as if at 10 a.m. Central the day before. Each month's model was trained only on data from before that month. ERCOT's forecast, built with far more data, is still more accurate; Loadline is about three times better than assuming tomorrow repeats last week.</p>
-  <div class="panel chart-panel">
-    <p class="chart-title">Average miss per hour, by month (GW, lower is better)</p>
-    <div class="chart" data-chart="monthly"></div>
-  </div>
-  {{backtest_table}}
 </section>
 
-<section class="wrap section" id="weather">
-  <header class="section-head"><p class="eyebrow">Weather</p><h2>Each +1°F adds {{slope}} GW to a summer peak</h2>
-    <p class="meta">From 252 summer weekdays in 2024 to 2026: the daily ERCOT peak regressed on the day's high temperature, with a separate baseline for each year. Hot days come in streaks, so the 95% interval ({{slope_low}} to {{slope_high}} GW) comes from resampling whole weeks. <a href="{{repo}}/blob/main/results/temperature_sensitivity.md">Assumption checks</a></p></header>
-  <div class="panel figure"><img src="img/temperature_sensitivity.png" alt="Summer weekday peak demand against the day's high temperature, with the fitted line" loading="lazy"></div>
+<section class="briefs wrap" id="briefs" aria-labelledby="briefs-title">
+  <h2 id="briefs-title">Every brief, next to what happened</h2>
+  <p class="lede">Live briefs are written the day before. Replays rerun a past day with only the data that existed at its deadline, so you can check the analyst against the outcome. Open one to read it.</p>
+  <div class="rows">{{rows}}</div>
 </section>
 
-<section class="wrap section" id="method">
-  <header class="section-head"><p class="eyebrow">How it works</p><h2>Forecast, brief, check</h2></header>
-  <div class="steps">
-    <div class="panel step"><span class="n">1</span><h3>Forecast</h3>
-      <p>At noon Central, a GitHub Actions job downloads ERCOT's actual hourly demand (EIA-930) and archived ECMWF weather forecasts for Dallas, Houston, San Antonio and Austin, trains an XGBoost model, and forecasts all 24 hours of tomorrow.</p>
-      <p>It may only use what existed at ERCOT's 10 a.m. day-ahead deadline: demand through two days earlier and weather forecasts made about 48 hours ahead. A test swaps every later value for random numbers and checks that the forecast doesn't change.</p></div>
-    <div class="panel step"><span class="n">2</span><h3>Brief</h3>
-      <p>A LangGraph workflow on Claude writes a short brief for the people who run power plants: the peak and when it hits, what's driving it, how far to trust it, and which hours to watch.</p>
-      <p>It can look up the most similar past days, search the National Weather Service's forecast discussions from Dallas/Fort Worth, Houston and Austin/San Antonio (retrieval with a local embedding model), and read the hourly forecast.</p></div>
-    <div class="panel step"><span class="n">3</span><h3>Check</h3>
-      <p>The model writes the words; code supplies the numbers. Every number in a draft has to appear in the fact sheet or a tool result. A failing draft goes back with the reason, up to twice. If it still fails, only the forecast table is published.</p>
-      <p>Two days later, when EIA publishes the actual demand, the forecast is scored against it and against ERCOT's own day-ahead forecast.</p></div>
-  </div>
+<section class="heat wrap" id="heat" aria-labelledby="heat-title">
+  <h2 id="heat-title">One degree hotter, about {{slope}} GW more</h2>
+  <p class="lede">Across {{slope_days}} summer weekdays from 2024 to 2026, each 1°F rise in the day's high went with {{slope}} GW more peak demand on the Texas grid (95% interval {{slope_low}} to {{slope_high}} GW). That's a regression with a separate baseline for each year. Hot days come in streaks, so the interval comes from resampling whole weeks. <a href="{{repo}}/blob/main/results/temperature_sensitivity.md">Assumption checks</a></p>
+  <img class="plot" src="img/temperature_sensitivity.png" alt="Scatter of summer weekday peak demand against the day's high temperature, with the fitted line" width="1200" height="690" loading="lazy">
 </section>
 </main>
 
-<footer>
-  <div class="wrap foot">
-    <img class="emblem" src="img/emblem.jpg" alt="The Loadline emblem: two interlocking L's in silver and emerald" width="88" height="88" loading="lazy">
+<footer class="foot">
+  <div class="wrap foot-in">
+    <canvas id="emblem" aria-label="The Loadline emblem in 3D, two woven L's in silver and emerald. Drag to turn it."></canvas>
     <div>
-      <p><strong>Loadline</strong> is an independent project by Rami Abdelrazzaq, built on public data. Not affiliated with ERCOT. <a href="{{repo}}">Code, data and every published forecast on GitHub</a>.</p>
-      <p class="credits">Demand: U.S. Energy Information Administration, EIA-930. Weather: <a href="https://open-meteo.com/">Open-Meteo.com</a> (ECMWF IFS), CC BY 4.0. Forecast discussions: National Weather Service, via the Iowa Environmental Mesonet. Page built {{built}}.</p>
+      <p class="foot-title">Loadline is an independent project by Rami Abdelrazzaq, built on public data. It isn't affiliated with ERCOT.</p>
+      <p><a href="{{repo}}">The code, the data and every published forecast are on GitHub.</a> The emblem above was built in Blender; drag it to turn it.</p>
+      <p class="credits">Demand: U.S. Energy Information Administration, EIA-930. Weather: <a href="https://open-meteo.com/">Open-Meteo.com</a>, ECMWF IFS model, CC BY 4.0. Forecast discussions: National Weather Service, via the Iowa Environmental Mesonet. Photographs generated with OpenAI's image model. Page built {{built}}.</p>
     </div>
   </div>
 </footer>
 <script id="site-data" type="application/json">{{data}}</script>
 <script src="app.js"></script>
+<script type="module" src="js/year.js"></script>
+<script type="module" src="js/emblem.js"></script>
 </body>
 </html>
