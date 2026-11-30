@@ -392,15 +392,18 @@ def brief_rows(views):
 
 
 def bars(scorecard):
+    """The Blender render of the three bars (visuals/bars.py), with each forecast's name and value under it."""
     overall = scorecard["overall"]
-    rows = [("Same hour last week", overall["same_hour_last_week"]["mae_gw"], "naive"),
-            ("Loadline", overall["loadline"]["mae_gw"], "loadline"),
-            ("ERCOT's own forecast", overall["ercot"]["mae_gw"], "ercot")]
-    top = max(value for _, value, _ in rows)
-    return "".join(f'<div class="cmp {key}"><span class="b-name">{esc(name)}</span>'
-                   f'<span class="b-track"><span class="b-fill" style="width:{100 * value / top:.1f}%"></span></span>'
-                   f'<span class="b-val">{value:.2f} GW</span></div>' for name, value, key in rows)
-
+    rows = [("Same hour last week", overall["same_hour_last_week"]["mae_gw"]),
+            ("Loadline", overall["loadline"]["mae_gw"]),
+            ("ERCOT's own forecast", overall["ercot"]["mae_gw"])]
+    alt = ("Three metal bars, as tall as each forecast's average miss per hour in 2026: "
+           + ", ".join(f"{name} {value:.2f} GW" for name, value in rows))
+    labels = "".join(f"<span>{esc(name)}<b>{value:.2f} GW</b></span>" for name, value in rows)
+    return (f'<figure class="bars3d"><img src="img/bars.webp" alt="{esc(alt)}" width="1400" height="894" loading="lazy">'
+            f'<div class="bar-labels">{labels}</div>'
+            "<figcaption>Average miss per hour across 2026, built in Blender from the scorecard. Lower is better."
+            "</figcaption></figure>")
 
 def eval_block(summary):
     if not summary:

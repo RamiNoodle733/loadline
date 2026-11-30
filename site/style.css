@@ -295,3 +295,12 @@ td.win { color: var(--emerald-hi); }
   .texas-grid { grid-template-columns: 1fr; gap: 12px; }
   .texas-stage { order: -1; }
 }
+
+/* ---------- the 2026 backtest as Blender bars ---------- */
+.bars3d { margin: 40px 0 0; max-width: 940px; }
+.bars3d img { width: 100%; height: auto; }
+.bar-labels { display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; margin-top: 4px; }
+.bar-labels span { color: var(--steel); font-size: 15px; }
+.bar-labels b { display: block; color: var(--silver); font-size: 26px; font-stretch: 120%; font-weight: 700; }
+.bars3d figcaption { color: var(--dim); font-size: 14px; margin-top: 14px; text-align: center; }
+@media (max-width: 900px) { .bar-labels b { font-size: 19px; } .bar-labels span { font-size: 13px; } }

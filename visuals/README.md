@@ -47,3 +47,17 @@ Views: `hero` (three-quarter, room for a headline at top left), `object` (the wh
 object), `low` (eye level, the summer range against the glow; `banner.jpg` is this view at
 2560x1100). `--save-blend file.blend` keeps the scene for opening in Blender. On a laptop
 NVIDIA T600, each 2560x1440 view takes about a minute.
+
+## Texas in 3D: [texas.py](texas.py)
+
+The real state outline (US Census boundaries via the us-atlas package, saved in
+[texas_outline.json](texas_outline.json)) built as an obsidian slab with brushed-silver edges and a
+glowing border, with violet arcs between the four cities Loadline reads weather for. It exports
+`site/img/3d/texas.glb` for the website, which adds a pillar at each city as tall as that day's forecast
+high, and renders [renders/texas.png](renders/texas.png) as a still.
+
+## The backtest as bars: [bars.py](bars.py)
+
+Three brushed-metal bars as tall as each forecast's average miss per hour in 2026, read from
+`results/scorecard.json`, with glass caps in each forecast's color. Rendered on a transparent background
+for the track record section of the website.
