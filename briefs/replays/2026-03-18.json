@@ -13,7 +13,75 @@
    "input": {
     "count": 5
    },
-   "failed": false
+   "failed": false,
+   "output": {
+    "method": "same kind of day, forecast Texas high and low within a few degrees, same time of year; only days that had finished before the forecast deadline",
+    "tomorrow": {
+     "date": "2026-03-18",
+     "day_type": "weekday",
+     "forecast_texas_high_f": 73,
+     "forecast_texas_low_f": 47,
+     "loadline_peak_vs_baseline_week_pct": 6.2
+    },
+    "similar_days": [
+     {
+      "date": "2025-03-21",
+      "label": "Friday, March 21, 2025",
+      "forecast_texas_high_f": 75,
+      "forecast_texas_low_f": 48,
+      "actual_peak_gw": 49.0,
+      "actual_peak_hour": "8–9 a.m.",
+      "actual_peak_vs_its_baseline_week_pct": 5.6
+     },
+     {
+      "date": "2026-03-13",
+      "label": "Friday, March 13, 2026",
+      "forecast_texas_high_f": 71,
+      "forecast_texas_low_f": 48,
+      "actual_peak_gw": 51.9,
+      "actual_peak_hour": "5–6 p.m.",
+      "actual_peak_vs_its_baseline_week_pct": 1.0,
+      "loadline_backtest_peak_gw": 52.9,
+      "loadline_peak_error_gw": 1.0,
+      "ercot_forecast_peak_gw": 52.5
+     },
+     {
+      "date": "2025-02-25",
+      "label": "Tuesday, February 25, 2025",
+      "forecast_texas_high_f": 71,
+      "forecast_texas_low_f": 47,
+      "actual_peak_gw": 49.6,
+      "actual_peak_hour": "7–8 a.m.",
+      "actual_peak_vs_its_baseline_week_pct": -18.8
+     },
+     {
+      "date": "2025-03-11",
+      "label": "Tuesday, March 11, 2025",
+      "forecast_texas_high_f": 75,
+      "forecast_texas_low_f": 50,
+      "actual_peak_gw": 50.6,
+      "actual_peak_hour": "6–7 p.m.",
+      "actual_peak_vs_its_baseline_week_pct": 9.3
+     },
+     {
+      "date": "2024-03-28",
+      "label": "Thursday, March 28, 2024",
+      "forecast_texas_high_f": 71,
+      "forecast_texas_low_f": 46,
+      "actual_peak_gw": 46.7,
+      "actual_peak_hour": "5–6 p.m.",
+      "actual_peak_vs_its_baseline_week_pct": 9.0
+     }
+    ],
+    "similar_days_average_peak_vs_baseline_week_pct": 1.2,
+    "loadline_on_these_days": {
+     "days_with_a_backtest_forecast": 1,
+     "average_peak_error_gw": 1.0,
+     "days_forecast_too_low": 0,
+     "days_forecast_too_high": 1,
+     "note": "error is forecast minus actual peak; negative means the forecast was too low"
+    }
+   }
   },
   {
    "tool": "search_forecast_discussions",
@@ -21,12 +89,170 @@
     "query": "cold front timing warming trend Wednesday temperatures",
     "office": "any"
    },
-   "failed": false
+   "failed": false,
+   "output": {
+    "search_method": "embedding similarity (BAAI/bge-small-en-v1.5)",
+    "results": [
+     {
+      "office_name": "Austin/San Antonio",
+      "issued": "546 AM CDT Tue Mar 17 2026",
+      "section": "SHORT TERM",
+      "text": "The southerly flow will be in place long enough to usher the gradual return of moist Gulf air Tuesday night, resulting in a cool but not quite as cold night with lows in the mid 40s to low 50s. Winds aloft between 700-850mb become more westerly on Wednesday, which allows warmer plateau air to spread into our area. Highs Wednesday will be back in the mid 70s to low 80s under fair skies.",
+      "match": 0.738
+     },
+     {
+      "office_name": "Austin/San Antonio",
+      "issued": "546 AM CDT Tue Mar 17 2026",
+      "section": "LONG TERM",
+      "text": "(Wednesday night through Monday) Issued at 1226 AM CDT Tue Mar 17 2026 A robust ridge of high pressure is taking along the Pacific coast of CONUS. With a highly amplified upper-level pattern continuing CONUS, we will be steadily swapping out our unseasonably cold weather to start the week with unseasonably warm weather to end the week. A warming trend and dry weather will continue as this strong ridge gradually moves east towards our area. The core of this ridge will still be to our west this weekend, but enough of the warm air associated with it will be spanning across South-Central Texas to push daytime highs into the 90s starting Friday and continuing through the weekend. This would bring us back to near record territory for daily highs.",
+      "match": 0.732
+     },
+     {
+      "office_name": "Dallas/Fort Worth",
+      "issued": "547 AM CDT Tue Mar 17 2026",
+      "section": "LONG TERM",
+      "text": "The long term forecast is dominated by a dry and increasingly warm pattern as ridging strengthens over the Southern Plains. The combination of broad surface high pressure over the eastern CONUS and developing low pressure in the lee of the Rockies will support continued southerly flow and a steady warming trend from Wednesday onward. By late week and into the weekend, North and Central Texas will be dealing with a much more summer-like stretch of weather for late March with widespread 80s and 90s becoming increasingly likely. The lack of any meaningful Gulf recovery or rain signal is also important here as there is little atmospheric or fuel moisture offset to the warming trend. Even on days without particularly strong winds, the persistence of dry weather and recurrent low afternoon humidity will gradually make the pattern more conducive for fire starts and growth, especially across the western half of the forecast area.",
+      "match": 0.728
+     },
+     {
+      "office_name": "Houston/Galveston",
+      "issued": "627 AM CDT Tue Mar 17 2026",
+      "section": "DISCUSSION",
+      "text": "Issued at 1249 AM CDT Tue Mar 17 2026 Cloudiness associated with the shortwave riding down the eastern periphery of the mid-upper western ridge should be pushing southward and out of the area in the not too distant future. With lighter winds, clearing skies and a dry airmass in place, anticipate that we'll see a light freeze down to about the I-10 corridor (with the exception of the metro area) by morning. With sunny skies and that same dry airmass in place during the day, we should see temps rebound into the low-mid 60s this afternoon. The rest of the week will be dominated by ridging...the expansive mid-upper variety centered to our west and lower level ridging in the vicinity and just to our east. Anticipate a gradual warming trend on a daily basis with readings in the 40s/70s Wed up toward the 60s/~90 toward the end of the week. No rain is expected. 47",
+      "match": 0.727
+     }
+    ]
+   }
   },
   {
    "tool": "get_hourly_forecast",
    "input": {},
-   "failed": false
+   "failed": false,
+   "output": {
+    "day": "2026-03-18",
+    "hours": [
+     {
+      "hour": "midnight–1 a.m.",
+      "loadline_gw": 45.3,
+      "texas_temp_f": 51
+     },
+     {
+      "hour": "1–2 a.m.",
+      "loadline_gw": 45.5,
+      "texas_temp_f": 50
+     },
+     {
+      "hour": "2–3 a.m.",
+      "loadline_gw": 44.8,
+      "texas_temp_f": 50
+     },
+     {
+      "hour": "3–4 a.m.",
+      "loadline_gw": 44.7,
+      "texas_temp_f": 49
+     },
+     {
+      "hour": "4–5 a.m.",
+      "loadline_gw": 44.5,
+      "texas_temp_f": 48
+     },
+     {
+      "hour": "5–6 a.m.",
+      "loadline_gw": 46.1,
+      "texas_temp_f": 48
+     },
+     {
+      "hour": "6–7 a.m.",
+      "loadline_gw": 50.2,
+      "texas_temp_f": 47
+     },
+     {
+      "hour": "7–8 a.m.",
+      "loadline_gw": 52.6,
+      "texas_temp_f": 48
+     },
+     {
+      "hour": "8–9 a.m.",
+      "loadline_gw": 52.0,
+      "texas_temp_f": 51
+     },
+     {
+      "hour": "9–10 a.m.",
+      "loadline_gw": 50.0,
+      "texas_temp_f": 54
+     },
+     {
+      "hour": "10–11 a.m.",
+      "loadline_gw": 50.0,
+      "texas_temp_f": 58
+     },
+     {
+      "hour": "11 a.m.–noon",
+      "loadline_gw": 49.3,
+      "texas_temp_f": 62
+     },
+     {
+      "hour": "noon–1 p.m.",
+      "loadline_gw": 49.2,
+      "texas_temp_f": 66
+     },
+     {
+      "hour": "1–2 p.m.",
+      "loadline_gw": 49.0,
+      "texas_temp_f": 69
+     },
+     {
+      "hour": "2–3 p.m.",
+      "loadline_gw": 49.4,
+      "texas_temp_f": 71
+     },
+     {
+      "hour": "3–4 p.m.",
+      "loadline_gw": 50.3,
+      "texas_temp_f": 73
+     },
+     {
+      "hour": "4–5 p.m.",
+      "loadline_gw": 51.6,
+      "texas_temp_f": 73
+     },
+     {
+      "hour": "5–6 p.m.",
+      "loadline_gw": 52.0,
+      "texas_temp_f": 72
+     },
+     {
+      "hour": "6–7 p.m.",
+      "loadline_gw": 51.3,
+      "texas_temp_f": 71
+     },
+     {
+      "hour": "7–8 p.m.",
+      "loadline_gw": 50.6,
+      "texas_temp_f": 69
+     },
+     {
+      "hour": "8–9 p.m.",
+      "loadline_gw": 50.7,
+      "texas_temp_f": 67
+     },
+     {
+      "hour": "9–10 p.m.",
+      "loadline_gw": 50.2,
+      "texas_temp_f": 64
+     },
+     {
+      "hour": "10–11 p.m.",
+      "loadline_gw": 48.9,
+      "texas_temp_f": 62
+     },
+     {
+      "hour": "11 p.m.–midnight",
+      "loadline_gw": 46.4,
+      "texas_temp_f": 61
+     }
+    ]
+   }
   }
  ],
  "usage": {
@@ -236,5 +462,6 @@
    "hour_end_central": "2026-03-19T00:00:00-05:00",
    "loadline_mw": 46368
   }
- ]
+ ],
+ "tool_results": "re-run"
 }

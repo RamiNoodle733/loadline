@@ -99,19 +99,62 @@ def describe(path):
     return f"{where}, {leaf}" if leaf else where
 
 
-def sourcer(facts):
-    """Wraps each number in the brief with where the checker found it."""
-    values = list(flatten(facts or {}))
+SIMILAR_FIELDS = (("actual_peak_gw", "peak (GW)"), ("forecast_texas_high_f", "forecast high (°F)"),
+                  ("forecast_texas_low_f", "forecast low (°F)"),
+                  ("actual_peak_vs_its_baseline_week_pct", "peak versus its baseline week (%)"),
+                  ("loadline_backtest_peak_gw", "Loadline's backtest peak (GW)"),
+                  ("loadline_peak_error_gw", "Loadline's peak error (GW)"),
+                  ("ercot_forecast_peak_gw", "ERCOT's forecast peak (GW)"))
+
+
+def tool_values(calls):
+    """(where, value) for every number the analyst's tools returned, worded for a reader."""
+    found = []
+    for tool, _, output in calls:
+        if not isinstance(output, dict):
+            continue
+        if tool == "find_similar_days":
+            for day in output.get("similar_days", []):
+                found += [(f"similar past days, {short_day(day['date'])}, {words}", day[key])
+                          for key, words in SIMILAR_FIELDS if day.get(key) is not None]
+            if "similar_days_average_peak_vs_baseline_week_pct" in output:
+                found.append(("similar past days, their average peak versus baseline week (%)",
+                              output["similar_days_average_peak_vs_baseline_week_pct"]))
+            for key, value in (output.get("loadline_on_these_days") or {}).items():
+                if isinstance(value, (int, float)):
+                    found.append((f"similar past days, Loadline on those days, {key.replace('_', ' ')}", value))
+        elif tool == "get_hourly_forecast":
+            for hour in output.get("hours", []):
+                found += [(f"the hourly forecast, {hour['hour']}, Loadline (GW)", hour["loadline_gw"]),
+                          (f"the hourly forecast, {hour['hour']}, Texas temperature (°F)", hour["texas_temp_f"])]
+        elif tool == "get_city_weather":
+            found += [(f"{output['city']}'s forecast, high (°F)", output["high_f"]),
+                      (f"{output['city']}'s forecast, low (°F)", output["low_f"])]
+            for hour in output.get("hours", []):
+                found += [(f"{output['city']}'s forecast, {hour['hour']} (°F)", hour["temp_f"]),
+                          (f"{output['city']}'s forecast, {hour['hour']}, dew point (°F)", hour["dew_point_f"])]
+        elif tool == "search_forecast_discussions":
+            for result in output.get("results", []):
+                found += [(f"the {result['office_name']} forecast discussion", float(n))
+                          for n in re.findall(r"\d+(?:\.\d+)?", result["text"])]
+    return found
+
+
+def sourcer(facts, calls=()):
+    """Wraps each number in the brief with where the checker found it: the fact sheet first, then what the
+    analyst's tools returned."""
+    values = [(describe(path), value) for path, value in flatten(facts or {})] + tool_values(calls)
 
     def annotate(escaped):
         def swap(match):
             text = match.group(0)
-            found = [path for path, value in values if abs(value - float(text)) < 0.051]
-            source = (f"Checked against {describe(found[0])}" if found else
+            found = [where for where, value in values if abs(abs(value) - float(text)) < 0.051]
+            source = (f"Checked against {found[0]}" if found else
                       "Checked against a tool the analyst called: similar past days, forecast discussions or the "
                       "hourly forecast")
             return f'<span class="num" tabindex="0" data-src="{esc(source)}">{text}</span>'
         return NUMBER.sub(swap, escaped)
+    annotate.values = values
     return annotate
 
 
@@ -220,6 +263,21 @@ def backtest_days():
             for day, rows in table.groupby("operating_day")}
 
 
+def calendar_data():
+    """Each backtest day's average miss per hour, Loadline's and ERCOT's, for the 3D calendar."""
+    table = pd.read_csv(RESULTS / "backtest_predictions.csv")
+    table["loadline_miss"] = (table["loadline"] - table["demand_mw"]).abs() / 1000
+    table["ercot_miss"] = (table["ercot_forecast_mw"] - table["demand_mw"]).abs() / 1000
+    daily = table.groupby("operating_day")[["loadline_miss", "ercot_miss"]].mean()
+    first = pd.Timestamp(daily.index.min())
+    first_monday = first - pd.Timedelta(days=first.weekday())
+    columns = (pd.Timestamp(daily.index.max()) - first_monday).days // 7 + 1
+    return {"first_monday": str(first_monday.date()), "columns": int(columns),
+            # day, Loadline's miss, ERCOT's miss (GW), and 1 where Loadline was closer (before rounding)
+            "days": [[day, round(float(r.loadline_miss), 2), round(float(r.ercot_miss), 2),
+                      int(r.loadline_miss < r.ercot_miss)] for day, r in daily.iterrows()]}
+
+
 def heat_data():
     """The +1°F study's days and fitted lines (results/temperature_sensitivity.json), for its 3D view."""
     study = read_json(RESULTS / "temperature_sensitivity.json")
@@ -291,14 +349,18 @@ def brief_view(record, forecast, actuals):
         headline, body = split_brief(record["brief"])
     else:
         headline, body = f"Loadline forecasts a {lf.get('peak_gw')} GW peak at {lf.get('peak_hour')} Central", ""
-    annotate = sourcer(facts)
+    calls = [(t["tool"], t.get("input") or {}, t.get("output"))
+             for t in record.get("tool_calls", []) if not t.get("failed")]
+    annotate = sourcer(facts, calls)
     return {
         "day": record["day"], "kind": record["kind"], "label": day_label(record["day"]),
         "headline": headline, "body": markdown(body, annotate) if body else "",
+        "text": record.get("brief") or "", "sources": annotate.values, "facts": facts,
+        "results_rerun": record.get("tool_results") == "re-run",
         "verified": bool(verified), "numbers": record.get("numbers_checked") or 0,
         "revisions": record.get("revisions", 0), "model": record.get("model", ""),
         "tools": sorted({TOOL_NAMES.get(t["tool"], t["tool"]) for t in record.get("tool_calls", [])}),
-        "calls": [(t["tool"], t.get("input") or {}) for t in record.get("tool_calls", []) if not t.get("failed")],
+        "calls": calls,
         "weather": facts.get("weather_forecast"),
         "peak": lf.get("peak_gw"), "peak_hour": lf.get("peak_hour"),
         "actual_peak": round(actual_peak, 1) if actual_peak is not None else None,
@@ -356,34 +418,177 @@ def featured(view, forecast):
   {trace(view)}"""
 
 
+def nws_time(issued):
+    """'510 AM CST Mon Nov 30 2026' -> '5:10 a.m. CST on Monday, November 30'."""
+    found = re.match(r"(\d{1,2})(\d{2}) (AM|PM) (\w+) \w{3} (\w{3}) (\d{1,2}) (\d{4})", issued or "")
+    if not found:
+        return issued
+    hour, minute, half, zone, month, day, year = found.groups()
+    when = pd.Timestamp(f"{month} {day} {year}")
+    return f"{int(hour)}:{minute} {'a.m.' if half == 'AM' else 'p.m.'} {zone} on {when:%A}, {when:%B} {when.day}"
+
+
+def too(error_gw):
+    """A forecast-minus-actual error in words: '1.1 GW too low'."""
+    if abs(error_gw) < 0.05:
+        return "right on"
+    return f"{abs(error_gw):.1f} GW too {'low' if error_gw < 0 else 'high'}"
+
+
+def signed(value):
+    """+5.9% or −1.8% (a true minus sign)."""
+    return f"{value:+.1f}".replace("-", "−")
+
+
+def similar_panel(output):
+    """The similar past days as bars: how far each one's peak rose above the week before it, against
+    the same measure for tomorrow's forecast (the dashed line)."""
+    me = output.get("tomorrow", {})
+    days = output.get("similar_days", [])
+    mine = me.get("loadline_peak_vs_baseline_week_pct")
+    values = [d["actual_peak_vs_its_baseline_week_pct"] for d in days] + ([mine] if mine is not None else [])
+    low, high = min([0.0] + values), max([0.0] + values)
+    spot = lambda v: (v - low) / ((high - low) or 1) * 100  # noqa: E731
+    rows = []
+    for d in days:
+        v = d["actual_peak_vs_its_baseline_week_pct"]
+        miss = (f"<small>Loadline&rsquo;s backtest peak was {too(d['loadline_peak_error_gw'])}</small>"
+                if d.get("loadline_peak_error_gw") is not None else "")
+        rows.append(
+            f'<li><span class="sd-day"><b>{esc(short_day(d["date"]))}</b>'
+            f'forecast {d["forecast_texas_high_f"]}°F high, {d["forecast_texas_low_f"]}°F low</span>'
+            f'<span class="sd-track"><i style="left:{spot(min(0, v)):.1f}%;width:{abs(spot(v) - spot(0)):.1f}%"></i>'
+            + (f'<s style="left:{spot(mine):.1f}%"></s>' if mine is not None else "") +
+            f'</span><span class="sd-val">{signed(v)}%<small>peak {d["actual_peak_gw"]} GW, {esc(d["actual_peak_hour"])}'
+            f'</small>{miss}</span></li>')
+    lead = (f"Asked for {len(days)} past days like tomorrow: a {me.get('day_type', 'day')} with a forecast high of "
+            f"{me.get('forecast_texas_high_f')}°F and a low of {me.get('forecast_texas_low_f')}°F, at the same time "
+            "of year, and already over by the deadline.")
+    key = ("Each bar is how far that day's peak rose above the average demand of the week before it."
+           + (f" The dashed line is the same measure for tomorrow's forecast: {signed(mine)}%." if mine is not None else ""))
+    if "similar_days_average_peak_vs_baseline_week_pct" in output:
+        key += f" These days averaged {signed(output['similar_days_average_peak_vs_baseline_week_pct'])}%."
+    back = output.get("loadline_on_these_days")
+    if back and back.get("days_with_a_backtest_forecast"):
+        n = back["days_with_a_backtest_forecast"]
+        key += (f" On the {n} with a backtest forecast, Loadline's peak was {too(back['average_peak_error_gw'])} "
+                "on average." if n > 1 else
+                f" On the one with a backtest forecast, Loadline's peak was {too(back['average_peak_error_gw'])}.")
+    return f'<p>{esc(lead)}</p><ul class="similar">{"".join(rows)}</ul><p class="t-key">{esc(key)}</p>'
+
+
+def discussions_panel(given, output):
+    results = output.get("results", [])
+    where = {"FWD": "the Dallas/Fort Worth office", "HGX": "the Houston/Galveston office",
+             "EWX": "the Austin/San Antonio office"}.get(given.get("office"), "all three offices")
+    lead = (f"Searched the latest forecast discussions from {where}, issued before the deadline, for "
+            f"“{given.get('query', '')}”. The best-matching passages, by {output.get('search_method', 'search')}:")
+    if not results:
+        return f"<p>{esc(lead)}</p><p>{esc(output.get('note', 'Nothing came back.'))}</p>"
+    quotes = "".join(
+        f'<blockquote class="quote"><p class="q-head">'
+        f'<span class="q-match" title="How closely this passage matched the search">match {r["match"]:.2f}</span>'
+        f'<b>{esc(r["office_name"])}</b>, {esc(r["section"].capitalize())} section, '
+        f'issued {esc(nws_time(r["issued"]))}</p>'
+        f'<p class="q-text">{esc(r["text"])}</p><button class="q-more" type="button">Show the whole passage</button>'
+        f'</blockquote>' for r in results)
+    return f"<p>{esc(lead)}</p>{quotes}"
+
+
+def hours_strip(hours, value, label, unit, axis=True):
+    """Twenty-four bars, one per hour; the highest is marked."""
+    values = [h[value] for h in hours]
+    low, high = min(values), max(values)
+    top = values.index(high)
+    gap = "" if unit == "°F" else " "  # 54.2 GW, but 69°F
+    bars = "".join(
+        f'<li{" class=top" if i == top else ""} title="{esc(h["hour"])}: {h[value]}{gap}{unit}">'
+        f'<i style="--h:{0.12 + 0.88 * (v - low) / ((high - low) or 1):.3f}"></i></li>'
+        for i, (h, v) in enumerate(zip(hours, values)))
+    ticks = ('<p class="strip-axis"><span>midnight</span><span>6 a.m.</span><span>noon</span><span>6 p.m.</span>'
+             '<span>midnight</span></p>' if axis else "")
+    return (f'<div class="strip"><p class="strip-label">{esc(label)}: from {low}{gap}{unit} to <b>{high}{gap}{unit}</b> at '
+            f'{esc(hours[top]["hour"])}</p><ol class="strip-bars">{bars}</ol>{ticks}</div>')
+
+
+def hourly_panel(output):
+    hours = output.get("hours", [])
+    return ("<p>Read Loadline's forecast for each hour of the day, with the Texas temperature forecast for that "
+            "hour.</p>" + hours_strip(hours, "loadline_gw", "Loadline's forecast", "GW", axis=False)
+            + hours_strip(hours, "texas_temp_f", "Texas temperature", "°F"))
+
+
+def city_panel(output):
+    hours = output.get("hours", [])
+    return (f"<p>Checked {esc(output['city'])}'s forecast on its own: a high of {output['high_f']}°F and a low of "
+            f"{output['low_f']}°F.</p>" + hours_strip(hours, "temp_f", f"{output['city']} temperature", "°F"))
+
+
+def check_panel(view):
+    """Every figure in the brief beside where the checker found it."""
+    seen, rows = set(), []
+    for match in NUMBER.finditer(view["text"]):
+        unit = re.match(r"\s?(GW|°F|%)", view["text"][match.end():])
+        figure = match.group(0) + (unit.group(0) if unit else "")
+        if figure in seen:
+            continue
+        seen.add(figure)
+        found = [where for where, value in view["sources"] if abs(abs(value) - float(match.group(0))) < 0.051]
+        rows.append(f'<li><b>{esc(figure)}</b><span>{esc(found[0][:1].upper() + found[0][1:]) if found else "A tool result"}</span></li>')
+    sent_back = (f" It sent the draft back {view['revisions']} time{'s' if view['revisions'] != 1 else ''} first."
+                 if view["revisions"] else " The first draft passed.")
+    return (f"<p>Code counted {view['numbers']} numbers in the brief, clock times and dates included, and found every "
+            f"one in the fact sheet or in what a tool returned.{sent_back} The figures, and where each was found:</p>"
+            f'<ul class="figures">{"".join(rows)}</ul>')
+
+
 def trace(view):
-    """What the analyst did for this brief, in order, from the tool calls it recorded."""
+    """What the analyst did for this brief, in order, from the tool calls it recorded. Each step opens to
+    show what it asked for and what came back."""
     steps = []
-    for tool, given in view["calls"]:
+    for tool, given, output in view["calls"]:
+        result = output if isinstance(output, dict) else None
         if tool == "find_similar_days":
-            steps.append(("similar", f"Pulled up the {given.get('count', 5)} most similar past days"))
+            steps.append(("similar", f"Pulled up the {given.get('count', 5)} most similar past days",
+                          result and similar_panel(result)))
         elif tool == "search_forecast_discussions":
             office = {"FWD": " from Dallas/Fort Worth", "HGX": " from Houston", "EWX": " from Austin/San Antonio"}.get(
                 given.get("office"), "")
             steps.append(("nws", f"Searched the Weather Service's forecast discussions{office} for "
-                                 f"“{given.get('query', '')}”"))
+                                 f"“{given.get('query', '')}”", result and discussions_panel(given, result)))
         elif tool == "get_hourly_forecast":
-            steps.append(("forecast", "Read the hourly forecast"))
+            steps.append(("forecast", "Read the hourly forecast", result and hourly_panel(result)))
         elif tool == "get_city_weather":
-            steps.append(("weather", f"Checked the forecast for {given.get('city', 'a city')}"))
+            steps.append(("weather", f"Checked the forecast for {given.get('city', 'a city')}",
+                          result and city_panel(result)))
     if not steps:
         return ""
-    steps.append(("analyst", "Wrote the brief"))
+    steps.append(("analyst", "Wrote the brief", None))
     if view["verified"]:
         sent_back = (f", after {view['revisions']} rewrite{'s' if view['revisions'] != 1 else ''}"
                      if view["revisions"] else "")
-        steps.append(("check", f"Checked all {view['numbers']} numbers against the data{sent_back}"))
-    items = "".join(f'<li style="--i:{i}"><img src="img/icons/{icon}.png" alt="" width="88" height="88">'
-                    f'<span>{esc(text)}</span></li>' for i, (icon, text) in enumerate(steps))
+        steps.append(("check", f"Checked all {view['numbers']} numbers against the data{sent_back}",
+                      check_panel(view)))
+    items, panels = [], []
+    first = next((i for i, step in enumerate(steps) if step[2]), None)
+    for i, (icon, text, panel) in enumerate(steps):
+        face = f'<img src="img/icons/{icon}.png" alt="" width="88" height="88"><span>{esc(text)}</span>'
+        if panel:
+            items.append(f'<li style="--i:{i}"><button class="step" type="button" aria-controls="step-{i}" '
+                         f'aria-expanded="{"true" if i == first else "false"}">{face}</button></li>')
+            panels.append(f'<section class="t-panel" id="step-{i}" aria-label="{esc(text)}"'
+                          f'{"" if i == first else " hidden"}>{panel}</section>')
+        else:
+            items.append(f'<li style="--i:{i}"><div class="step">{face}</div></li>')
+    note = ('<p class="t-note">This brief was written before Loadline saved what its tools returned, so these results '
+            "were re-created by running the same tools with the same requests and the same deadline. Every number in "
+            "the brief matches them.</p>" if view["results_rerun"] and panels else "")
     return f"""
   <div class="trace">
     <h3>How the analyst wrote it</h3>
-    <ol class="trace-steps">{items}</ol>
+    <p class="t-hint">Open a step to see what the analyst asked for and what came back.</p>
+    <ol class="trace-steps">{"".join(items)}</ol>
+    <div class="t-panels">{"".join(panels)}{note}</div>
   </div>"""
 
 
@@ -478,7 +683,8 @@ def build(out):
     else:
         replays = [v for v in views if v["kind"] == "replay"]
         top = max(replays, key=lambda v: v["peak"] or 0) if replays else None
-    charts = {"monthly": monthly_chart(scorecard), "year": load_year(), "heat": heat_data()}
+    charts = {"monthly": monthly_chart(scorecard), "year": load_year(), "heat": heat_data(),
+              "calendar": calendar_data()}
     # Days in the 3D year that have a brief: clicking one links to it (a live brief over a replay).
     charts["year"]["briefs"] = {v["day"]: f"brief-{v['day']}-{v['kind']}"
                                 for v in sorted(views, key=lambda v: v["kind"] == "live")}
@@ -502,6 +708,8 @@ def build(out):
         "eval": eval_block(evaluation()),
         "live_table": live_table(load_scores(), forecasts),
         "test_days": str(scorecard["test_days"]),
+        "calendar_days": str(len(charts["calendar"]["days"])),
+        "closer_days": str(sum(closer for *_, closer in charts["calendar"]["days"])),
         "first_day": short_day(scorecard["first_day"]), "last_day": short_day(scorecard["last_day"]),
         "slope": sens["slope"], "slope_low": sens["low"], "slope_high": sens["high"], "slope_days": sens["days"],
         "built": datetime.now(ZoneInfo(TZ)).strftime("%B %d, %Y at %I:%M %p Central").replace(" 0", " ")
@@ -518,9 +726,11 @@ def build(out):
 
     # Stamp each stylesheet and script with a hash of its contents, so a browser that cached an older
     # version fetches the new one as soon as it changes.
-    for name in ("style.css", "app.js", "js/year.js", "js/emblem.js", "js/texas.js", "js/heat.js"):
-        stamp = hashlib.sha1((SITE / name).read_bytes()).hexdigest()[:10]
-        page = page.replace(f'"{name}"', f'"{name}?v={stamp}"')
+    stamps = {}
+    for name in ("style.css", "app.js", "js/year.js", "js/emblem.js", "js/texas.js", "js/heat.js",
+                 "js/calendar.js", "js/day.js"):
+        stamps[name] = hashlib.sha1((SITE / name).read_bytes()).hexdigest()[:10]
+        page = page.replace(f'"{name}"', f'"{name}?v={stamps[name]}"')
 
     if out.exists():
         shutil.rmtree(out)
@@ -529,6 +739,10 @@ def build(out):
     for name in ("style.css", "app.js"):
         shutil.copy(SITE / name, out / name)
     shutil.copytree(SITE / "js", out / "js")
+    for script in (out / "js").glob("*.js"):  # modules that import the shared day card get its stamp too
+        text = script.read_text(encoding="utf-8")
+        if '"./day.js"' in text:
+            script.write_text(text.replace('"./day.js"', f'"./day.js?v={stamps["js/day.js"]}"'), encoding="utf-8")
     shutil.copytree(SITE / "img", out / "img")
     shutil.copy(RESULTS / "temperature_sensitivity.png", out / "img" / "temperature_sensitivity.png")
     # A brief's day shows the forecast that brief was written about (a replay retrains the model for its own

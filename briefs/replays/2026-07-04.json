@@ -13,7 +13,75 @@
    "input": {
     "count": 5
    },
-   "failed": false
+   "failed": false,
+   "output": {
+    "method": "same kind of day, forecast Texas high and low within a few degrees, same time of year; only days that had finished before the forecast deadline",
+    "tomorrow": {
+     "date": "2026-07-04",
+     "day_type": "holiday",
+     "forecast_texas_high_f": 97,
+     "forecast_texas_low_f": 79,
+     "loadline_peak_vs_baseline_week_pct": 13.9
+    },
+    "similar_days": [
+     {
+      "date": "2024-07-04",
+      "label": "Thursday, July 4, 2024",
+      "forecast_texas_high_f": 98,
+      "forecast_texas_low_f": 80,
+      "actual_peak_gw": 80.7,
+      "actual_peak_hour": "5–6 p.m.",
+      "actual_peak_vs_its_baseline_week_pct": 19.1
+     },
+     {
+      "date": "2025-07-04",
+      "label": "Friday, July 4, 2025",
+      "forecast_texas_high_f": 92,
+      "forecast_texas_low_f": 78,
+      "actual_peak_gw": 67.6,
+      "actual_peak_hour": "3–4 p.m.",
+      "actual_peak_vs_its_baseline_week_pct": 6.8
+     },
+     {
+      "date": "2025-06-19",
+      "label": "Thursday, June 19, 2025",
+      "forecast_texas_high_f": 90,
+      "forecast_texas_low_f": 77,
+      "actual_peak_gw": 77.3,
+      "actual_peak_hour": "4–5 p.m.",
+      "actual_peak_vs_its_baseline_week_pct": 28.8
+     },
+     {
+      "date": "2026-06-19",
+      "label": "Friday, June 19, 2026",
+      "forecast_texas_high_f": 90,
+      "forecast_texas_low_f": 76,
+      "actual_peak_gw": 71.0,
+      "actual_peak_hour": "4–5 p.m.",
+      "actual_peak_vs_its_baseline_week_pct": 9.9,
+      "loadline_backtest_peak_gw": 77.3,
+      "loadline_peak_error_gw": 6.3,
+      "ercot_forecast_peak_gw": 79.4
+     },
+     {
+      "date": "2024-05-27",
+      "label": "Monday, May 27, 2024",
+      "forecast_texas_high_f": 93,
+      "forecast_texas_low_f": 75,
+      "actual_peak_gw": 77.1,
+      "actual_peak_hour": "4–5 p.m.",
+      "actual_peak_vs_its_baseline_week_pct": 31.2
+     }
+    ],
+    "similar_days_average_peak_vs_baseline_week_pct": 19.2,
+    "loadline_on_these_days": {
+     "days_with_a_backtest_forecast": 1,
+     "average_peak_error_gw": 6.3,
+     "days_forecast_too_low": 0,
+     "days_forecast_too_high": 1,
+     "note": "error is forecast minus actual peak; negative means the forecast was too low"
+    }
+   }
   },
   {
    "tool": "search_forecast_discussions",
@@ -21,12 +89,170 @@
     "query": "heat, storms, rain chances July 4 Saturday",
     "office": "any"
    },
-   "failed": false
+   "failed": false,
+   "output": {
+    "search_method": "embedding similarity (BAAI/bge-small-en-v1.5)",
+    "results": [
+     {
+      "office_name": "Dallas/Fort Worth",
+      "issued": "543 AM CDT Fri Jul 3 2026",
+      "section": "LONG TERM",
+      "text": "With a series of shortwave troughs spreading through the Northern Plains and Great Lakes through the weekend, the mid level ridging over the eastern CONUS will begin to reposition itself back over the southwest U.S. into early next week. Hot weather will continue during this time although we'll see a slight uptick in the coverage of showers/storms through Monday. Similar to today, isolated thunderstorms are expected again on the 4th of July with the best coverage along and east of I-35. PoPs will be around 20% through the early evening hours. This trend will continue into Sunday although weak troughing will begin to slide southward through the Plains during this time. The bulk of any convection on Sunday may be displaced to our north and east closer to weak upper forcing for ascent. This troughing or weakness in the upper heights will settle southward toward North Texas on Monday where an axis of 1.8-2.0\" PWs will be positioned along the I-20 corridor during the afternoon. Coverage of scattered showers/storms will likely tick upward a bit Monday afternoon into the evening hours. With slightly more cloud cover around during this time, high temperatures will generally hang out in the mid to upper 90s.",
+      "match": 0.771
+     },
+     {
+      "office_name": "Austin/San Antonio",
+      "issued": "547 AM CDT Fri Jul 3 2026",
+      "section": "SHORT TERM",
+      "text": "Weather models continue to show a drier trend for Saturday as the inverted short wave weakens and the subtropical high over the southern Plains strengthens. With that said, another dry and hot day is in store for Saturday with highs in the mid to upper 90s over most locations and up to 101 degrees along the Rio Grande Plains.",
+      "match": 0.76
+     },
+     {
+      "office_name": "Dallas/Fort Worth",
+      "issued": "543 AM CDT Fri Jul 3 2026",
+      "section": "SHORT TERM",
+      "text": "GOES precipitable water imagery shows a plume of relatively deep moisture along and east of the I-35 corridor into the Arklatex where PW values range between 1.7 and 2.0 inches. With another day of strong afternoon heating, little capping, and weak low and mid level wind fields, we do expect isolated convection to develop mainly along and east of I-35 this afternoon into the early evening hours. Any storms that develop would be slow moving with some potential for locally heavy rainfall and frequent lightning. Fairly large T/Td spreads would also support an isolated strong wind gust with any of the convection this afternoon. Coverage of storms will decrease during the evening with loss of heating and PoPs will generally be 20% or less. Highs will top out in the mid to upper 90s with heat index values between 100-103 degrees. Overnight lows tonight will be in the mid to upper 70s. Dunn",
+      "match": 0.742
+     },
+     {
+      "office_name": "Dallas/Fort Worth",
+      "issued": "543 AM CDT Fri Jul 3 2026",
+      "section": "KEY MESSAGES",
+      "text": "- Seasonably hot weather will continue through the holiday weekend with highs mainly in the mid and upper 90s and peak heat index values of 100 to 105 degrees. - Low storm chances are expected today through Monday.",
+      "match": 0.737
+     }
+    ]
+   }
   },
   {
    "tool": "get_hourly_forecast",
    "input": {},
-   "failed": false
+   "failed": false,
+   "output": {
+    "day": "2026-07-04",
+    "hours": [
+     {
+      "hour": "midnight–1 a.m.",
+      "loadline_gw": 62.3,
+      "texas_temp_f": 83
+     },
+     {
+      "hour": "1–2 a.m.",
+      "loadline_gw": 59.7,
+      "texas_temp_f": 83
+     },
+     {
+      "hour": "2–3 a.m.",
+      "loadline_gw": 56.7,
+      "texas_temp_f": 82
+     },
+     {
+      "hour": "3–4 a.m.",
+      "loadline_gw": 54.8,
+      "texas_temp_f": 81
+     },
+     {
+      "hour": "4–5 a.m.",
+      "loadline_gw": 54.2,
+      "texas_temp_f": 80
+     },
+     {
+      "hour": "5–6 a.m.",
+      "loadline_gw": 53.8,
+      "texas_temp_f": 79
+     },
+     {
+      "hour": "6–7 a.m.",
+      "loadline_gw": 53.4,
+      "texas_temp_f": 79
+     },
+     {
+      "hour": "7–8 a.m.",
+      "loadline_gw": 53.9,
+      "texas_temp_f": 80
+     },
+     {
+      "hour": "8–9 a.m.",
+      "loadline_gw": 57.4,
+      "texas_temp_f": 82
+     },
+     {
+      "hour": "9–10 a.m.",
+      "loadline_gw": 61.9,
+      "texas_temp_f": 85
+     },
+     {
+      "hour": "10–11 a.m.",
+      "loadline_gw": 65.0,
+      "texas_temp_f": 88
+     },
+     {
+      "hour": "11 a.m.–noon",
+      "loadline_gw": 68.9,
+      "texas_temp_f": 90
+     },
+     {
+      "hour": "noon–1 p.m.",
+      "loadline_gw": 72.2,
+      "texas_temp_f": 93
+     },
+     {
+      "hour": "1–2 p.m.",
+      "loadline_gw": 75.9,
+      "texas_temp_f": 95
+     },
+     {
+      "hour": "2–3 p.m.",
+      "loadline_gw": 77.6,
+      "texas_temp_f": 96
+     },
+     {
+      "hour": "3–4 p.m.",
+      "loadline_gw": 78.7,
+      "texas_temp_f": 97
+     },
+     {
+      "hour": "4–5 p.m.",
+      "loadline_gw": 79.4,
+      "texas_temp_f": 97
+     },
+     {
+      "hour": "5–6 p.m.",
+      "loadline_gw": 79.4,
+      "texas_temp_f": 96
+     },
+     {
+      "hour": "6–7 p.m.",
+      "loadline_gw": 78.8,
+      "texas_temp_f": 95
+     },
+     {
+      "hour": "7–8 p.m.",
+      "loadline_gw": 77.1,
+      "texas_temp_f": 93
+     },
+     {
+      "hour": "8–9 p.m.",
+      "loadline_gw": 74.5,
+      "texas_temp_f": 92
+     },
+     {
+      "hour": "9–10 p.m.",
+      "loadline_gw": 72.7,
+      "texas_temp_f": 90
+     },
+     {
+      "hour": "10–11 p.m.",
+      "loadline_gw": 69.9,
+      "texas_temp_f": 88
+     },
+     {
+      "hour": "11 p.m.–midnight",
+      "loadline_gw": 65.5,
+      "texas_temp_f": 87
+     }
+    ]
+   }
   },
   {
    "tool": "search_forecast_discussions",
@@ -34,7 +260,40 @@
     "query": "Saturday heat index storms Fourth of July",
     "office": "HGX"
    },
-   "failed": false
+   "failed": false,
+   "output": {
+    "search_method": "embedding similarity (BAAI/bge-small-en-v1.5)",
+    "results": [
+     {
+      "office_name": "Houston/Galveston",
+      "issued": "609 AM CDT Fri Jul 3 2026",
+      "section": "KEY MESSAGES",
+      "text": "- Closely monitoring weather for the the Independence Day with increased heat stress expected. - Hot Weather continues with peak heat index values reaching 100- 107F (38-42C). - Daily rain chances. Light streamer showers possible in the morning, then scatters/isolated storms during the afternoon.",
+      "match": 0.773
+     },
+     {
+      "office_name": "Houston/Galveston",
+      "issued": "609 AM CDT Fri Jul 3 2026",
+      "section": "DISCUSSION",
+      "text": "Heat continues to be the story for the region with additional hot days expected through the weekend. Only minor adjustments were made with this forecast package. The previous couple of days have seen us mix relatively efficiently, keeping dewpoints a touch lower than forecasted. The previous package introduced slightly lower dewpoints for today and on the Fourth of July, which was maintained with this forecast package. This lowers RH values slightly, which will keep maximum apparent temperatures from exceeding 107F (42C). We will continue to see heat indices between the 100-107F (38-42C) range through the weekend and into next week. This remains below Heat Advisory criteria. That said, necessary heat precautions still need to be carried out, including frequent hydration and breaks from the heat with shade/AC. We will continue to monitor the potential for a Heat Advisory over the coming days.",
+      "match": 0.72
+     },
+     {
+      "office_name": "Houston/Galveston",
+      "issued": "609 AM CDT Fri Jul 3 2026",
+      "section": "DISCUSSION",
+      "text": "Issued at 1225 AM CDT Fri Jul 3 2026 The larger synoptic pattern remains consistent with little change in the position of the stout ridge across the eastern U.S. The 00z Canadian analyzed a broad region of 597dm across the eastern Ohio and Tennessee Valleys. Closer to home, we saw isolated to scattered showers and thunderstorms yesterday afternoon, some of which were strong. Current conditions show mostly clear skies and light winds across the region.",
+      "match": 0.64
+     },
+     {
+      "office_name": "Houston/Galveston",
+      "issued": "609 AM CDT Fri Jul 3 2026",
+      "section": "DISCUSSION",
+      "text": "The weak impulse that brought scattered showers and thunderstorms to our region yesterday has moved inland. MIMIC-TPW has shown that Precipitable Water has decreased across our area with the richer moisture moving off to the northeast. This will help keep showers and thunderstorms isolated over the next couple of days. As we head into Sunday and Monday, model guidance begins to show the stout ridge breakdown over the eastern U.S. As a new ridge begins to build to our west, a southeasterly moving mid-level impulse across north Texas may help trigger showers and storms each afternoon.",
+      "match": 0.594
+     }
+    ]
+   }
   }
  ],
  "usage": {
@@ -244,5 +503,6 @@
    "hour_end_central": "2026-07-05T00:00:00-05:00",
    "loadline_mw": 65541
   }
- ]
+ ],
+ "tool_results": "re-run"
 }

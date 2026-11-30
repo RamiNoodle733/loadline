@@ -13,7 +13,75 @@
    "input": {
     "count": 5
    },
-   "failed": false
+   "failed": false,
+   "output": {
+    "method": "same kind of day, forecast Texas high and low within a few degrees, same time of year; only days that had finished before the forecast deadline",
+    "tomorrow": {
+     "date": "2026-05-20",
+     "day_type": "weekday",
+     "forecast_texas_high_f": 81,
+     "forecast_texas_low_f": 70,
+     "loadline_peak_vs_baseline_week_pct": 12.3
+    },
+    "similar_days": [
+     {
+      "date": "2024-05-10",
+      "label": "Friday, May 10, 2024",
+      "forecast_texas_high_f": 81,
+      "forecast_texas_low_f": 69,
+      "actual_peak_gw": 60.5,
+      "actual_peak_hour": "4–5 p.m.",
+      "actual_peak_vs_its_baseline_week_pct": 16.4
+     },
+     {
+      "date": "2026-05-06",
+      "label": "Wednesday, May 6, 2026",
+      "forecast_texas_high_f": 81,
+      "forecast_texas_low_f": 69,
+      "actual_peak_gw": 60.7,
+      "actual_peak_hour": "4–5 p.m.",
+      "actual_peak_vs_its_baseline_week_pct": 16.8,
+      "loadline_backtest_peak_gw": 65.5,
+      "loadline_peak_error_gw": 4.8,
+      "ercot_forecast_peak_gw": 65.5
+     },
+     {
+      "date": "2024-05-13",
+      "label": "Monday, May 13, 2024",
+      "forecast_texas_high_f": 83,
+      "forecast_texas_low_f": 70,
+      "actual_peak_gw": 57.2,
+      "actual_peak_hour": "1–2 p.m.",
+      "actual_peak_vs_its_baseline_week_pct": 8.4
+     },
+     {
+      "date": "2024-05-02",
+      "label": "Thursday, May 2, 2024",
+      "forecast_texas_high_f": 80,
+      "forecast_texas_low_f": 71,
+      "actual_peak_gw": 56.7,
+      "actual_peak_hour": "5–6 p.m.",
+      "actual_peak_vs_its_baseline_week_pct": 13.5
+     },
+     {
+      "date": "2024-04-26",
+      "label": "Friday, April 26, 2024",
+      "forecast_texas_high_f": 81,
+      "forecast_texas_low_f": 71,
+      "actual_peak_gw": 55.4,
+      "actual_peak_hour": "5–6 p.m.",
+      "actual_peak_vs_its_baseline_week_pct": 20.8
+     }
+    ],
+    "similar_days_average_peak_vs_baseline_week_pct": 15.2,
+    "loadline_on_these_days": {
+     "days_with_a_backtest_forecast": 1,
+     "average_peak_error_gw": 4.8,
+     "days_forecast_too_low": 0,
+     "days_forecast_too_high": 1,
+     "note": "error is forecast minus actual peak; negative means the forecast was too low"
+    }
+   }
   },
   {
    "tool": "search_forecast_discussions",
@@ -21,12 +89,170 @@
     "query": "cold front timing rain storms cooler temperatures Wednesday",
     "office": "any"
    },
-   "failed": false
+   "failed": false,
+   "output": {
+    "search_method": "embedding similarity (BAAI/bge-small-en-v1.5)",
+    "results": [
+     {
+      "office_name": "Austin/San Antonio",
+      "issued": "603 AM CDT Tue May 19 2026",
+      "section": "SHORT TERM",
+      "text": "Most storm activity will be south of our area near sunrise with more stable conditions in place as the atmosphere recovers. Cooler temperatures in the 80s are expected for a majority of the area Wednesday. While some isolated showers or a thunderstorm cannot be ruled out during the day, it seems more likely rain-free conditions will continue into the afternoon Wednesday.",
+      "match": 0.796
+     },
+     {
+      "office_name": "Dallas/Fort Worth",
+      "issued": "711 AM CDT Tue May 19 2026",
+      "section": "KEY MESSAGES",
+      "text": "- Showers and thunderstorms are expected along a cold front on Tuesday across much of North and Central TX. Some of these storms could be severe with damaging winds and large hail. - Daily chances for scattered showers and storms will continue Wednesday into the weekend. Locally heavy rain will be possible but the severe weather threat appears low.",
+      "match": 0.757
+     },
+     {
+      "office_name": "Austin/San Antonio",
+      "issued": "603 AM CDT Tue May 19 2026",
+      "section": "LONG TERM",
+      "text": "The atmosphere may still be recovering for most areas Wednesday evening but a highly moist airmass and stalled surface boundary to the north will allow for continued medium to high rain chances Wednesday night and Thursday. Some guidance indicates a complex of storms developing in West Texas and moving towards the area late Wednesday night and gradually working its way across the area Thursday. There is some potential for severe weather but higher confidence would be for some heavy rain given high precipitable water values. A Slight (Level 2 of 4) Risk for excessive rainfall remains valid on Thursday which includes portions of the Hill Country, I-35 corridor and Coastal Plains. As mentioned previously, each round of storms will influence the next days storm potential so confidence on precise timing and placement for any activity is low in the long term forecast. That said, the weekend remains another time period to watch as models indicate a passing shortwave trough during this period with no real definitive ending to this pattern into early next week.",
+      "match": 0.753
+     },
+     {
+      "office_name": "Austin/San Antonio",
+      "issued": "603 AM CDT Tue May 19 2026",
+      "section": "SHORT TERM",
+      "text": "Dry conditions are likely through late this afternoon before a weak cold front slowly moves towards our area evident by likely ongoing convection north of our area in the afternoon. Further west, isolated to scattered storms may develop near the dry line over the higher terrain of Mexico then make its way wast towards the Rio Grande before colliding with the front. Scattered to widespread showers and thunderstorms will be nearing the Hill Country from the north or northwest in the evening then move across the area tonight into Wednesday morning.",
+      "match": 0.742
+     }
+    ]
+   }
   },
   {
    "tool": "get_hourly_forecast",
    "input": {},
-   "failed": false
+   "failed": false,
+   "output": {
+    "day": "2026-05-20",
+    "hours": [
+     {
+      "hour": "midnight–1 a.m.",
+      "loadline_gw": 53.3,
+      "texas_temp_f": 71
+     },
+     {
+      "hour": "1–2 a.m.",
+      "loadline_gw": 51.7,
+      "texas_temp_f": 71
+     },
+     {
+      "hour": "2–3 a.m.",
+      "loadline_gw": 50.5,
+      "texas_temp_f": 70
+     },
+     {
+      "hour": "3–4 a.m.",
+      "loadline_gw": 50.1,
+      "texas_temp_f": 70
+     },
+     {
+      "hour": "4–5 a.m.",
+      "loadline_gw": 50.2,
+      "texas_temp_f": 70
+     },
+     {
+      "hour": "5–6 a.m.",
+      "loadline_gw": 51.6,
+      "texas_temp_f": 70
+     },
+     {
+      "hour": "6–7 a.m.",
+      "loadline_gw": 52.0,
+      "texas_temp_f": 71
+     },
+     {
+      "hour": "7–8 a.m.",
+      "loadline_gw": 53.0,
+      "texas_temp_f": 72
+     },
+     {
+      "hour": "8–9 a.m.",
+      "loadline_gw": 54.2,
+      "texas_temp_f": 72
+     },
+     {
+      "hour": "9–10 a.m.",
+      "loadline_gw": 56.4,
+      "texas_temp_f": 74
+     },
+     {
+      "hour": "10–11 a.m.",
+      "loadline_gw": 59.6,
+      "texas_temp_f": 75
+     },
+     {
+      "hour": "11 a.m.–noon",
+      "loadline_gw": 61.0,
+      "texas_temp_f": 77
+     },
+     {
+      "hour": "noon–1 p.m.",
+      "loadline_gw": 62.4,
+      "texas_temp_f": 79
+     },
+     {
+      "hour": "1–2 p.m.",
+      "loadline_gw": 64.3,
+      "texas_temp_f": 80
+     },
+     {
+      "hour": "2–3 p.m.",
+      "loadline_gw": 66.6,
+      "texas_temp_f": 81
+     },
+     {
+      "hour": "3–4 p.m.",
+      "loadline_gw": 67.1,
+      "texas_temp_f": 80
+     },
+     {
+      "hour": "4–5 p.m.",
+      "loadline_gw": 66.8,
+      "texas_temp_f": 79
+     },
+     {
+      "hour": "5–6 p.m.",
+      "loadline_gw": 65.8,
+      "texas_temp_f": 78
+     },
+     {
+      "hour": "6–7 p.m.",
+      "loadline_gw": 63.8,
+      "texas_temp_f": 77
+     },
+     {
+      "hour": "7–8 p.m.",
+      "loadline_gw": 63.5,
+      "texas_temp_f": 75
+     },
+     {
+      "hour": "8–9 p.m.",
+      "loadline_gw": 63.1,
+      "texas_temp_f": 74
+     },
+     {
+      "hour": "9–10 p.m.",
+      "loadline_gw": 62.8,
+      "texas_temp_f": 73
+     },
+     {
+      "hour": "10–11 p.m.",
+      "loadline_gw": 61.2,
+      "texas_temp_f": 72
+     },
+     {
+      "hour": "11 p.m.–midnight",
+      "loadline_gw": 58.0,
+      "texas_temp_f": 72
+     }
+    ]
+   }
   }
  ],
  "usage": {
@@ -236,5 +462,6 @@
    "hour_end_central": "2026-05-21T00:00:00-05:00",
    "loadline_mw": 57958
   }
- ]
+ ],
+ "tool_results": "re-run"
 }

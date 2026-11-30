@@ -307,8 +307,55 @@ td.win { color: var(--emerald-hi); }
   content: ""; position: absolute; left: 44px; right: 44px; top: 44px; height: 1px;
   background: linear-gradient(90deg, var(--emerald), rgba(24, 168, 116, 0.18));
 }
-.trace-steps li { position: relative; display: flex; flex-direction: column; gap: 10px; color: var(--steel); font-size: 15px; line-height: 1.45; }
+.trace-steps li { position: relative; color: var(--steel); font-size: 15px; line-height: 1.45; }
+.trace-steps .step {
+  display: flex; flex-direction: column; gap: 10px; width: 100%; padding: 0 0 12px; text-align: left;
+  font: inherit; color: inherit; background: none; border: 0; border-bottom: 2px solid transparent;
+}
+.trace-steps button.step { cursor: pointer; }
+.trace-steps button.step:hover { color: var(--silver); }
+.trace-steps button.step[aria-expanded="true"] { color: var(--silver); border-bottom-color: var(--emerald); }
 .trace-steps img { width: 88px; height: 88px; }
+.t-hint { color: var(--dim); font-size: 14px; margin: -14px 0 22px; }
+
+/* what came back from the step that's open */
+.t-panels { margin-top: 18px; }
+.t-panel { max-width: 860px; padding: 22px 24px; border: 1px solid var(--rule); border-radius: 10px; background: var(--raise);
+  font-size: 15.5px; color: var(--steel); }
+.t-panel > p:first-child { color: var(--silver); }
+.t-key { font-size: 14.5px; margin: 14px 0 0; }
+.t-note { color: var(--dim); font-size: 13.5px; max-width: 860px; margin: 12px 0 0; }
+.similar { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 10px; }
+.similar li { display: grid; grid-template-columns: 230px minmax(0, 1fr) 190px; gap: 16px; align-items: center; }
+.sd-day b { display: block; color: var(--silver); font-weight: 600; }
+.sd-day { font-size: 14px; line-height: 1.35; }
+.sd-track { position: relative; height: 12px; background: rgba(227, 233, 230, 0.05); border-radius: 2px; }
+.sd-track i { position: absolute; top: 0; bottom: 0; background: var(--emerald); border-radius: 2px; }
+.sd-track s { position: absolute; top: -6px; bottom: -6px; border-left: 2px dashed #f0a53a; }
+.sd-val { color: var(--silver); font-weight: 600; font-size: 15px; line-height: 1.3; }
+.sd-val small { display: block; color: var(--steel); font-weight: 400; font-size: 13px; }
+.quote { margin: 14px 0 0; padding: 14px 16px; border-left: 2px solid var(--violet); background: rgba(144, 133, 233, 0.06); border-radius: 0 6px 6px 0; }
+.q-head { font-size: 13.5px; color: var(--steel); margin: 0 0 6px; }
+.q-head b { color: var(--silver); font-weight: 600; }
+.q-match { float: right; margin-left: 14px; color: var(--violet); font-variant-numeric: tabular-nums; }
+.q-text { margin: 0; color: var(--silver); font-size: 15px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
+.quote.open .q-text { display: block; -webkit-line-clamp: unset; }
+.q-more { margin-top: 6px; padding: 0; font: inherit; font-size: 13.5px; color: var(--steel); background: none; border: 0;
+  text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.strip { margin-top: 16px; }
+.strip-label { font-size: 14px; margin: 0 0 6px; }
+.strip-label b { color: var(--silver); }
+.strip-bars { list-style: none; margin: 0; padding: 0; height: 64px; display: grid; grid-template-columns: repeat(var(--n, 24), 1fr); gap: 3px; align-items: end; }
+.strip-bars li { height: 100%; display: flex; align-items: flex-end; }
+.strip-bars i { display: block; width: 100%; height: calc(var(--h) * 100%); background: rgba(24, 168, 116, 0.55); border-radius: 2px 2px 0 0; }
+.strip-bars li.top i { background: var(--emerald-hi); }
+.strip + .strip .strip-bars i { background: rgba(240, 165, 58, 0.5); }
+.strip + .strip .strip-bars li.top i { background: #f0a53a; }
+.strip-axis { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--dim); margin: 6px 0 0; }
+.figures { list-style: none; margin: 14px 0 0; padding: 0; columns: 2; column-gap: 32px; }
+.figures li { break-inside: avoid; display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 12px; padding: 6px 0;
+  border-bottom: 1px solid var(--rule); font-size: 14px; line-height: 1.35; }
+.figures b { color: var(--silver); font-weight: 650; font-variant-numeric: tabular-nums; }
 .js .trace-steps li { opacity: 0.2; transform: translateY(8px); transition: opacity 0.5s ease, transform 0.5s ease; transition-delay: calc(var(--i) * 170ms); }
 .js .trace.go .trace-steps li { opacity: 1; transform: none; }
 
@@ -339,8 +386,13 @@ td.win { color: var(--emerald-hi); }
   .trace-steps { grid-template-columns: 1fr; gap: 14px; }
   .trace-steps::before { left: 32px; right: auto; top: 32px; bottom: 32px; width: 1px; height: auto;
     background: linear-gradient(180deg, var(--emerald), rgba(24, 168, 116, 0.18)); }
-  .trace-steps li { flex-direction: row; align-items: center; gap: 14px; }
+  .trace-steps .step { flex-direction: row; align-items: center; gap: 14px; padding: 0; border-bottom: 0; border-left: 2px solid transparent; }
+  .trace-steps button.step[aria-expanded="true"] { border-left-color: var(--emerald); padding-left: 8px; }
   .trace-steps img { width: 64px; height: 64px; flex: none; }
+  .t-panel { padding: 18px 16px; }
+  .similar li { grid-template-columns: minmax(0, 1fr) 118px; gap: 6px 12px; }
+  .sd-track { grid-column: 1 / -1; grid-row: 2; }
+  .figures { columns: 1; }
   .step-icons { gap: 10px; }
   .step-icons figure { width: 70px; }
   .step-icons img { width: 56px; height: 56px; }
@@ -356,3 +408,35 @@ td.win { color: var(--emerald-hi); }
 .bar-labels b { display: block; color: var(--silver); font-size: 26px; font-stretch: 120%; font-weight: 700; }
 .bars3d figcaption { color: var(--dim); font-size: 14px; margin-top: 14px; text-align: center; }
 @media (max-width: 900px) { .bar-labels b { font-size: 19px; } .bar-labels span { font-size: 13px; } }
+
+/* ---------- every day of 2026, as bars on a calendar (site/js/calendar.js) ---------- */
+.calendar { margin-top: 8px; }
+.cal-lede { color: var(--steel); max-width: 70ch; }
+.cal-modes { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 6px; }
+.cal-modes button {
+  display: inline-flex; align-items: center; gap: 9px; padding: 8px 14px; border-radius: 999px; cursor: pointer;
+  font: 500 14.5px var(--sans); color: var(--steel); background: transparent; border: 1px solid var(--rule);
+}
+.cal-modes button i { width: 10px; height: 10px; border-radius: 2px; background: var(--c); opacity: 0.5; }
+.cal-modes button:hover { color: var(--silver); border-color: var(--steel); }
+.cal-modes button[aria-pressed="true"] { color: var(--silver); border-color: var(--silver); background: rgba(227, 233, 230, 0.06); }
+.cal-modes button[aria-pressed="true"] i { opacity: 1; }
+.cal-stage { position: relative; aspect-ratio: 16 / 9; max-height: 78vh; }
+#calendar3d { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; }
+#calendar3d:active { cursor: grabbing; }
+.cal-labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.cal-label { position: absolute; left: 0; top: 0; white-space: nowrap; font-size: 12.5px; color: var(--dim); }
+.cal-label.month { color: var(--silver); font-size: 13px; padding: 1px 7px; margin-top: -4px; border-radius: 4px; background: rgba(11, 15, 14, 0.72); }
+.cal-label.scale { padding-right: 8px; }
+.cal-label.note { color: var(--dim); font-size: 12px; white-space: normal; width: 120px; text-align: center; line-height: 1.3; }
+.cal-readout { min-height: 2.9em; color: var(--silver); font-size: 16px; line-height: 1.45; max-width: 76ch;
+  border-top: 1px solid var(--rule); padding-top: 12px; margin-top: 6px; }
+.day-card.inline { position: relative; left: auto; bottom: auto; width: auto; max-width: 760px; margin: 10px 0 0;
+  background: var(--raise); backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none; }
+.day-card.inline .day-title { font-size: 21px; font-stretch: 120%; font-weight: 700; }
+@media (max-width: 900px) {
+  .cal-stage { aspect-ratio: 1 / 1.05; }
+  .cal-label.month { font-size: 11.5px; padding: 0 5px; }
+  .cal-label.scale { font-size: 11px; }
+  .cal-modes button { font-size: 13.5px; padding: 7px 12px; }
+}

@@ -69,3 +69,11 @@ one per summer (2024, 2025, 2026). It exports `site/img/3d/heat.glb`; the websit
 weekday from `results/temperature_sensitivity.json` on its summer's pane (across: the day's high, up: its
 peak demand) with that summer's fitted line, using the scale written at the top of the script.
 [renders/heat-stand.png](renders/heat-stand.png) is a check render of the empty stand.
+
+## The 2026 calendar: [calendar.py](calendar.py)
+
+A year at a glance on an obsidian slab: twelve month grids framed in silver, Monday to Sunday across, with
+an emerald inlay along the front. Exported twice, four months across (`site/img/3d/calendar-4.glb`, wide
+screens) and three across (`calendar-3.glb`, phones). The website stands a bar on each day of the 2026
+backtest, as tall as that day's average miss per hour, using the layout written at the top of the script.
+[renders/calendar-base.png](renders/calendar-base.png) is a check render of the empty base.

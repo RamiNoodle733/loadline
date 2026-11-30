@@ -13,7 +13,84 @@
    "input": {
     "count": 5
    },
-   "failed": false
+   "failed": false,
+   "output": {
+    "method": "same kind of day, forecast Texas high and low within a few degrees, same time of year; only days that had finished before the forecast deadline",
+    "tomorrow": {
+     "date": "2026-09-16",
+     "day_type": "weekday",
+     "forecast_texas_high_f": 96,
+     "forecast_texas_low_f": 79,
+     "loadline_peak_vs_baseline_week_pct": 21.9
+    },
+    "similar_days": [
+     {
+      "date": "2026-09-09",
+      "label": "Wednesday, September 9, 2026",
+      "forecast_texas_high_f": 95,
+      "forecast_texas_low_f": 80,
+      "actual_peak_gw": 85.9,
+      "actual_peak_hour": "4–5 p.m.",
+      "actual_peak_vs_its_baseline_week_pct": 21.1,
+      "loadline_backtest_peak_gw": 84.0,
+      "loadline_peak_error_gw": -1.9,
+      "ercot_forecast_peak_gw": 85.5
+     },
+     {
+      "date": "2026-09-10",
+      "label": "Thursday, September 10, 2026",
+      "forecast_texas_high_f": 94,
+      "forecast_texas_low_f": 79,
+      "actual_peak_gw": 84.5,
+      "actual_peak_hour": "3–4 p.m.",
+      "actual_peak_vs_its_baseline_week_pct": 18.7,
+      "loadline_backtest_peak_gw": 84.2,
+      "loadline_peak_error_gw": -0.3,
+      "ercot_forecast_peak_gw": 85.2
+     },
+     {
+      "date": "2026-09-14",
+      "label": "Monday, September 14, 2026",
+      "forecast_texas_high_f": 94,
+      "forecast_texas_low_f": 79,
+      "actual_peak_gw": 86.2,
+      "actual_peak_hour": "3–4 p.m.",
+      "actual_peak_vs_its_baseline_week_pct": 20.6,
+      "loadline_backtest_peak_gw": 85.3,
+      "loadline_peak_error_gw": -0.9,
+      "ercot_forecast_peak_gw": 87.8
+     },
+     {
+      "date": "2026-09-08",
+      "label": "Tuesday, September 8, 2026",
+      "forecast_texas_high_f": 97,
+      "forecast_texas_low_f": 80,
+      "actual_peak_gw": 86.3,
+      "actual_peak_hour": "3–4 p.m.",
+      "actual_peak_vs_its_baseline_week_pct": 21.1,
+      "loadline_backtest_peak_gw": 84.6,
+      "loadline_peak_error_gw": -1.7,
+      "ercot_forecast_peak_gw": 88.9
+     },
+     {
+      "date": "2025-09-05",
+      "label": "Friday, September 5, 2025",
+      "forecast_texas_high_f": 96,
+      "forecast_texas_low_f": 77,
+      "actual_peak_gw": 79.0,
+      "actual_peak_hour": "3–4 p.m.",
+      "actual_peak_vs_its_baseline_week_pct": 25.6
+     }
+    ],
+    "similar_days_average_peak_vs_baseline_week_pct": 21.4,
+    "loadline_on_these_days": {
+     "days_with_a_backtest_forecast": 4,
+     "average_peak_error_gw": -1.2,
+     "days_forecast_too_low": 4,
+     "days_forecast_too_high": 0,
+     "note": "error is forecast minus actual peak; negative means the forecast was too low"
+    }
+   }
   },
   {
    "tool": "search_forecast_discussions",
@@ -21,12 +98,170 @@
     "query": "heat, high temperatures, fronts, storms Wednesday",
     "office": "any"
    },
-   "failed": false
+   "failed": false,
+   "output": {
+    "search_method": "embedding similarity (BAAI/bge-small-en-v1.5)",
+    "results": [
+     {
+      "office_name": "Houston/Galveston",
+      "issued": "624 AM CDT Tue Sep 15 2026",
+      "section": "DISCUSSION",
+      "text": "A broad upper low continues to spin over the Tennessee Valley bringing generally persistent weather to our area, with hot and humid conditions continuing through the week. A Heat Advisory remains in effect through early Tuesday evening. Heat indices up to 109F are possible during the daytime hours. Additional diurnal convection looks to develop during Tuesday morning and will track eastwards through the afternoon. Storms again will be isolated and look to be confined to the coast. Any storms late-morning should mostly stay south of the I-10 corridor, tapering off through the afternoon. After a quiet night, Wednesday will see similar conditions overall, however the timing of more widespread convection along the coast looks to return to the afternoon time frame with a few stray storms potentially moving into northern portions of the forecast area. In any case, these will not amount to much.",
+      "match": 0.747
+     },
+     {
+      "office_name": "Austin/San Antonio",
+      "issued": "642 AM CDT Tue Sep 15 2026",
+      "section": "SHORT TERM",
+      "text": "(Today through Wednesday) Issued at 1200 AM CDT Tue Sep 15 2026 Hot and breezy conditions continue today with widespread highs from the mid 90s to around 103 degrees. Humid conditions in the east bring heat index values back into the 108-110 degree mark notably for locations in the northeast portion of the forecast area, though values from 105-108 degrees are still noted elsewhere. A Heat Advisory remains in effect for today from noon to 7 PM for portions of the area, though all should take heat precautions as the summer isn't over yet. We may finally be able to break the Heat Advisory streak on Wednesday with a slight decrease in highs expected, though we cannot rule out one just yet.",
+      "match": 0.726
+     },
+     {
+      "office_name": "Dallas/Fort Worth",
+      "issued": "530 AM CDT Tue Sep 15 2026",
+      "section": "SHORT TERM",
+      "text": "As the potent mid-level cyclone straddling the North Dakota/Canada border continues to translate northeast into Ontario, heights will rise across the Plains as further strengthening of the ridge will extend its magnitude of influence west across the region. Associated synoptic subsidence and a lack of any mesoscale surface features will maintain the monotonous weather pattern experienced as of late, with hot, dry, and mostly clear conditions once again expected for the day on Tuesday. Southerly flow early this morning will allow for the best moisture return to occur east of I-35; despite efficient diurnal heating and subsequent PBL mixing/deepening, surface dewpoints will only fall to the upper 60s. Coupled with high temperatures in the upper 90s to lower 100s, heat indices in excess of 105 can be expected. The Heat Advisory has been extended through 8pm for these locations east of I-35.",
+      "match": 0.715
+     },
+     {
+      "office_name": "Houston/Galveston",
+      "issued": "624 AM CDT Tue Sep 15 2026",
+      "section": "KEY MESSAGES",
+      "text": "- A Heat Advisory is in effect through early Tuesday evening for much of the area. - Isolated-to-scattered showers and thunderstorms will continue through the week, mainly along the coast. Rain likely along the coast Thursday. - High temperatures will generally persist in the mid 90s.",
+      "match": 0.713
+     }
+    ]
+   }
   },
   {
    "tool": "get_hourly_forecast",
    "input": {},
-   "failed": false
+   "failed": false,
+   "output": {
+    "day": "2026-09-16",
+    "hours": [
+     {
+      "hour": "midnight–1 a.m.",
+      "loadline_gw": 66.9,
+      "texas_temp_f": 84
+     },
+     {
+      "hour": "1–2 a.m.",
+      "loadline_gw": 64.0,
+      "texas_temp_f": 83
+     },
+     {
+      "hour": "2–3 a.m.",
+      "loadline_gw": 62.5,
+      "texas_temp_f": 82
+     },
+     {
+      "hour": "3–4 a.m.",
+      "loadline_gw": 61.2,
+      "texas_temp_f": 82
+     },
+     {
+      "hour": "4–5 a.m.",
+      "loadline_gw": 61.3,
+      "texas_temp_f": 81
+     },
+     {
+      "hour": "5–6 a.m.",
+      "loadline_gw": 61.4,
+      "texas_temp_f": 80
+     },
+     {
+      "hour": "6–7 a.m.",
+      "loadline_gw": 63.2,
+      "texas_temp_f": 79
+     },
+     {
+      "hour": "7–8 a.m.",
+      "loadline_gw": 63.6,
+      "texas_temp_f": 80
+     },
+     {
+      "hour": "8–9 a.m.",
+      "loadline_gw": 66.7,
+      "texas_temp_f": 82
+     },
+     {
+      "hour": "9–10 a.m.",
+      "loadline_gw": 70.1,
+      "texas_temp_f": 85
+     },
+     {
+      "hour": "10–11 a.m.",
+      "loadline_gw": 74.1,
+      "texas_temp_f": 88
+     },
+     {
+      "hour": "11 a.m.–noon",
+      "loadline_gw": 79.0,
+      "texas_temp_f": 90
+     },
+     {
+      "hour": "noon–1 p.m.",
+      "loadline_gw": 82.6,
+      "texas_temp_f": 93
+     },
+     {
+      "hour": "1–2 p.m.",
+      "loadline_gw": 85.7,
+      "texas_temp_f": 95
+     },
+     {
+      "hour": "2–3 p.m.",
+      "loadline_gw": 87.3,
+      "texas_temp_f": 96
+     },
+     {
+      "hour": "3–4 p.m.",
+      "loadline_gw": 87.8,
+      "texas_temp_f": 96
+     },
+     {
+      "hour": "4–5 p.m.",
+      "loadline_gw": 87.9,
+      "texas_temp_f": 96
+     },
+     {
+      "hour": "5–6 p.m.",
+      "loadline_gw": 87.4,
+      "texas_temp_f": 94
+     },
+     {
+      "hour": "6–7 p.m.",
+      "loadline_gw": 86.3,
+      "texas_temp_f": 93
+     },
+     {
+      "hour": "7–8 p.m.",
+      "loadline_gw": 83.7,
+      "texas_temp_f": 92
+     },
+     {
+      "hour": "8–9 p.m.",
+      "loadline_gw": 82.3,
+      "texas_temp_f": 90
+     },
+     {
+      "hour": "9–10 p.m.",
+      "loadline_gw": 78.7,
+      "texas_temp_f": 89
+     },
+     {
+      "hour": "10–11 p.m.",
+      "loadline_gw": 74.6,
+      "texas_temp_f": 88
+     },
+     {
+      "hour": "11 p.m.–midnight",
+      "loadline_gw": 71.4,
+      "texas_temp_f": 87
+     }
+    ]
+   }
   }
  ],
  "usage": {
@@ -236,5 +471,6 @@
    "hour_end_central": "2026-09-17T00:00:00-05:00",
    "loadline_mw": 71417
   }
- ]
+ ],
+ "tool_results": "re-run"
 }

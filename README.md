@@ -37,6 +37,12 @@ to appear in the fact sheet or a tool result. A checker verifies that before any
 sends a failing draft back with the reason (up to twice), and if it still fails, publishes only the
 forecast table.
 
+Each brief's file keeps every tool call with what the tool returned, so the website can show the
+analyst's work step by step and point each number in the brief at where it came from. Briefs written
+before results were saved got them back with `python -m loadline.brief --fill-tool-results`, which runs
+each logged call again with the same input and deadline and keeps the results only if every number in the
+brief still checks out against them (all 30 did).
+
 ```mermaid
 graph TD;
   start([forecast published]) --> write

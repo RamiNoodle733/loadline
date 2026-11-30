@@ -7,6 +7,7 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { LineSegments2 } from "three/addons/lines/LineSegments2.js";
 import { LineSegmentsGeometry } from "three/addons/lines/LineSegmentsGeometry.js";
 import { LineMaterial } from "three/addons/lines/LineMaterial.js";
+import { fillDayCard } from "./day.js";
 
 const canvas = document.getElementById("year");
 const readout = document.getElementById("readout");
@@ -197,61 +198,16 @@ canvas.addEventListener("pointerleave", (event) => { if (event.pointerType === "
 // ---------- opening a day: a click (not a drag) shows its 24 hours, the forecasts and its brief ----------
 const card = document.getElementById("day-card");
 const hero = card.closest(".hero");
-const part = (name) => card.querySelector(`.day-${name}`);
-let backtest = null;  // every 2026 day's forecasts, fetched the first time a day is opened
-let open = -1;
 
-async function openDay(d) {
-  open = d;
+function openDay(d) {
   openGeometry.setPositions(linePositions(d, 0.09));
   openLine.visible = true;
-  const day = year.days[d];
-  const [peak, hour] = year.peak[d];
-  part("title").textContent = year.labels[d];
-  part("line").textContent = `Peak ${peak.toFixed(1)} GW, ${hour}` + (hour.endsWith(".") ? "" : ".") +
-    (d === year.record ? " The highest of the year." : "");
-  part("score").textContent = "";
-  part("brief").hidden = true;
-  card.hidden = false;
   hero.classList.add("day-open");  // on wide screens the card takes the headline's place
+  fillDayCard(card, d);
   if (touch) card.scrollIntoView({ behavior: still ? "auto" : "smooth", block: "nearest" });
-
-  backtest = backtest || fetch("data/days.json").then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
-  const scored = (await backtest)[day];
-  if (open !== d) return;  // another day was opened while this one loaded
-  const colors = year.colors;
-  const series = [{ name: "What happened", short: "Actual", color: colors.actual, width: 2, dash: true,
-    values: scored ? scored[0] : year.gw[d] }];
-  if (scored) {
-    series.push({ name: "ERCOT's forecast", short: "ERCOT", color: colors.ercot, values: scored[1] });
-    series.push({ name: "Loadline's forecast", short: "Loadline", color: colors.loadline, width: 2.5, values: scored[2] });
-  }
-  const n = series[0].values.length;  // 23 or 25 on the days the clocks change
-  const chart = part("chart");
-  chart.replaceChildren();
-  window.loadlineChart(chart, { unit: "GW", digits: 1, height: 190, series,
-    labels: n === 24 ? year.axis : Array(n).fill(""),
-    tips: n === 24 ? year.tips : series[0].values.map((_, i) => `Hour ${i + 1}`) });
-  if (scored) {
-    const miss = (k) => (scored[k].reduce((sum, v, i) => sum + Math.abs(v - scored[0][i]), 0) / n).toFixed(2);
-    part("score").textContent = `Forecast as if at 10 a.m. the day before, Loadline missed by ${miss(2)} GW an hour ` +
-      `on average; ERCOT's own forecast missed by ${miss(1)} GW.`;
-  } else {
-    part("score").textContent = "The 2026 backtest starts on January 1, so there is no forecast for this day to compare.";
-  }
-  const brief = year.briefs[day];
-  if (brief) {
-    const link = document.createElement("a");
-    link.href = `#${brief}`;
-    link.textContent = "Read the AI analyst's brief for this day";
-    link.addEventListener("click", () => { document.getElementById(brief).open = true; });
-    part("brief").replaceChildren(link);
-    part("brief").hidden = false;
-  }
 }
 
 function closeDay() {
-  open = -1;
   openLine.visible = false;
   card.hidden = true;
   hero.classList.remove("day-open");

@@ -182,7 +182,8 @@
   update();
 })();
 
-// The analyst's steps light up one after another the first time they come into view.
+// The analyst's steps light up one after another the first time they come into view. Each step with a
+// result opens it below the row (one at a time); long forecast-discussion passages open in full on request.
 (function () {
   "use strict";
   const trace = document.querySelector(".trace");
@@ -192,4 +193,25 @@
     trace.classList.add("go");
     observer.disconnect();
   }, { threshold: 0.35 }).observe(trace);
+
+  const buttons = [...trace.querySelectorAll("button.step")];
+  buttons.forEach((button) => button.addEventListener("click", () => {
+    const opening = button.getAttribute("aria-expanded") !== "true";
+    buttons.forEach((other) => {
+      const show = other === button && opening;
+      other.setAttribute("aria-expanded", String(show));
+      document.getElementById(other.getAttribute("aria-controls")).hidden = !show;
+    });
+    // On a phone the steps stack, so bring the result that just opened into view.
+    if (opening && window.matchMedia("(max-width: 900px)").matches) {
+      document.getElementById(button.getAttribute("aria-controls")).scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+  }));
+  trace.querySelectorAll(".quote").forEach((quote) => {
+    const text = quote.querySelector(".q-text");
+    const more = quote.querySelector(".q-more");
+    const fits = () => { more.hidden = quote.classList.contains("open") || text.scrollHeight <= text.clientHeight + 2; };
+    more.addEventListener("click", () => { quote.classList.add("open"); more.hidden = true; });
+    new ResizeObserver(fits).observe(text);
+  });
 })();

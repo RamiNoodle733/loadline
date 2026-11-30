@@ -13,7 +13,65 @@
    "input": {
     "count": 5
    },
-   "failed": false
+   "failed": false,
+   "output": {
+    "method": "same kind of day, forecast Texas high and low within a few degrees, same time of year; only days that had finished before the forecast deadline",
+    "tomorrow": {
+     "date": "2026-07-22",
+     "day_type": "weekday",
+     "forecast_texas_high_f": 101,
+     "forecast_texas_low_f": 81,
+     "loadline_peak_vs_baseline_week_pct": 33.2
+    },
+    "similar_days": [
+     {
+      "date": "2025-07-31",
+      "label": "Thursday, July 31, 2025",
+      "forecast_texas_high_f": 101,
+      "forecast_texas_low_f": 80,
+      "actual_peak_gw": 81.5,
+      "actual_peak_hour": "5–6 p.m.",
+      "actual_peak_vs_its_baseline_week_pct": 21.4
+     },
+     {
+      "date": "2025-07-24",
+      "label": "Thursday, July 24, 2025",
+      "forecast_texas_high_f": 100,
+      "forecast_texas_low_f": 78,
+      "actual_peak_gw": 81.6,
+      "actual_peak_hour": "4–5 p.m.",
+      "actual_peak_vs_its_baseline_week_pct": 23.0
+     },
+     {
+      "date": "2025-07-25",
+      "label": "Friday, July 25, 2025",
+      "forecast_texas_high_f": 98,
+      "forecast_texas_low_f": 80,
+      "actual_peak_gw": 78.5,
+      "actual_peak_hour": "3–4 p.m.",
+      "actual_peak_vs_its_baseline_week_pct": 17.7
+     },
+     {
+      "date": "2025-07-30",
+      "label": "Wednesday, July 30, 2025",
+      "forecast_texas_high_f": 101,
+      "forecast_texas_low_f": 79,
+      "actual_peak_gw": 81.7,
+      "actual_peak_hour": "5–6 p.m.",
+      "actual_peak_vs_its_baseline_week_pct": 21.9
+     },
+     {
+      "date": "2024-08-20",
+      "label": "Tuesday, August 20, 2024",
+      "forecast_texas_high_f": 101,
+      "forecast_texas_low_f": 80,
+      "actual_peak_gw": 85.5,
+      "actual_peak_hour": "5–6 p.m.",
+      "actual_peak_vs_its_baseline_week_pct": 23.7
+     }
+    ],
+    "similar_days_average_peak_vs_baseline_week_pct": 21.5
+   }
   },
   {
    "tool": "search_forecast_discussions",
@@ -21,12 +79,170 @@
     "query": "heat advisory excessive heat high temperatures Wednesday",
     "office": "any"
    },
-   "failed": false
+   "failed": false,
+   "output": {
+    "search_method": "embedding similarity (BAAI/bge-small-en-v1.5)",
+    "results": [
+     {
+      "office_name": "Dallas/Fort Worth",
+      "issued": "534 AM CDT Tue Jul 21 2026",
+      "section": "SHORT TERM",
+      "text": "Wednesday will be a bit trickier in regards to the temperatures, as guidance shows a backdoor cold front sliding in from the northeast over the day. While still expected to be a hot day, areas in our northeast behind the frontal boundary may observe slightly \"cooler\" temperatures and heat indices, which would put somewhat of a wrench in specific locations for any Heat Advisories and/or Extreme Heat Warnings. Currently, temperatures will peak between 98 to 105, with heat indices up to 112-113. For now, will just take Advisory issuances day by day, and will allow the day shift to make the final configuration for Wednesday. Nonetheless, make sure to stay cool and hydrated as we go through the first half of this week!",
+      "match": 0.785
+     },
+     {
+      "office_name": "Austin/San Antonio",
+      "issued": "757 AM CDT Tue Jul 21 2026",
+      "section": "SHORT TERM",
+      "text": "That being said, heat index values will be higher across the region for today, with most of the area reaching the 100 degree mark this afternoon. After seeing how things trended Monday, I am going to hold true to what we have in there for today and will elect not to issue a Heat Advisory at this time. This does not mean a few places might briefly reach 108 degrees, but it is not widespread enough for me to have enough confidence to issue one. Wednesday will easily be the warmest day of the week, especially for the Rio Grande Plains and areas along and east of the I-35 corridor where afternoon highs will reach into the lower 100s to some areas hitting the middle 100s. We will see an increase in mid-level moisture on Wednesday, which will help max heat index values to reach Heat Advisory criteria levels.",
+      "match": 0.773
+     },
+     {
+      "office_name": "Dallas/Fort Worth",
+      "issued": "534 AM CDT Tue Jul 21 2026",
+      "section": "KEY MESSAGES",
+      "text": "- Prolonged dry and hot conditions are expected this week with temperatures in the mid 90s to low 100s. - An Extreme Heat Warning is in effect for areas near and east of Interstate 35 and north of Interstate 20 this afternoon through 8PM tonight for heat index values up to 112 degrees. - A Heat Advisory remains in effect for much of North and Central Texas through 8PM tonight for heat index values up to 108 degrees.",
+      "match": 0.739
+     },
+     {
+      "office_name": "Houston/Galveston",
+      "issued": "625 AM CDT Tue Jul 21 2026",
+      "section": "DISCUSSION",
+      "text": "First, the heat. Ridging over the Rockies will build southeastward into the southern Plains and across much of Texas. This ridge will provide ample subsidence, which will keep rain chances very low and raise our temperatures. While may mix out our dew points some in the afternoon, it will still be humid enough for heat concerns. Most areas this afternoon will rise into the upper 90s with some pockets near 100. Only the immediate beaches will stay in the low to mid 90s. The humidity this afternoon will make it feel more like 107-112 in many areas, and the Heat Advisory remains in effect from 11 AM to 8 PM today. Wednesday looks to be even hotter with the ridge center positioned over Oklahoma and northern Texas. Many areas away from the coast will likely exceed 100 degrees for highs (mid 90s near the coast). That also means our heat index values could be even higher, perhaps in the 110-115 degree range. We'll likely need at least another Heat Advisory for Wednesday, but Extreme Heat Watches/Warnings could be possible should more widespread areas see their heat index climb to or above 113. We may eke out a couple showers or storms Wednesday and Thursday afternoons as a weak backdoor front moves into the area, but chances are rather low (30% or less).",
+      "match": 0.731
+     }
+    ]
+   }
   },
   {
    "tool": "get_hourly_forecast",
    "input": {},
-   "failed": false
+   "failed": false,
+   "output": {
+    "day": "2026-07-22",
+    "hours": [
+     {
+      "hour": "midnight–1 a.m.",
+      "loadline_gw": 66.8,
+      "texas_temp_f": 87
+     },
+     {
+      "hour": "1–2 a.m.",
+      "loadline_gw": 63.5,
+      "texas_temp_f": 86
+     },
+     {
+      "hour": "2–3 a.m.",
+      "loadline_gw": 61.3,
+      "texas_temp_f": 85
+     },
+     {
+      "hour": "3–4 a.m.",
+      "loadline_gw": 60.4,
+      "texas_temp_f": 84
+     },
+     {
+      "hour": "4–5 a.m.",
+      "loadline_gw": 60.0,
+      "texas_temp_f": 83
+     },
+     {
+      "hour": "5–6 a.m.",
+      "loadline_gw": 60.1,
+      "texas_temp_f": 82
+     },
+     {
+      "hour": "6–7 a.m.",
+      "loadline_gw": 61.2,
+      "texas_temp_f": 81
+     },
+     {
+      "hour": "7–8 a.m.",
+      "loadline_gw": 62.2,
+      "texas_temp_f": 83
+     },
+     {
+      "hour": "8–9 a.m.",
+      "loadline_gw": 65.5,
+      "texas_temp_f": 85
+     },
+     {
+      "hour": "9–10 a.m.",
+      "loadline_gw": 68.3,
+      "texas_temp_f": 89
+     },
+     {
+      "hour": "10–11 a.m.",
+      "loadline_gw": 75.5,
+      "texas_temp_f": 92
+     },
+     {
+      "hour": "11 a.m.–noon",
+      "loadline_gw": 80.0,
+      "texas_temp_f": 95
+     },
+     {
+      "hour": "noon–1 p.m.",
+      "loadline_gw": 82.3,
+      "texas_temp_f": 98
+     },
+     {
+      "hour": "1–2 p.m.",
+      "loadline_gw": 83.9,
+      "texas_temp_f": 100
+     },
+     {
+      "hour": "2–3 p.m.",
+      "loadline_gw": 84.9,
+      "texas_temp_f": 101
+     },
+     {
+      "hour": "3–4 p.m.",
+      "loadline_gw": 85.4,
+      "texas_temp_f": 101
+     },
+     {
+      "hour": "4–5 p.m.",
+      "loadline_gw": 86.7,
+      "texas_temp_f": 100
+     },
+     {
+      "hour": "5–6 p.m.",
+      "loadline_gw": 87.0,
+      "texas_temp_f": 100
+     },
+     {
+      "hour": "6–7 p.m.",
+      "loadline_gw": 86.9,
+      "texas_temp_f": 99
+     },
+     {
+      "hour": "7–8 p.m.",
+      "loadline_gw": 85.0,
+      "texas_temp_f": 98
+     },
+     {
+      "hour": "8–9 p.m.",
+      "loadline_gw": 84.4,
+      "texas_temp_f": 96
+     },
+     {
+      "hour": "9–10 p.m.",
+      "loadline_gw": 81.7,
+      "texas_temp_f": 94
+     },
+     {
+      "hour": "10–11 p.m.",
+      "loadline_gw": 76.2,
+      "texas_temp_f": 92
+     },
+     {
+      "hour": "11 p.m.–midnight",
+      "loadline_gw": 72.7,
+      "texas_temp_f": 90
+     }
+    ]
+   }
   }
  ],
  "usage": {
@@ -236,5 +452,6 @@
    "hour_end_central": "2026-07-23T00:00:00-05:00",
    "loadline_mw": 72720
   }
- ]
+ ],
+ "tool_results": "re-run"
 }

@@ -3,6 +3,7 @@
   python -m loadline.brief                     brief for tomorrow (the nightly job runs this)
   python -m loadline.brief --day 2026-07-22    replay a past day using only what existed at its deadline
   python -m loadline.brief --show-context      print what the agent would read; no model call, no key needed
+  python -m loadline.brief --fill-tool-results add tool results to briefs saved before they were recorded
 
 The agent works under the forecast's rule: it sees only what existed at 10:00 Central on day D-1.
 Needs ANTHROPIC_API_KEY. Without it the brief is skipped and the nightly job carries on.
@@ -16,6 +17,7 @@ from zoneinfo import ZoneInfo
 import pandas as pd
 
 from . import eia, live, weather
+from .agent import checker
 from .agent import facts as fact_sheet
 from .agent import workflow
 from .agent.discussions import Library
@@ -78,7 +80,8 @@ def record(sheet, state, forecast=None):
         "revisions": state["revisions"],
         "brief": state["draft"] if state["status"] == "verified" else None,
         "rejected_numbers": state["report"].get("unsupported", []),
-        "tool_calls": [{"tool": t["tool"], "input": t["input"], "failed": t["failed"]} for t in state["tool_log"]],
+        "tool_calls": [{"tool": t["tool"], "input": t["input"], "failed": t["failed"], "output": _parsed(t["output"])}
+                       for t in state["tool_log"]],
         "usage": state["usage"],
         "facts": sheet,
         "forecast_hours": [{"hour_end_central": h["hour_end_central"], "loadline_mw": h["loadline_mw"]}
@@ -86,17 +89,64 @@ def record(sheet, state, forecast=None):
     }
 
 
+def _parsed(output):
+    """A tool's result as data (tools return JSON text); an error message stays text."""
+    try:
+        return json.loads(output)
+    except (TypeError, ValueError):
+        return output
+
+
+def fill_tool_results(demand, weather_frame):
+    """Add what each tool returned to briefs saved before tool results were recorded.
+
+    Each logged call is run again with the same input, against the same data cut off at the same deadline,
+    beside the fact sheet the analyst read. The brief passed the number check against its fact sheet and its
+    tool results when it was written, so it must pass again against the re-run results; if it doesn't, the
+    results are left out rather than shown as something the analyst might not have seen."""
+    for path in sorted(BRIEFS.glob("*.json")) + sorted((BRIEFS / "replays").glob("*.json")):
+        saved = json.loads(path.read_text(encoding="utf-8"))
+        calls = saved.get("tool_calls") or []
+        if not calls or all("output" in call for call in calls):
+            continue
+        day = pd.Timestamp(saved["day"])
+        forecast = {"day": saved["day"], "issued_at_utc": deadline(day).isoformat(), "hours": [
+            {**hour, "hour_end_utc": pd.Timestamp(hour["hour_end_central"]).tz_convert("UTC").isoformat()}
+            for hour in saved["forecast_hours"]]}
+        _, toolbox, _ = prepare(day, forecast, demand, weather_frame)
+        toolbox.facts = saved["facts"]
+        results = [toolbox.run(call["tool"], call["input"]) for call in calls]
+        if saved.get("brief"):
+            sources = [saved["facts"]] + [text for text, failed in results if not failed]
+            report = checker.check(saved["brief"], checker.allowed_numbers(*sources),
+                                   required=[saved["facts"]["loadline_forecast"]["peak_gw"]])
+            if not report["ok"]:
+                print(f"{path.name}: the re-run results don't support every number in the brief "
+                      f"({[u['number'] for u in report['unsupported']]}), so they were left out.")
+                continue
+        for call, (text, failed) in zip(calls, results):
+            call["output"] = _parsed(text)
+        saved["tool_results"] = "re-run"  # same tools, inputs and deadline, run after the brief was written
+        path.write_text(json.dumps(saved, indent=1, ensure_ascii=False, default=str) + "\n", encoding="utf-8")
+        print(f"{path.name}: added {len(calls)} tool result(s).")
+
+
 def main():
     parser = argparse.ArgumentParser(description="Write the plain-English brief for a forecast day.")
     parser.add_argument("--day", help="replay this past day instead of writing tomorrow's brief")
     parser.add_argument("--skip-download", action="store_true", help="use the data already on disk")
     parser.add_argument("--show-context", action="store_true", help="print what the agent would read and stop")
+    parser.add_argument("--fill-tool-results", action="store_true",
+                        help="add tool results to briefs saved before they were recorded, then stop")
     args = parser.parse_args()
 
     if not args.skip_download:
         eia.download()
         weather.download()
     demand, weather_frame = eia.load(), weather.load()
+    if args.fill_tool_results:
+        fill_tool_results(demand, weather_frame)
+        return
 
     tomorrow = datetime.now(ZoneInfo(TZ)).date() + timedelta(days=1)
     day = pd.Timestamp(args.day or tomorrow)

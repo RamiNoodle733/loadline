@@ -111,6 +111,28 @@
   <h2 id="record-title">How the forecasts did</h2>
   <p class="lede">Every hour of 2026 so far ({{first_day}} to {{last_day}}), forecast as if at 10 a.m. the day before, with each month's model trained only on earlier data. ERCOT's own forecast, built with far more data, is still more accurate. Loadline is about three times better than assuming tomorrow repeats last week.</p>
   {{bars}}
+  <div class="calendar">
+    <h3>Every day of 2026</h3>
+    <p class="cal-lede">A year at a glance: each grid is a month, Monday to Sunday across, and each bar is one day, as tall as that day's average miss per hour. Loadline was closer than ERCOT on {{closer_days}} of the {{calendar_days}} days.</p>
+    <div class="cal-modes" role="group" aria-label="Whose misses the bars show">
+      <button type="button" data-mode="loadline" aria-pressed="true"><i style="--c:#18A874"></i>Loadline's misses</button>
+      <button type="button" data-mode="ercot" aria-pressed="false"><i style="--c:#9085E9"></i>ERCOT's misses</button>
+      <button type="button" data-mode="closer" aria-pressed="false"><i style="--c:#18A874"></i>Days Loadline was closer</button>
+    </div>
+    <div class="cal-stage">
+      <canvas id="calendar3d" role="img" aria-label="Every day of 2026 so far as a bar on a calendar, one column per week, each bar as tall as that day's average forecast miss per hour"></canvas>
+      <div class="cal-labels" id="calendar-labels" aria-hidden="true"></div>
+    </div>
+    <p class="cal-readout" id="calendar-readout" aria-live="polite">Drag to turn it. Point at a day to read it, click to open it.</p>
+    <aside class="day-card inline" id="calendar-card" aria-live="polite" hidden>
+      <button class="day-close" type="button">Close</button>
+      <h4 class="day-title"></h4>
+      <p class="day-line"></p>
+      <div class="chart day-chart"></div>
+      <p class="day-score"></p>
+      <p class="day-brief"></p>
+    </aside>
+  </div>
   <h3>Average miss per hour, month by month</h3>
   <div class="chart" data-chart="monthly"></div>
   <h3>The AI analyst, tested on {{brief_count}} days</h3>
@@ -159,5 +181,6 @@
 <script type="module" src="js/emblem.js"></script>
 <script type="module" src="js/texas.js"></script>
 <script type="module" src="js/heat.js"></script>
+<script type="module" src="js/calendar.js"></script>
 </body>
 </html>

@@ -13,7 +13,65 @@
    "input": {
     "count": 5
    },
-   "failed": false
+   "failed": false,
+   "output": {
+    "method": "same kind of day, forecast Texas high and low within a few degrees, same time of year; only days that had finished before the forecast deadline",
+    "tomorrow": {
+     "date": "2026-10-21",
+     "day_type": "weekday",
+     "forecast_texas_high_f": 81,
+     "forecast_texas_low_f": 60,
+     "loadline_peak_vs_baseline_week_pct": 11.9
+    },
+    "similar_days": [
+     {
+      "date": "2025-10-22",
+      "label": "Wednesday, October 22, 2025",
+      "forecast_texas_high_f": 81,
+      "forecast_texas_low_f": 63,
+      "actual_peak_gw": 61.5,
+      "actual_peak_hour": "4–5 p.m.",
+      "actual_peak_vs_its_baseline_week_pct": 10.9
+     },
+     {
+      "date": "2024-10-21",
+      "label": "Monday, October 21, 2024",
+      "forecast_texas_high_f": 83,
+      "forecast_texas_low_f": 59,
+      "actual_peak_gw": 61.1,
+      "actual_peak_hour": "5–6 p.m.",
+      "actual_peak_vs_its_baseline_week_pct": 23.0
+     },
+     {
+      "date": "2025-10-28",
+      "label": "Tuesday, October 28, 2025",
+      "forecast_texas_high_f": 80,
+      "forecast_texas_low_f": 62,
+      "actual_peak_gw": 61.7,
+      "actual_peak_hour": "3–4 p.m.",
+      "actual_peak_vs_its_baseline_week_pct": 17.1
+     },
+     {
+      "date": "2025-10-27",
+      "label": "Monday, October 27, 2025",
+      "forecast_texas_high_f": 79,
+      "forecast_texas_low_f": 61,
+      "actual_peak_gw": 65.8,
+      "actual_peak_hour": "4–5 p.m.",
+      "actual_peak_vs_its_baseline_week_pct": 24.0
+     },
+     {
+      "date": "2025-11-06",
+      "label": "Thursday, November 6, 2025",
+      "forecast_texas_high_f": 79,
+      "forecast_texas_low_f": 60,
+      "actual_peak_gw": 59.5,
+      "actual_peak_hour": "4–5 p.m.",
+      "actual_peak_vs_its_baseline_week_pct": 29.6
+     }
+    ],
+    "similar_days_average_peak_vs_baseline_week_pct": 20.9
+   }
   },
   {
    "tool": "search_forecast_discussions",
@@ -21,12 +79,170 @@
     "query": "cold front timing, temperatures Wednesday, storms",
     "office": "any"
    },
-   "failed": false
+   "failed": false,
+   "output": {
+    "search_method": "embedding similarity (BAAI/bge-small-en-v1.5)",
+    "results": [
+     {
+      "office_name": "Dallas/Fort Worth",
+      "issued": "535 AM CDT Tue Oct 20 2026",
+      "section": "SHORT TERM",
+      "text": "(Today and tonight) Issued at 1257 AM CDT Tue Oct 20 2026 Tranquil weather is anticipated for much of this upcoming week, as upper-level ridging continues building across the Southern Plains. Expect temperatures to increase each day as subsidence persists, however east-southeast winds over midweek will keep the warming trend a bit more gradual. Afternoon highs today and tomorrow will be in the mid 70s to mid 80s, with overnight lows in the 50s. There looks to be a minute shortwave that will round the apex of the ridge over Oklaoma-Nebraska late tonight into Wednesday, but will likely only produce some passing clouds in North Texas.",
+      "match": 0.722
+     },
+     {
+      "office_name": "Austin/San Antonio",
+      "issued": "607 AM CDT Tue Oct 20 2026",
+      "section": "SHORT TERM",
+      "text": "(Today through Wednesday) Issued at 126 AM CDT Tue Oct 20 2026 We should finally start to see warmer mornings starting with this morning as lows should stay in the mid 50s north of I-35 with upper 50s to near 60 along and south of the I-35 corridor. We warm up nicely during the day with highs about 5 to 10 degrees warmer than yesterday with low to mid 80s area wide with upper 80s possible along and south of the I-35 Corridor. Tonight we will continue our to see mid to upper 50s areawide as southeasterly return flow remains at the lower levels over our area. Thus we should see lows closer to average for this time of year. By Wednesday we should see slightly warmer highs as we continue to warm back up with highs in low 80s north with mid 80s to near 90 south as ridging continues to remain over the central and southern U.S.",
+      "match": 0.715
+     },
+     {
+      "office_name": "Houston/Galveston",
+      "issued": "500 AM CDT Tue Oct 20 2026",
+      "section": "DISCUSSION",
+      "text": "Issued at 1145 PM CDT Mon Oct 19 2026 We're beginning the climb into the low-mid 80s throughout the next couple days. Light easterly winds continue to push our typical Gulf moisture to our west, meaning daytime highs will at least not feel so muggy. Low temperatures the rest of tonight and Monday night drop into the mid 50s-60s inland and 60s-low 70s along the coast. Tuesday afternoon into Wednesday sees a surface trough off Matagorda Bay which raises PoPs offshore. Some of these showers could make their way onshore along Matagorda and Brazoria coasts, but models have been trending the rain further and further south/offshore. Winds will also be elevated throughout our nearshore waters between 15-20 kts Tuesday which creates elevated seas between 3-7 ft before tapering off throughout the day on Wednesday.",
+      "match": 0.712
+     },
+     {
+      "office_name": "Austin/San Antonio",
+      "issued": "607 AM CDT Tue Oct 20 2026",
+      "section": "LONG TERM",
+      "text": "(Wednesday night through Monday) Issued at 126 AM CDT Tue Oct 20 2026 Wednesday night we continue our warm and dry pattern as broad ridging remains over South Central Texas and eventually becomes more amplified heading into the late week period. Each day will remain warm and above average for highs starting Thursday and continuing into the weekend with mid 80s through Friday. With mid to upper 80s over the first half of the weekend before leveling off into the low 80s for Sunday and through the rest of the extended period. Lows will also remain mild, in the mid to upper 50s through the entire forecast period. Additionally, we will see the return of more humid conditions then what we currently have with dewpoints back into the 50s and 60s.",
+      "match": 0.7
+     }
+    ]
+   }
   },
   {
    "tool": "get_hourly_forecast",
    "input": {},
-   "failed": false
+   "failed": false,
+   "output": {
+    "day": "2026-10-21",
+    "hours": [
+     {
+      "hour": "midnight–1 a.m.",
+      "loadline_gw": 47.6,
+      "texas_temp_f": 65
+     },
+     {
+      "hour": "1–2 a.m.",
+      "loadline_gw": 46.2,
+      "texas_temp_f": 64
+     },
+     {
+      "hour": "2–3 a.m.",
+      "loadline_gw": 44.8,
+      "texas_temp_f": 64
+     },
+     {
+      "hour": "3–4 a.m.",
+      "loadline_gw": 44.6,
+      "texas_temp_f": 63
+     },
+     {
+      "hour": "4–5 a.m.",
+      "loadline_gw": 45.1,
+      "texas_temp_f": 62
+     },
+     {
+      "hour": "5–6 a.m.",
+      "loadline_gw": 46.3,
+      "texas_temp_f": 61
+     },
+     {
+      "hour": "6–7 a.m.",
+      "loadline_gw": 48.8,
+      "texas_temp_f": 60
+     },
+     {
+      "hour": "7–8 a.m.",
+      "loadline_gw": 50.0,
+      "texas_temp_f": 61
+     },
+     {
+      "hour": "8–9 a.m.",
+      "loadline_gw": 50.5,
+      "texas_temp_f": 64
+     },
+     {
+      "hour": "9–10 a.m.",
+      "loadline_gw": 51.2,
+      "texas_temp_f": 67
+     },
+     {
+      "hour": "10–11 a.m.",
+      "loadline_gw": 53.1,
+      "texas_temp_f": 70
+     },
+     {
+      "hour": "11 a.m.–noon",
+      "loadline_gw": 55.2,
+      "texas_temp_f": 74
+     },
+     {
+      "hour": "noon–1 p.m.",
+      "loadline_gw": 56.5,
+      "texas_temp_f": 77
+     },
+     {
+      "hour": "1–2 p.m.",
+      "loadline_gw": 59.5,
+      "texas_temp_f": 80
+     },
+     {
+      "hour": "2–3 p.m.",
+      "loadline_gw": 60.5,
+      "texas_temp_f": 81
+     },
+     {
+      "hour": "3–4 p.m.",
+      "loadline_gw": 61.9,
+      "texas_temp_f": 81
+     },
+     {
+      "hour": "4–5 p.m.",
+      "loadline_gw": 62.6,
+      "texas_temp_f": 81
+     },
+     {
+      "hour": "5–6 p.m.",
+      "loadline_gw": 62.2,
+      "texas_temp_f": 79
+     },
+     {
+      "hour": "6–7 p.m.",
+      "loadline_gw": 60.6,
+      "texas_temp_f": 77
+     },
+     {
+      "hour": "7–8 p.m.",
+      "loadline_gw": 59.9,
+      "texas_temp_f": 75
+     },
+     {
+      "hour": "8–9 p.m.",
+      "loadline_gw": 59.3,
+      "texas_temp_f": 74
+     },
+     {
+      "hour": "9–10 p.m.",
+      "loadline_gw": 57.8,
+      "texas_temp_f": 72
+     },
+     {
+      "hour": "10–11 p.m.",
+      "loadline_gw": 54.7,
+      "texas_temp_f": 70
+     },
+     {
+      "hour": "11 p.m.–midnight",
+      "loadline_gw": 51.8,
+      "texas_temp_f": 68
+     }
+    ]
+   }
   }
  ],
  "usage": {
@@ -236,5 +452,6 @@
    "hour_end_central": "2026-10-22T00:00:00-05:00",
    "loadline_mw": 51770
   }
- ]
+ ],
+ "tool_results": "re-run"
 }

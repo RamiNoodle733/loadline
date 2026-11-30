@@ -13,12 +13,205 @@
    "input": {
     "count": 5
    },
-   "failed": false
+   "failed": false,
+   "output": {
+    "method": "same kind of day, forecast Texas high and low within a few degrees, same time of year; only days that had finished before the forecast deadline",
+    "tomorrow": {
+     "date": "2026-11-26",
+     "day_type": "holiday",
+     "forecast_texas_high_f": 54,
+     "forecast_texas_low_f": 39,
+     "loadline_peak_vs_baseline_week_pct": 15.7
+    },
+    "similar_days": [
+     {
+      "date": "2024-11-29",
+      "label": "Friday, November 29, 2024",
+      "forecast_texas_high_f": 57,
+      "forecast_texas_low_f": 43,
+      "actual_peak_gw": 48.2,
+      "actual_peak_hour": "8–9 p.m.",
+      "actual_peak_vs_its_baseline_week_pct": 5.4
+     },
+     {
+      "date": "2025-01-01",
+      "label": "Wednesday, January 1, 2025",
+      "forecast_texas_high_f": 56,
+      "forecast_texas_low_f": 43,
+      "actual_peak_gw": 48.2,
+      "actual_peak_hour": "9–10 p.m.",
+      "actual_peak_vs_its_baseline_week_pct": 8.2
+     },
+     {
+      "date": "2026-01-19",
+      "label": "Monday, January 19, 2026",
+      "forecast_texas_high_f": 56,
+      "forecast_texas_low_f": 41,
+      "actual_peak_gw": 62.0,
+      "actual_peak_hour": "7–8 a.m.",
+      "actual_peak_vs_its_baseline_week_pct": 20.3,
+      "loadline_backtest_peak_gw": 60.6,
+      "loadline_peak_error_gw": -1.4,
+      "ercot_forecast_peak_gw": 63.5
+     },
+     {
+      "date": "2025-12-31",
+      "label": "Wednesday, December 31, 2025",
+      "forecast_texas_high_f": 62,
+      "forecast_texas_low_f": 39,
+      "actual_peak_gw": 58.8,
+      "actual_peak_hour": "7–8 a.m.",
+      "actual_peak_vs_its_baseline_week_pct": 18.2
+     },
+     {
+      "date": "2024-11-28",
+      "label": "Thursday, November 28, 2024",
+      "forecast_texas_high_f": 60,
+      "forecast_texas_low_f": 48,
+      "actual_peak_gw": 48.2,
+      "actual_peak_hour": "11 a.m.–noon",
+      "actual_peak_vs_its_baseline_week_pct": 6.3
+     }
+    ],
+    "similar_days_average_peak_vs_baseline_week_pct": 11.7,
+    "loadline_on_these_days": {
+     "days_with_a_backtest_forecast": 1,
+     "average_peak_error_gw": -1.4,
+     "days_forecast_too_low": 1,
+     "days_forecast_too_high": 0,
+     "note": "error is forecast minus actual peak; negative means the forecast was too low"
+    }
+   }
   },
   {
    "tool": "get_hourly_forecast",
    "input": {},
-   "failed": false
+   "failed": false,
+   "output": {
+    "day": "2026-11-26",
+    "hours": [
+     {
+      "hour": "midnight–1 a.m.",
+      "loadline_gw": 52.5,
+      "texas_temp_f": 42
+     },
+     {
+      "hour": "1–2 a.m.",
+      "loadline_gw": 52.0,
+      "texas_temp_f": 42
+     },
+     {
+      "hour": "2–3 a.m.",
+      "loadline_gw": 51.6,
+      "texas_temp_f": 41
+     },
+     {
+      "hour": "3–4 a.m.",
+      "loadline_gw": 51.9,
+      "texas_temp_f": 40
+     },
+     {
+      "hour": "4–5 a.m.",
+      "loadline_gw": 52.3,
+      "texas_temp_f": 39
+     },
+     {
+      "hour": "5–6 a.m.",
+      "loadline_gw": 54.8,
+      "texas_temp_f": 39
+     },
+     {
+      "hour": "6–7 a.m.",
+      "loadline_gw": 57.8,
+      "texas_temp_f": 39
+     },
+     {
+      "hour": "7–8 a.m.",
+      "loadline_gw": 58.5,
+      "texas_temp_f": 40
+     },
+     {
+      "hour": "8–9 a.m.",
+      "loadline_gw": 57.2,
+      "texas_temp_f": 41
+     },
+     {
+      "hour": "9–10 a.m.",
+      "loadline_gw": 55.7,
+      "texas_temp_f": 43
+     },
+     {
+      "hour": "10–11 a.m.",
+      "loadline_gw": 54.7,
+      "texas_temp_f": 46
+     },
+     {
+      "hour": "11 a.m.–noon",
+      "loadline_gw": 52.8,
+      "texas_temp_f": 49
+     },
+     {
+      "hour": "noon–1 p.m.",
+      "loadline_gw": 51.4,
+      "texas_temp_f": 52
+     },
+     {
+      "hour": "1–2 p.m.",
+      "loadline_gw": 50.8,
+      "texas_temp_f": 53
+     },
+     {
+      "hour": "2–3 p.m.",
+      "loadline_gw": 50.4,
+      "texas_temp_f": 54
+     },
+     {
+      "hour": "3–4 p.m.",
+      "loadline_gw": 50.3,
+      "texas_temp_f": 54
+     },
+     {
+      "hour": "4–5 p.m.",
+      "loadline_gw": 51.3,
+      "texas_temp_f": 52
+     },
+     {
+      "hour": "5–6 p.m.",
+      "loadline_gw": 52.7,
+      "texas_temp_f": 50
+     },
+     {
+      "hour": "6–7 p.m.",
+      "loadline_gw": 54.3,
+      "texas_temp_f": 48
+     },
+     {
+      "hour": "7–8 p.m.",
+      "loadline_gw": 55.1,
+      "texas_temp_f": 47
+     },
+     {
+      "hour": "8–9 p.m.",
+      "loadline_gw": 55.4,
+      "texas_temp_f": 46
+     },
+     {
+      "hour": "9–10 p.m.",
+      "loadline_gw": 54.4,
+      "texas_temp_f": 45
+     },
+     {
+      "hour": "10–11 p.m.",
+      "loadline_gw": 53.7,
+      "texas_temp_f": 44
+     },
+     {
+      "hour": "11 p.m.–midnight",
+      "loadline_gw": 52.4,
+      "texas_temp_f": 43
+     }
+    ]
+   }
   },
   {
    "tool": "search_forecast_discussions",
@@ -26,7 +219,40 @@
     "query": "cold front timing Thanksgiving temperatures freeze",
     "office": "any"
    },
-   "failed": false
+   "failed": false,
+   "output": {
+    "search_method": "embedding similarity (BAAI/bge-small-en-v1.5)",
+    "results": [
+     {
+      "office_name": "Houston/Galveston",
+      "issued": "522 AM CST Wed Nov 25 2026",
+      "section": "DISCUSSION",
+      "text": "As previously mentioned, high temperatures on Thanksgiving Day will be mostly in the upper 50s but a few of you may reach the 60 degree mark. There will be plenty of sunshine as well, so it won't be a dreary Thanksgiving at least! An upper level low currently over the Dakotas will push due southward and make it to the Mississippi River Valley by late Wednesday night. This won't do too much for us other than keep 850mb temperatures from increasing much until we get to the weekend. Otherwise, we would've been moving into a ridging aloft pattern following the departing trough that brought us our latest cold front. So, we'll see a gradual warming trend that takes us into the 60s on Friday and then into the 70s over the weekend. Another front may push through over the weekend, but quite a bit of uncertainty remains. It all depends on how far south an embedded trough goes, but we can briefly chat about just how much uncertainty there currently is. There's a ~15-20 degree difference between the upper percentile and lower percentile for low temperatures after Sunday and ~10 degree difference for the high temperatures...so yah...it could be warm, it could be cool. The interesting part is that it's the Euro that's team cold front this time and the GFS is the one that's saying nope.",
+      "match": 0.758
+     },
+     {
+      "office_name": "Dallas/Fort Worth",
+      "issued": "503 AM CST Wed Nov 25 2026",
+      "section": "SHORT TERM",
+      "text": "The cloud cover will eventually erode within the next few hours, with clear skies expected to return to the region after an extended period of cloudy conditions. Despite abundant sunshine today, prevailing northerly winds will keep chilly temperatures in place, with high temperatures only climbing into the 50s during the afternoon. Another cold night is expected Wednesday night. Any areas not included in tonight's Freeze Warning will likely see their first freeze Wednesday night, and a Freeze Warning is now in effect for these locations. Pleasant fall weather is expected for the Thanksgiving Day holiday, with sunny skies and high temperatures in the 50s.",
+      "match": 0.746
+     },
+     {
+      "office_name": "Houston/Galveston",
+      "issued": "522 AM CST Wed Nov 25 2026",
+      "section": "DISCUSSION",
+      "text": "Anyway, cloud cover will gradually decrease from west to east overnight in the wake of the front as surface high pressure pushes in and drier air filters in. Low temperatures tonight will be mostly in the mid 30s to low 40s...but some low 30s will be possible in far northern portions of the Brazos Valley and the Piney Woods. It'll FEEL colder than that though thanks to the prevailing northerly winds. Minimum wind chill values tonight/Wednesday morning will range from the mid 20s to the mid 30s...so it'll FEEL like it's below freezing for most of us (outside of the metro area and away from the coast). Temperatures may ACTUALLY be below freezing for portions of the Piney Woods and the Brazos Valley coming up on Wednesday night/Thanksgiving morning and Thursday night/Friday morning. Since we are anticipating the first freeze of the season for the previously mentioned areas, a Freeze Watch is in effect Wednesday night/Thanksgiving morning for Burleson, Brazos, Madison, Houston, and Trinity counties. If you have any sensitive plants, please consider bringing them inside or covering them, and be sure to keep warm if planning on being outside Thanksgiving morning. We can't entirely rule out the watch (or inevitable Freeze Warning) being expanded a little bit further south should temperatures trend colder. Clear skies, light winds, and dew points in the 20s are expected so it wouldn't be too surprising! Minimum wind chills on Wednesday night/Thanksgiving morning will be mostly in the mid to upper 20s with low to mid 30s around the metro area and near the coast. This is probably a good time to mention that patchy frost will be possible over the next few nights, especially north of I-10.",
+      "match": 0.745
+     },
+     {
+      "office_name": "Dallas/Fort Worth",
+      "issued": "503 AM CST Wed Nov 25 2026",
+      "section": "KEY MESSAGES",
+      "text": "- A Freeze Warning is in effect this morning for portions of the region where temperatures will fall into the upper 20s to low 30s. More widespread freezing temperatures are expected Wednesday night. Another Freeze Warning has been issued for portions of Central Texas. - Dry weather and a warming trend is expected Thanksgiving Day through the first half of the weekend. - Another cold front is expected to arrive late in the weekend, bringing slightly cooler temperatures back to the region through early next week.",
+      "match": 0.728
+     }
+    ]
+   }
   }
  ],
  "usage": {
@@ -236,5 +462,6 @@
    "hour_end_central": "2026-11-27T00:00:00-06:00",
    "loadline_mw": 52382
   }
- ]
+ ],
+ "tool_results": "re-run"
 }
