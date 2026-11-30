@@ -156,3 +156,26 @@
     card.addEventListener("toggle", () => { if (card.open) render(el); });
   });
 })();
+
+// "How a forecast gets made": as the section scrolls past, the photo behind and the step in front
+// change together. Without this script the steps and photos simply stack.
+(function () {
+  "use strict";
+  const how = document.getElementById("how");
+  if (!how) return;
+  const groups = [how.querySelectorAll(".how-photos img"), how.querySelectorAll(".how-steps li"),
+    how.querySelectorAll(".how-dots span")];
+  const count = groups[1].length;
+  let current = 0;
+  function update() {
+    const span = how.offsetHeight - window.innerHeight;
+    const progress = Math.min(1, Math.max(0, -how.getBoundingClientRect().top / Math.max(span, 1)));
+    const step = Math.min(count - 1, Math.floor(progress * count));
+    if (step === current) return;
+    current = step;
+    groups.forEach((list) => list.forEach((el, i) => el.classList.toggle("on", i === step)));
+  }
+  window.addEventListener("scroll", update, { passive: true });
+  window.addEventListener("resize", update);
+  update();
+})();

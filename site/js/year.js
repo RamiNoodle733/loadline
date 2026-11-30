@@ -3,10 +3,6 @@
 // can be turned and read. Drag to turn it; point at (or tap) a slice to read that day.
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
-import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
-import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
-import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { LineSegments2 } from "three/addons/lines/LineSegments2.js";
 import { LineSegmentsGeometry } from "three/addons/lines/LineSegmentsGeometry.js";
 import { LineMaterial } from "three/addons/lines/LineMaterial.js";
@@ -40,10 +36,12 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio, touch ? 1.5 : 1.75));
 renderer.setClearColor(BG, 1);
 
 const scene = new THREE.Scene();
-scene.fog = new THREE.Fog(BG, 55, 118);
+scene.fog = new THREE.Fog(BG, 60, 135);
 const camera = new THREE.PerspectiveCamera(30, 1, 0.5, 400);
-camera.position.set(-31, 19, 78);
-const target = new THREE.Vector3(1, 5, 21);
+const rest = new THREE.Vector3(-33, 21, 84);
+const from = new THREE.Vector3(-96, 64, 150);  // the page opens with the camera flying in to `rest`
+camera.position.copy(still ? rest : from);
+const target = new THREE.Vector3(1, 7.5, 21);
 
 // ---------- geometry from the data ----------
 const days = year.gw.length;
@@ -73,8 +71,8 @@ for (let d = 0; d < days; d++) {
     if (k < SAMPLES - 1) index.push(v, v + 2, v + 1, v + 1, v + 2, v + 3);
   }
   const first = year.days[d].endsWith("-01");
-  const glow = d === year.record ? silver.clone().multiplyScalar(2.6)
-    : emerald.clone().multiplyScalar(first ? 2.0 : 0.85 + 0.55 * (d / days));
+  const glow = d === year.record ? silver.clone().multiplyScalar(1.15)
+    : emerald.clone().multiplyScalar(first ? 1.7 : 0.9 + 0.55 * (d / days));
   for (let k = 0; k < SAMPLES - 1; k++) {
     const s = (d * (SAMPLES - 1) + k) * 6;
     linePos.set([pts[k].x, pts[k].y + 0.03, z(d), pts[k + 1].x, pts[k + 1].y + 0.03, z(d)], s);
@@ -97,26 +95,29 @@ world.add(slices);
 const lineGeometry = new LineSegmentsGeometry();
 lineGeometry.setPositions(linePos);
 lineGeometry.setColors(lineCol);
+// Each line is drawn twice: a soft wide halo, then a thin bright core. The glow stays on the lines and
+// the background stays black (a full-screen bloom pass turned it grey).
+const haloMaterial = new LineMaterial({ linewidth: 7, vertexColors: true, fog: true, transparent: true,
+  opacity: 0.13, blending: THREE.AdditiveBlending, depthWrite: false });
+const halo = new LineSegments2(lineGeometry, haloMaterial);
+halo.renderOrder = 1;
+world.add(halo);
 const lineMaterial = new LineMaterial({ linewidth: 1.4, vertexColors: true, fog: true });
-world.add(new LineSegments2(lineGeometry, lineMaterial));
+const core = new LineSegments2(lineGeometry, lineMaterial);
+core.renderOrder = 2;
+world.add(core);
 
 // The day you point at, drawn bright on top.
 const pickGeometry = new LineSegmentsGeometry();
 const pickMaterial = new LineMaterial({ color: 0xffffff, linewidth: 2.6, fog: false });
 const picked = new LineSegments2(pickGeometry, pickMaterial);
 picked.visible = false;
-picked.renderOrder = 2;
+picked.renderOrder = 3;
 world.add(picked);
 
 world.position.set(0, 0, 0);
 
-// ---------- rendering ----------
-const composer = new EffectComposer(renderer);
-composer.addPass(new RenderPass(scene, camera));
-const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 1.05, 0.55, 0.04);
-composer.addPass(bloom);
-composer.addPass(new OutputPass());
-
+// ---------- interaction ----------
 const controls = new OrbitControls(camera, canvas);
 controls.target.copy(target);
 controls.enableZoom = false;
@@ -128,16 +129,13 @@ controls.minPolarAngle = 0.6;
 controls.maxPolarAngle = 1.42;
 controls.minAzimuthAngle = -1.35;
 controls.maxAzimuthAngle = 0.35;
-controls.enabled = !touch;  // on phones the page must still scroll; a tap reads a day instead
-controls.update();
+controls.enabled = false;  // switched on after the fly-in; on phones never, so the page still scrolls
+if (still) { camera.lookAt(target); controls.update(); controls.enabled = !touch; }
 
 function resize() {
   const { clientWidth: w, clientHeight: h } = canvas;
   renderer.setSize(w, h, false);
-  composer.setSize(w, h);
-  bloom.setSize(w, h);
-  lineMaterial.resolution.set(w, h);
-  pickMaterial.resolution.set(w, h);
+  for (const material of [haloMaterial, lineMaterial, pickMaterial]) material.resolution.set(w, h);
   camera.aspect = w / h;
   // On wide screens the landscape sits right of the headline; on narrow ones it centers behind it.
   camera.setViewOffset(w, h, w > 900 ? -w * 0.16 : 0, w > 900 ? 0 : h * 0.06, w, h);
@@ -191,11 +189,24 @@ let dragging = false;
 controls.addEventListener("start", () => { dragging = true; });
 controls.addEventListener("end", () => { dragging = false; });
 const clock = new THREE.Clock();
+const opened = performance.now();
+let intro = still ? 1 : 0;
+const ease = (x) => 1 - Math.pow(1 - x, 3);
 renderer.setAnimationLoop(() => {
   if (!visible || document.hidden) return;
-  const t = clock.getElapsedTime();
-  if (!still && !dragging) world.rotation.y = 0.07 * Math.sin(t * 0.12);
-  controls.update();
-  composer.render();
+  if (intro < 1) {  // timed by the clock, not by frames, so a slow tab still lands on time
+    intro = Math.min(1, (performance.now() - opened) / 3400);
+    camera.position.lerpVectors(from, rest, ease(intro));
+    camera.lookAt(target);
+    if (intro === 1) { controls.update(); controls.enabled = !touch; }
+  } else {
+    if (!still && !dragging) world.rotation.y = 0.16 * Math.sin(clock.elapsedTime * 0.09);
+    controls.update();
+  }
+  // The fade into darkness travels with the camera, so the year stays visible during the fly-in.
+  const distance = camera.position.distanceTo(target);
+  scene.fog.near = distance - 8;
+  scene.fog.far = distance + 68;
+  renderer.render(scene, camera);
 });
 canvas.classList.add("ready");

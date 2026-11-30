@@ -23,6 +23,7 @@ body {
   font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased;
 }
 img, canvas { display: block; max-width: 100%; }
+[hidden] { display: none !important; }  /* the img rule above must never un-hide anything */
 a { color: var(--silver); text-decoration: underline; text-decoration-color: rgba(227, 233, 230, 0.35);
     text-underline-offset: 3px; text-decoration-thickness: 1px; }
 a:hover { text-decoration-color: var(--silver); }
@@ -51,7 +52,13 @@ p { margin: 0 0 1em; }
 .bar nav a:hover { color: var(--silver); }
 
 /* ---------- hero: the year in 3D ---------- */
-.hero { position: relative; height: 100svh; min-height: 620px; overflow: hidden; }
+/* The copy sits in normal flow at the bottom, so on a short or zoomed screen the hero grows instead of
+   pushing the headline off the top. */
+.hero {
+  --side: max(24px, calc((100vw - 1180px) / 2));
+  position: relative; min-height: 100svh; overflow: hidden;
+  display: flex; flex-direction: column; justify-content: flex-end; padding-top: 96px;
+}
 #year { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; opacity: 0; transition: opacity 1.6s ease; }
 #year.ready { opacity: 1; }
 #year:active { cursor: grabbing; }
@@ -60,16 +67,13 @@ p { margin: 0 0 1em; }
   content: ""; position: absolute; inset: 0; pointer-events: none;
   background: linear-gradient(90deg, rgba(11, 15, 14, 0.78) 0%, rgba(11, 15, 14, 0.35) 34%, rgba(11, 15, 14, 0) 55%);
 }
-.hero-copy, .readout { z-index: 1; }
-.hero-copy {
-  position: absolute; left: max(24px, calc((100vw - 1180px) / 2)); bottom: 13vh; width: min(640px, 100% - 48px);
-  pointer-events: none;
-}
-.hero-copy h1 { font-size: clamp(38px, 5.6vw, 80px); line-height: 0.98; margin-bottom: 26px; }
-.hero-copy p { color: var(--steel); max-width: 46ch; font-size: 18px; text-shadow: 0 1px 12px var(--black); }
+.hero-copy, .readout { position: relative; z-index: 1; pointer-events: none; }
+.hero-copy { margin: 0 var(--side); width: min(720px, 100% - 48px); }
+.hero-copy h1 { font-size: clamp(34px, min(5vw, 8.4vh), 76px); line-height: 0.98; margin-bottom: 24px; }
+.hero-copy p { color: var(--steel); max-width: 48ch; font-size: 18px; text-shadow: 0 1px 12px var(--black); }
 .readout {
-  position: absolute; right: max(24px, calc((100vw - 1180px) / 2)); bottom: 5vh; margin: 0; max-width: 44ch;
-  text-align: right; color: var(--silver); font-size: 15px; font-stretch: 110%; pointer-events: none;
+  align-self: flex-end; margin: 28px var(--side) 5vh; max-width: 44ch;
+  text-align: right; color: var(--silver); font-size: 15px; font-stretch: 110%;
   padding-top: 10px; border-top: 1px solid var(--rule);
 }
 
@@ -121,15 +125,41 @@ p { margin: 0 0 1em; }
 .tip span { display: flex; align-items: center; gap: 8px; line-height: 1.7; }
 .tip em { margin-left: auto; padding-left: 14px; font-style: normal; font-weight: 600; }
 
-/* ---------- how it works: three steps, each with its photograph ---------- */
-.how { padding-top: 150px; }
-.step { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 48px; align-items: end; margin: 56px 0 0; }
-.step img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
-.step.flip { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
-.step.flip img { order: 2; }
-.step figcaption { color: var(--steel); font-size: 17px; }
-.step .n { display: block; font-stretch: 125%; font-weight: 800; font-size: 56px; line-height: 1; color: var(--emerald); margin-bottom: 10px; }
-.step h3 { color: var(--silver); font-size: 26px; font-stretch: 120%; margin-bottom: 14px; }
+/* ---------- how it works: the photographs fill the screen and change as you scroll ----------
+   Without JavaScript the three photos and steps simply stack. */
+.how { position: relative; margin-top: 150px; }
+.how-photos img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+.how-copy { position: relative; z-index: 1; }
+.how-copy h2 { margin-bottom: 36px; }
+.how-steps { list-style: none; margin: 0; padding: 0; max-width: 520px; }
+.how-steps li { color: var(--steel); font-size: 17px; }
+.how-steps li + li { margin-top: 48px; }
+.how-steps .n { display: block; font-stretch: 125%; font-weight: 800; font-size: 56px; line-height: 1; color: var(--emerald); margin-bottom: 10px; }
+.how-steps h3 { color: var(--silver); font-size: 28px; font-stretch: 120%; margin-bottom: 14px; }
+.how-dots { display: none; }
+
+.js .how { height: 330vh; }
+.js .how-stage { position: sticky; top: 0; height: 100svh; overflow: hidden; }
+.js .how-photos { position: absolute; inset: 0; }
+.js .how-photos img {
+  position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; object-position: 62% 50%;
+  opacity: 0; transform: scale(1.07); transition: opacity 1s ease, transform 7s cubic-bezier(.2, .6, .2, 1);
+}
+.js .how-photos img.on { opacity: 1; transform: scale(1); }
+.js .how-stage::after {  /* obsidian on the text side, the photo free on the other */
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(11, 15, 14, 0.94) 0%, rgba(11, 15, 14, 0.78) 36%, rgba(11, 15, 14, 0.12) 68%, rgba(11, 15, 14, 0) 100%),
+    linear-gradient(0deg, var(--black) 0%, rgba(11, 15, 14, 0) 20%),
+    linear-gradient(180deg, var(--black) 0%, rgba(11, 15, 14, 0) 16%);
+}
+.js .how-copy { z-index: 2; height: 100%; display: flex; flex-direction: column; justify-content: center; }
+.js .how-steps { display: grid; }
+.js .how-steps li { grid-area: 1 / 1; margin: 0; opacity: 0; transform: translateY(16px); transition: opacity 0.6s ease, transform 0.6s ease; }
+.js .how-steps li.on { opacity: 1; transform: none; }
+.js .how-dots { display: flex; gap: 10px; margin-top: 44px; }
+.how-dots span { width: 34px; height: 3px; background: rgba(227, 233, 230, 0.22); transition: background 0.4s ease; }
+.how-dots span.on { background: var(--emerald); }
 
 /* ---------- the record ---------- */
 .record { padding-top: 150px; }
@@ -187,11 +217,19 @@ td.win { color: var(--emerald-hi); }
 @media (max-width: 900px) {
   body { font-size: 17px; }
   .bar nav a:not(:last-child) { display: none; }
-  .hero-copy { bottom: 15vh; }
   .hero::after { background: linear-gradient(0deg, rgba(11, 15, 14, 0.95) 0%, rgba(11, 15, 14, 0.8) 45%, rgba(11, 15, 14, 0) 75%); }
-  .readout { left: 24px; right: 24px; text-align: left; bottom: 4vh; font-size: 14px; }
-  .f-brief, .step, .step.flip, .r-body, .foot-in { grid-template-columns: 1fr; gap: 28px; }
-  .step.flip img { order: 0; }
+  .readout { align-self: stretch; text-align: left; margin-bottom: 4vh; font-size: 14px; }
+  .f-brief, .r-body, .foot-in { grid-template-columns: 1fr; gap: 28px; }
+  .js .how-copy { justify-content: flex-end; padding-bottom: 9vh; }
+  .js .how-stage::after {
+    background: linear-gradient(0deg, rgba(11, 15, 14, 0.97) 0%, rgba(11, 15, 14, 0.88) 42%, rgba(11, 15, 14, 0.15) 64%, rgba(11, 15, 14, 0) 80%),
+                linear-gradient(180deg, var(--black) 0%, rgba(11, 15, 14, 0) 12%);
+  }
+  .js .how-photos img { object-position: 55% 30%; }
+  .how-copy h2 { font-size: 28px; margin-bottom: 20px; }
+  .how-steps li { font-size: 15.5px; }
+  .how-steps h3 { font-size: 22px; margin-bottom: 10px; }
+  .how-steps .n { font-size: 38px; }
   .f-side { border-left: 0; padding-left: 0; border-top: 1px solid var(--rule); padding-top: 18px; }
   .cmp { grid-template-columns: 1fr 70px; }
   .b-name { grid-column: 1 / -1; }
@@ -202,4 +240,5 @@ td.win { color: var(--emerald-hi); }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   #year { transition: none; }
+  .js .how-photos img, .js .how-steps li { transition: opacity 0.2s linear; transform: none; }
 }

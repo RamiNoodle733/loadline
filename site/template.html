@@ -19,6 +19,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Michroma&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<script>document.documentElement.classList.add("js");</script>
 <script type="importmap">
 {"imports": {"three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
              "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
@@ -46,35 +47,38 @@
 
 <section class="forecast wrap" id="forecast">{{featured}}</section>
 
-<section class="how wrap" id="how" aria-labelledby="how-title">
-  <h2 id="how-title">How a forecast gets made</h2>
-  <figure class="step">
-    <img src="img/photo/forecast.jpg" alt="Steel transmission towers on Texas ranch land at night, their lines glowing green" width="1920" height="1080" loading="lazy">
-    <figcaption>
-      <span class="n">1</span>
-      <h3>Forecast</h3>
-      <p>At noon Central, a scheduled job downloads ERCOT's hourly demand from the U.S. Energy Information Administration and archived ECMWF weather forecasts for Dallas, Houston, San Antonio and Austin, then trains an XGBoost model and forecasts all 24 hours of tomorrow.</p>
-      <p>It may only use what existed at ERCOT's 10 a.m. day-ahead deadline: demand through two days earlier and weather forecasts made about 48 hours ahead. A test swaps every later value for random numbers and checks that the forecast doesn't move.</p>
-    </figcaption>
-  </figure>
-  <figure class="step flip">
-    <img src="img/photo/brief.jpg" alt="A control-room desk at night with a printed note under a steel desk lamp, green load curves on screens behind" width="1920" height="1080" loading="lazy">
-    <figcaption>
-      <span class="n">2</span>
-      <h3>Brief</h3>
-      <p>An AI analyst, Claude running in a LangGraph workflow, writes a short note for the people who run power plants: the peak and when it hits, what's driving it, how far to trust it, and which hours to watch.</p>
-      <p>Before writing, it can pull up the most similar past days, search the National Weather Service's forecast discussions for the Dallas/Fort Worth, Houston and Austin/San Antonio offices, and read the hourly forecast.</p>
-    </figcaption>
-  </figure>
-  <figure class="step">
-    <img src="img/photo/check.jpg" alt="A brushed-steel caliper measuring a machined steel block, an emerald glint along its edge" width="1920" height="1080" loading="lazy">
-    <figcaption>
-      <span class="n">3</span>
-      <h3>Check</h3>
-      <p>The model writes the words; code supplies the numbers. Every number in a draft must appear in the fact sheet or in something a tool returned. A failing draft goes back with the reason, up to twice, and if it still fails, only the forecast is published.</p>
-      <p>Two days later, when the actual demand is published, the forecast is scored against it and against ERCOT's own day-ahead forecast.</p>
-    </figcaption>
-  </figure>
+<section class="how" id="how" aria-labelledby="how-title">
+  <div class="how-stage">
+    <div class="how-photos">
+      <img class="on" src="img/photo/forecast.jpg" alt="Steel transmission towers on Texas ranch land at night, their lines glowing green" width="1920" height="1080">
+      <img src="img/photo/brief.jpg" alt="A control-room desk at night with a printed note under a steel desk lamp, green load curves on screens behind" width="1920" height="1080" loading="lazy">
+      <img src="img/photo/check.jpg" alt="A brushed-steel caliper measuring a machined steel block, an emerald glint along its edge" width="1920" height="1080" loading="lazy">
+    </div>
+    <div class="how-copy wrap">
+      <h2 id="how-title">How a forecast gets made</h2>
+      <ol class="how-steps">
+        <li class="on">
+          <span class="n">1</span>
+          <h3>Forecast</h3>
+          <p>At noon Central, a scheduled job downloads ERCOT's hourly demand from the U.S. Energy Information Administration and archived ECMWF weather forecasts for Dallas, Houston, San Antonio and Austin, then trains an XGBoost model and forecasts all 24 hours of tomorrow.</p>
+          <p>It may only use what existed at ERCOT's 10 a.m. day-ahead deadline: demand through two days earlier and weather forecasts made about 48 hours ahead. A test swaps every later value for random numbers and checks that the forecast doesn't move.</p>
+        </li>
+        <li>
+          <span class="n">2</span>
+          <h3>Brief</h3>
+          <p>An AI analyst, Claude running in a LangGraph workflow, writes a short note for the people who run power plants: the peak and when it hits, what's driving it, how far to trust it, and which hours to watch.</p>
+          <p>Before writing, it can pull up the most similar past days, search the National Weather Service's forecast discussions for the Dallas/Fort Worth, Houston and Austin/San Antonio offices, and read the hourly forecast.</p>
+        </li>
+        <li>
+          <span class="n">3</span>
+          <h3>Check</h3>
+          <p>The model writes the words; code supplies the numbers. Every number in a draft must appear in the fact sheet or in something a tool returned. A failing draft goes back with the reason, up to twice, and if it still fails, only the forecast is published.</p>
+          <p>Two days later, when the actual demand is published, the forecast is scored against it and against ERCOT's own day-ahead forecast.</p>
+        </li>
+      </ol>
+      <div class="how-dots" aria-hidden="true"><span class="on"></span><span></span><span></span></div>
+    </div>
+  </div>
 </section>
 
 <section class="record wrap" id="record" aria-labelledby="record-title">
