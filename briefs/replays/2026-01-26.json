@@ -1,11 +1,11 @@
 {
  "day": "2026-01-26",
- "written_at_utc": "2026-11-30T16:02:05+00:00",
+ "written_at_utc": "2026-11-30T16:20:59+00:00",
  "model": "claude-opus-5-5",
  "status": "verified",
- "numbers_checked": 34,
+ "numbers_checked": 33,
  "revisions": 0,
- "brief": "**Loadline forecasts Monday's peak at 77.0 GW, 8–9 a.m. Central (7–8 a.m. is tied at 77.0 GW)**\n\n- **Driver:** Arctic cold. Loadline's weather input has a Texas low of 20°F and a high of 36°F, with Dallas at 15°F. An Extreme Cold Warning is in effect, and wind chills could reach 5 below zero in northern areas.\n- **Versus recent days:** Saturday peaked at 70.5 GW, and the baseline week averaged 54.1 GW. This is a big step up.\n- **Trust:** In similar cold weekdays, demand peaked an average of 41.1% above each day's own baseline week. That's close to tomorrow's forecast of 42.3% above baseline, but the range was wide, and one similar day reached 80.2 GW. Lean high. Over the past 30 days, our forecast peaks have run 1.1 GW low on average. Houston forecasters also expect lows in the low to mid 10s Monday morning, colder than the 23°F in our Houston input, which was made about 48 hours ahead.\n- **Watch:** Demand ramps up from 5 a.m. to 9 a.m. A second peak of 74.4 GW is expected from 7 to 9 p.m. as temperatures drop again.\n\nSources: NWS FWD 550 AM CST Sun Jan 25 2026; HGX 609 AM CST Sun Jan 25 2026; EWX 531 AM CST Sun Jan 25 2026. Loadline is independent of ERCOT; this is not an official forecast.",
+ "brief": "**Monday peak: 77.0 GW at 8–9 a.m. Central (7–8 a.m. is forecast at the same level)**\n\n- **Arctic cold drives the day.** The Texas high is 36°F and the low is 20°F. Dallas tops out at only 30°F. Austin/San Antonio and Houston forecasters have Extreme Cold Warnings in effect, with wind chills as low as 5 below zero in northern areas Monday morning.\n- **Much higher than recent days.** Saturday peaked at 70.5 GW. The same Monday last year peaked at 57.5 GW. Tomorrow is still below the 85.5 GW high in our data.\n- **The forecast looks reasonable, but demand could come in higher.** Similar cold weekdays peaked between 72.4 and 80.2 GW, on average 41.1% above their baseline weeks. Tomorrow's forecast is 42.3% above its baseline. This month, Loadline's peaks ran too low by 1.1 GW on average. Our weather input, made about 48 hours ahead, has a 15°F low for Dallas. Dallas/Fort Worth forecasters expect single digits to the mid-teens.\n- **Hours to watch:** the morning climb from 5 to 10 a.m., and 6–9 p.m. (74.4 GW) as temperatures fall again.\n\nSources: FWD 550 AM CST Sun Jan 25 2026; HGX 609 AM CST Sun Jan 25 2026; EWX 531 AM CST Sun Jan 25 2026.",
  "rejected_numbers": [],
  "tool_calls": [
   {
@@ -18,7 +18,7 @@
   {
    "tool": "search_forecast_discussions",
    "input": {
-    "query": "arctic cold front timing freeze wind chill Monday",
+    "query": "arctic cold front, freezing temperatures, wind chill, winter precipitation Monday",
     "office": "any"
    },
    "failed": false
@@ -31,8 +31,8 @@
  ],
  "usage": {
   "input_tokens": 6,
-  "output_tokens": 1788,
-  "cache_creation_input_tokens": 6334,
+  "output_tokens": 1842,
+  "cache_creation_input_tokens": 6428,
   "cache_read_input_tokens": 2982
  },
  "facts": {
@@ -138,5 +138,103 @@
     "issued": "531 AM CST Sun Jan 25 2026"
    }
   ]
- }
+ },
+ "forecast_hours": [
+  {
+   "hour_end_central": "2026-01-26T01:00:00-06:00",
+   "loadline_mw": 68846
+  },
+  {
+   "hour_end_central": "2026-01-26T02:00:00-06:00",
+   "loadline_mw": 68633
+  },
+  {
+   "hour_end_central": "2026-01-26T03:00:00-06:00",
+   "loadline_mw": 68886
+  },
+  {
+   "hour_end_central": "2026-01-26T04:00:00-06:00",
+   "loadline_mw": 69562
+  },
+  {
+   "hour_end_central": "2026-01-26T05:00:00-06:00",
+   "loadline_mw": 70062
+  },
+  {
+   "hour_end_central": "2026-01-26T06:00:00-06:00",
+   "loadline_mw": 74070
+  },
+  {
+   "hour_end_central": "2026-01-26T07:00:00-06:00",
+   "loadline_mw": 76535
+  },
+  {
+   "hour_end_central": "2026-01-26T08:00:00-06:00",
+   "loadline_mw": 76950
+  },
+  {
+   "hour_end_central": "2026-01-26T09:00:00-06:00",
+   "loadline_mw": 77031
+  },
+  {
+   "hour_end_central": "2026-01-26T10:00:00-06:00",
+   "loadline_mw": 76065
+  },
+  {
+   "hour_end_central": "2026-01-26T11:00:00-06:00",
+   "loadline_mw": 74608
+  },
+  {
+   "hour_end_central": "2026-01-26T12:00:00-06:00",
+   "loadline_mw": 73706
+  },
+  {
+   "hour_end_central": "2026-01-26T13:00:00-06:00",
+   "loadline_mw": 72035
+  },
+  {
+   "hour_end_central": "2026-01-26T14:00:00-06:00",
+   "loadline_mw": 68971
+  },
+  {
+   "hour_end_central": "2026-01-26T15:00:00-06:00",
+   "loadline_mw": 65930
+  },
+  {
+   "hour_end_central": "2026-01-26T16:00:00-06:00",
+   "loadline_mw": 66491
+  },
+  {
+   "hour_end_central": "2026-01-26T17:00:00-06:00",
+   "loadline_mw": 68988
+  },
+  {
+   "hour_end_central": "2026-01-26T18:00:00-06:00",
+   "loadline_mw": 71577
+  },
+  {
+   "hour_end_central": "2026-01-26T19:00:00-06:00",
+   "loadline_mw": 73931
+  },
+  {
+   "hour_end_central": "2026-01-26T20:00:00-06:00",
+   "loadline_mw": 74393
+  },
+  {
+   "hour_end_central": "2026-01-26T21:00:00-06:00",
+   "loadline_mw": 74352
+  },
+  {
+   "hour_end_central": "2026-01-26T22:00:00-06:00",
+   "loadline_mw": 73943
+  },
+  {
+   "hour_end_central": "2026-01-26T23:00:00-06:00",
+   "loadline_mw": 72420
+  },
+  {
+   "hour_end_central": "2026-01-27T00:00:00-06:00",
+   "loadline_mw": 71059
+  }
+ ]
 }

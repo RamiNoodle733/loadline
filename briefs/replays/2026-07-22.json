@@ -1,11 +1,11 @@
 {
  "day": "2026-07-22",
- "written_at_utc": "2026-11-30T16:01:30+00:00",
+ "written_at_utc": "2026-11-30T16:20:25+00:00",
  "model": "claude-opus-5-5",
  "status": "verified",
- "numbers_checked": 30,
+ "numbers_checked": 34,
  "revisions": 0,
- "brief": "**Wednesday, July 22: Loadline forecasts an 87.0 GW peak at 5–6 p.m. Central**\n\n- **What drives the day:** Heat. The Texas high is 101°F and the overnight low stays at 81°F. Dallas and Austin reach 102°F. NWS Houston expects heat index values \"perhaps in the 110-115 degree range.\"\n- **Compared with recent days:** The forecast is 1.7 GW above Monday's 85.3 GW peak. It's also 1.5 GW above the highest demand in our data, 85.5 GW on August 20, 2024.\n- **How much to trust it:** Less than usual, and the risk leans toward a lower peak. Loadline puts the peak 33.2% above its baseline week, but similar hot days averaged 21.5%, and none went above 85.5 GW. NWS Fort Worth also expects a backdoor cold front that could cool northeast Texas. Over the last 30 days, the peak forecast was off by 0.3 GW on average.\n- **Hours to watch:** 4–7 p.m. Over those hours, the forecast stays between 86.7 and 87.0 GW.\n\nSources: NWS Dallas/Fort Worth, 534 AM CDT Tue Jul 21 2026; NWS Houston/Galveston, 625 AM CDT Tue Jul 21 2026.",
+ "brief": "**Loadline forecasts Wednesday's demand will peak at 87.0 GW from 5–6 p.m. Central**\n\n- **What drives the day:** Heat. The Texas high is 101°F, and Dallas only cools to 87°F overnight. The Austin/San Antonio office calls Wednesday the warmest day of the week, and Houston expects heat indices of 110-115.\n- **Compared with recent days:** The forecast peak is 1.7 GW above Monday's 85.3 GW, which came on a cooler 96°F day. It would also beat 85.5 GW (Aug. 20, 2024), the highest demand in Loadline's data.\n- **How much to trust it:** Peaks have been close lately, off by 0.3 GW on average over the last 30 days. But this forecast is 33.2% above its baseline week, while similar hot days averaged 21.5% and even Aug. 20, 2024 reached only 23.7%. The forecast may be too high.\n- **Could go lower:** Dallas/Fort Worth forecasters expect a backdoor front to slide into northeast Texas, which may cool that area slightly. Houston puts storm chances at 30% or less.\n- **Hours to watch:** 4–7 p.m., forecast at 86.7–87.0 GW.\n\nSources: NWS forecast discussions from FWD (534 AM CDT Tue Jul 21 2026), HGX (625 AM CDT Tue Jul 21 2026) and EWX (757 AM CDT Tue Jul 21 2026). Loadline is independent and not an ERCOT product.",
  "rejected_numbers": [],
  "tool_calls": [
   {
@@ -18,7 +18,7 @@
   {
    "tool": "search_forecast_discussions",
    "input": {
-    "query": "heat advisory extreme heat Wednesday",
+    "query": "heat advisory excessive heat high temperatures Wednesday",
     "office": "any"
    },
    "failed": false
@@ -31,8 +31,8 @@
  ],
  "usage": {
   "input_tokens": 6,
-  "output_tokens": 1442,
-  "cache_creation_input_tokens": 6453,
+  "output_tokens": 1963,
+  "cache_creation_input_tokens": 6449,
   "cache_read_input_tokens": 2991
  },
  "facts": {
@@ -138,5 +138,103 @@
     "issued": "757 AM CDT Tue Jul 21 2026"
    }
   ]
- }
+ },
+ "forecast_hours": [
+  {
+   "hour_end_central": "2026-07-22T01:00:00-05:00",
+   "loadline_mw": 66750
+  },
+  {
+   "hour_end_central": "2026-07-22T02:00:00-05:00",
+   "loadline_mw": 63550
+  },
+  {
+   "hour_end_central": "2026-07-22T03:00:00-05:00",
+   "loadline_mw": 61295
+  },
+  {
+   "hour_end_central": "2026-07-22T04:00:00-05:00",
+   "loadline_mw": 60443
+  },
+  {
+   "hour_end_central": "2026-07-22T05:00:00-05:00",
+   "loadline_mw": 59977
+  },
+  {
+   "hour_end_central": "2026-07-22T06:00:00-05:00",
+   "loadline_mw": 60077
+  },
+  {
+   "hour_end_central": "2026-07-22T07:00:00-05:00",
+   "loadline_mw": 61208
+  },
+  {
+   "hour_end_central": "2026-07-22T08:00:00-05:00",
+   "loadline_mw": 62215
+  },
+  {
+   "hour_end_central": "2026-07-22T09:00:00-05:00",
+   "loadline_mw": 65488
+  },
+  {
+   "hour_end_central": "2026-07-22T10:00:00-05:00",
+   "loadline_mw": 68282
+  },
+  {
+   "hour_end_central": "2026-07-22T11:00:00-05:00",
+   "loadline_mw": 75456
+  },
+  {
+   "hour_end_central": "2026-07-22T12:00:00-05:00",
+   "loadline_mw": 80007
+  },
+  {
+   "hour_end_central": "2026-07-22T13:00:00-05:00",
+   "loadline_mw": 82260
+  },
+  {
+   "hour_end_central": "2026-07-22T14:00:00-05:00",
+   "loadline_mw": 83946
+  },
+  {
+   "hour_end_central": "2026-07-22T15:00:00-05:00",
+   "loadline_mw": 84901
+  },
+  {
+   "hour_end_central": "2026-07-22T16:00:00-05:00",
+   "loadline_mw": 85358
+  },
+  {
+   "hour_end_central": "2026-07-22T17:00:00-05:00",
+   "loadline_mw": 86705
+  },
+  {
+   "hour_end_central": "2026-07-22T18:00:00-05:00",
+   "loadline_mw": 86994
+  },
+  {
+   "hour_end_central": "2026-07-22T19:00:00-05:00",
+   "loadline_mw": 86920
+  },
+  {
+   "hour_end_central": "2026-07-22T20:00:00-05:00",
+   "loadline_mw": 85004
+  },
+  {
+   "hour_end_central": "2026-07-22T21:00:00-05:00",
+   "loadline_mw": 84393
+  },
+  {
+   "hour_end_central": "2026-07-22T22:00:00-05:00",
+   "loadline_mw": 81675
+  },
+  {
+   "hour_end_central": "2026-07-22T23:00:00-05:00",
+   "loadline_mw": 76221
+  },
+  {
+   "hour_end_central": "2026-07-23T00:00:00-05:00",
+   "loadline_mw": 72720
+  }
+ ]
 }
