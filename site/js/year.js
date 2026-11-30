@@ -180,7 +180,7 @@ function show(d) {
   picked.visible = true;
   const [peak, hour] = year.peak[d];
   readout.textContent = `${year.labels[d]}: peak ${peak.toFixed(1)} GW, ${hour}` +
-    (d === year.record ? ". The year's highest." : "");
+    (d === year.record ? (hour.endsWith(".") ? " The year's highest." : ". The year's highest.") : "");
 }
 
 function pick(event) {
