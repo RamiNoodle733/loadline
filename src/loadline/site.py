@@ -1,9 +1,9 @@
 """Build the website into _site/:  python -m loadline.site
 
-The page is made only from files in this repository: the year of demand behind the 3D hero
-(visuals/year.csv), the published forecasts, the briefs, the track record, the backtest and the
-evaluation. GitHub Actions rebuilds and publishes it after every nightly run. `--images` remakes the
-resized pictures in site/img from visuals/ and brand/.
+The page is made only from files in this repository: the year of demand behind the 3D opening
+(visuals/year.csv, brought up to date by the nightly job), the published forecasts, the briefs, the
+track record, the backtest and the evaluation. GitHub Actions rebuilds and publishes it after every
+nightly run. `--images` remakes the resized pictures in site/img from visuals/ and brand/.
 """
 import argparse
 import hashlib
@@ -617,7 +617,7 @@ def brief_rows(views):
       <summary>
         <span class="r-day">{esc(short_day(view['day']))}<small>{kind}</small></span>
         <span class="r-head">{esc(head)}</span>
-        <span class="r-num">{view['peak']} GW forecast.{esc(outcome)}</span>
+        <span class="r-num">{view['peak']} GW forecast.<small>{esc(outcome.strip()) or "Not scored yet."}</small></span>
       </summary>
       <div class="r-body">
         <div class="chart" data-chart="{esc(view['day'])}-{view['kind']}"></div>
@@ -627,6 +627,15 @@ def brief_rows(views):
       </div>
     </details>""")
     return "".join(rows) or "<p>No briefs yet.</p>"
+
+
+def hero_key(year):
+    """The key under the headline: what the lines in the 3D year are, and the forecast in front of them."""
+    items = [f'<li><i class="ramp"></i>Each line is one day on the grid, {esc(short_day(year["days"][0]))} to '
+             f'{esc(short_day(year["days"][-1]))}, warming from steel to amber as its peak climbs.</li>']
+    if year.get("next"):
+        items.append('<li><i class="next"></i>In front, in emerald: the next day, as Loadline forecast it.</li>')
+    return f'<ul class="hero-key">{"".join(items)}</ul>'
 
 
 def bars(scorecard):
@@ -700,6 +709,15 @@ def build(out):
         top = max(replays, key=lambda v: v["peak"] or 0) if replays else None
     charts = {"monthly": monthly_chart(scorecard), "year": load_year(), "heat": heat_data(),
               "calendar": calendar_data()}
+    year = charts["year"]
+    year["backtest"] = [scorecard["first_day"], scorecard["last_day"]]
+    # In front of the 3D year: Loadline's newest forecast, when it's for a day after the year ends.
+    if forecasts and max(forecasts) > year["days"][-1]:
+        newest = forecasts[max(forecasts)]
+        summary = _summary(newest)
+        year["next"] = {"day": newest["day"], "label": day_label(newest["day"], year=False),
+                        "gw": [round(h["loadline_mw"] / 1000, 2) for h in newest["hours"]],
+                        "peak": [summary["peak_gw"], summary["peak_hour"]]}
     # Days in the 3D year that have a brief: clicking one links to it (a live brief over a replay).
     charts["year"]["briefs"] = {v["day"]: f"brief-{v['day']}-{v['kind']}"
                                 for v in sorted(views, key=lambda v: v["kind"] == "live")}
@@ -725,6 +743,7 @@ def build(out):
         "rows": brief_rows(ordered),
         "brief_count": str(len(views)),
         "weather_day": weather_day,
+        "hero_key": hero_key(year),
         "bars": bars(scorecard),
         "eval": eval_block(evaluation()),
         "live_table": live_table(load_scores(), forecasts),

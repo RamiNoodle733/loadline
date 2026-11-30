@@ -95,6 +95,7 @@
           pen = true;
         });
         node("path", { d, fill: "none", stroke: s.color, "stroke-width": s.width || 2,
+          class: `line ${(s.short || s.name).toLowerCase().replace(/[^a-z]+/g, "-")}`,
           "stroke-linejoin": "round", "stroke-linecap": "round",
           "stroke-dasharray": s.dash ? "5 5" : "none" }, svg);
         let last = s.values.length - 1;
@@ -290,4 +291,23 @@
       }).catch(() => { delete host.dataset.loaded; });
     });
   });
+})();
+
+// The top bar shows which chapter is on screen: the last one whose top has passed the upper third of the
+// window. The weather chapter runs on through the +1°F study, which follows it.
+(function () {
+  "use strict";
+  const links = [...document.querySelectorAll('.bar nav a[href^="#"]')];
+  const chapters = links.map((a) => document.getElementById(a.getAttribute("href").slice(1)));
+  let queued = false;
+  function update() {
+    queued = false;
+    const line = window.innerHeight * 0.35;
+    let current = -1;
+    chapters.forEach((section, i) => { if (section && section.getBoundingClientRect().top <= line) current = i; });
+    links.forEach((a, i) => a.setAttribute("aria-current", String(i === current)));
+  }
+  window.addEventListener("scroll", () => { if (!queued) { queued = true; requestAnimationFrame(update); } }, { passive: true });
+  window.addEventListener("resize", update);
+  update();
 })();

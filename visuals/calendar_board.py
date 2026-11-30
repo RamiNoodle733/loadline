@@ -1,7 +1,7 @@
 """The base for the website's 3D calendar of the 2026 backtest, built in Blender.
 
-    blender -b --factory-startup -P visuals/calendar.py -- --glb <abs>/site/img/3d/calendar-4.glb --across 4
-    blender -b --factory-startup -P visuals/calendar.py -- --glb <abs>/site/img/3d/calendar-3.glb --across 3
+    blender -b --factory-startup -P visuals/calendar_board.py -- --glb <abs>/site/img/3d/calendar-4.glb --across 4
+    blender -b --factory-startup -P visuals/calendar_board.py -- --glb <abs>/site/img/3d/calendar-3.glb --across 3
 
 A year at a glance, like a wall calendar: twelve month grids on an obsidian slab with brushed-silver
 sides and an emerald inlay along its front, each month framed in silver, Monday to Sunday across and its

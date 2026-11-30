@@ -13,6 +13,8 @@
   --violet: #9085e9;
   --sans: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
   --mark: "Michroma", var(--sans);
+  --amber: #f0a53a;
+  --chapter: clamp(104px, 12vw, 168px);  /* the space above every section */
 }
 
 * { box-sizing: border-box; }
@@ -35,6 +37,8 @@ a:hover { text-decoration-color: var(--silver); }
 h1, h2 { font-stretch: 125%; font-weight: 760; letter-spacing: -0.012em; margin: 0; text-wrap: balance; }
 h2 { font-size: clamp(30px, 3.9vw, 52px); line-height: 1.04; max-width: 20ch; }
 h3 { font-stretch: 112%; font-weight: 650; font-size: 19px; line-height: 1.3; margin: 0; }
+/* A figure's title inside a chapter: one size everywhere, between the chapter's headline and the text. */
+.record h3, .calendar h3 { font-size: clamp(22px, 2.1vw, 27px); font-stretch: 118%; font-weight: 700; line-height: 1.15; }
 p { margin: 0 0 1em; }
 .lede { color: var(--steel); max-width: 64ch; margin-top: 22px; }
 
@@ -50,13 +54,15 @@ p { margin: 0 0 1em; }
 .bar nav { display: flex; gap: 26px; font-size: 15px; }
 .bar nav a { color: var(--steel); text-decoration: none; }
 .bar nav a:hover { color: var(--silver); }
+.bar nav a { padding: 6px 0; border-bottom: 2px solid transparent; transition: color 0.2s ease, border-color 0.2s ease; }
+.bar nav a[aria-current="true"] { color: var(--silver); border-bottom-color: var(--emerald); }
 
 /* ---------- hero: the year in 3D ---------- */
 /* The copy sits in normal flow at the bottom, so on a short or zoomed screen the hero grows instead of
    pushing the headline off the top. */
 .hero {
   --side: max(24px, calc((100vw - 1180px) / 2));
-  position: relative; min-height: 100svh; overflow: hidden;
+  position: relative; min-height: min(100svh, 940px); overflow: hidden;  /* on a tall screen the next chapter peeks in */
   display: flex; flex-direction: column; justify-content: flex-end; padding-top: 96px;
 }
 #year { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; opacity: 0; transition: opacity 1.6s ease; }
@@ -69,8 +75,31 @@ p { margin: 0 0 1em; }
 }
 .hero-copy, .readout { position: relative; z-index: 1; pointer-events: none; }
 .hero-copy { margin: 0 var(--side); width: min(720px, 100% - 48px); }
-.hero-copy h1 { font-size: clamp(34px, min(5vw, 8.4vh), 76px); line-height: 0.98; margin-bottom: 24px; }
+.hero-copy h1 { font-size: clamp(34px, min(4.3vw, 7.6vh), 64px); line-height: 0.98; margin-bottom: 24px; }
 .hero-copy p { color: var(--steel); max-width: 48ch; font-size: 18px; text-shadow: 0 1px 12px var(--black); }
+.hero-key { list-style: none; margin: 26px 0 0; padding: 18px 0 0; display: grid; gap: 10px; max-width: 52ch;
+  border-top: 1px solid var(--rule); font-size: 15px; line-height: 1.4; color: var(--steel); text-shadow: 0 1px 12px var(--black); }
+.hero-key li { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 14px; align-items: center; }
+.hero-key i { height: 3px; border-radius: 2px; }
+.hero-key i.ramp { background: linear-gradient(90deg, #4f5c58, #b9c4bf 50%, var(--amber)); }
+.hero-key i.next { height: 3px; background: #5fe3ad; box-shadow: 0 0 10px 1px rgba(24, 168, 116, 0.85); }
+
+/* Labels that ride on the 3D year (js/year.js places them every frame). */
+.hero-labels { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
+.hero-label { position: absolute; left: 0; top: 0; white-space: nowrap; font-size: 12.5px; line-height: 1.3; color: var(--dim);
+  opacity: 0; visibility: hidden; transition: opacity 0.6s ease, visibility 0.6s; }
+.hero-label.on { opacity: 1; visibility: visible; }
+.hero-label.month { padding-left: 4px; }
+.hero-label.hour { color: var(--steel); padding-top: 10px; }
+.hero-label.record { margin-top: -8px; padding: 4px 9px; border-radius: 4px; color: var(--steel);
+  background: rgba(11, 15, 14, 0.74); border: 1px solid rgba(240, 165, 58, 0.4); }
+.hero-label.record b { color: var(--amber); font-weight: 600; margin-right: 4px; }
+.hero-label.next { margin-top: -16px; padding: 9px 13px 10px; border-radius: 6px; font-size: 13.5px; color: var(--steel);
+  background: rgba(11, 15, 14, 0.82); border: 1px solid rgba(66, 204, 150, 0.55); box-shadow: 0 0 28px rgba(24, 168, 116, 0.18); }
+.hero-label.next b { color: #5fe3ad; font-weight: 650; }
+.hero-label.next span { display: block; margin-top: 2px; color: var(--silver); font-size: 16px; font-weight: 650; font-stretch: 108%; }
+.hero-label.next::after {  /* the leader down to the forecast's peak */
+  content: ""; position: absolute; left: calc(50% + var(--lead, 0px)); top: 100%; width: 1px; height: 15px; background: rgba(95, 227, 173, 0.8); }
 /* The readout changes as you point at days. It sits on one line in a slot of fixed height, so a long
    date never moves anything else. */
 .readout {
@@ -81,7 +110,7 @@ p { margin: 0 0 1em; }
 }
 
 /* ---------- tomorrow's forecast ---------- */
-.forecast { padding-top: 120px; }
+.forecast { padding-top: var(--chapter); }
 .f-title { max-width: 24ch; }
 .f-meta { color: var(--steel); max-width: 66ch; margin: 18px 0 40px; }
 .f-chart { margin: 0 0 48px; }
@@ -120,6 +149,8 @@ p { margin: 0 0 1em; }
 .chart .axis { fill: var(--dim); font: 400 13px var(--sans); font-variant-numeric: tabular-nums; }
 .chart .direct { fill: var(--steel); font: 500 13px var(--sans); }
 .chart .hover line { stroke: rgba(227, 233, 230, 0.4); stroke-dasharray: 3 3; }
+/* Loadline's line glows the way the forecast does in the 3D year at the top of the page. */
+.chart path.loadline { filter: drop-shadow(0 0 4px rgba(24, 168, 116, 0.6)); }
 .tip {
   position: absolute; z-index: 2; pointer-events: none; min-width: 190px; padding: 10px 12px;
   background: var(--silver); color: var(--black); border-radius: 6px; font-size: 14px;
@@ -130,7 +161,7 @@ p { margin: 0 0 1em; }
 
 /* ---------- how it works: the photographs fill the screen and change as you scroll ----------
    Without JavaScript the three photos and steps simply stack. */
-.how { position: relative; margin-top: 150px; }
+.how { position: relative; margin-top: var(--chapter); }
 .how-photos img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
 .how-copy { position: relative; z-index: 1; }
 .how-copy h2 { margin-bottom: 36px; }
@@ -165,8 +196,10 @@ p { margin: 0 0 1em; }
 .how-dots span.on { background: var(--emerald); }
 
 /* ---------- the record ---------- */
-.record { padding-top: 150px; }
-.record h3 { margin: 64px 0 18px; }
+.record { padding-top: var(--chapter); }
+.record h3 { margin: 88px 0 18px; }
+.record-head { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 48px; align-items: center; }
+.record-head .bars3d { margin: 0; }
 .bars { margin-top: 44px; display: grid; gap: 18px; max-width: 900px; }
 .cmp { display: grid; grid-template-columns: 200px minmax(0, 1fr) 90px; gap: 18px; align-items: center; }
 .b-name { color: var(--steel); font-size: 16px; }
@@ -187,7 +220,7 @@ td.n { text-align: right; }
 td.win { color: var(--emerald-hi); }
 
 /* ---------- every brief ---------- */
-.briefs { padding-top: 150px; }
+.briefs { padding-top: var(--chapter); }
 .rows { margin-top: 40px; border-top: 1px solid var(--rule); }
 .row { border-bottom: 1px solid var(--rule); }
 .row summary {
@@ -199,12 +232,13 @@ td.win { color: var(--emerald-hi); }
 .r-day small { display: block; color: var(--dim); font-size: 14px; font-weight: 400; }
 .r-head { color: var(--steel); }
 .row summary:hover .r-head, .row[open] .r-head { color: var(--silver); }
-.r-num { color: var(--steel); font-size: 16px; text-align: right; }
+.r-num { color: var(--silver); font-size: 16px; text-align: right; }
+.r-num small { display: block; color: var(--dim); font-size: 14px; }
 .r-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; padding: 8px 0 36px; }
 .made { color: var(--dim); font-size: 15px; }
 
 /* ---------- heat: the +1°F study on three glass panes (site/js/heat.js) ---------- */
-.heat { padding-top: 150px; }
+.heat { padding-top: var(--chapter); }
 .heat-grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 48px; align-items: center; }
 .heat-copy .lede { font-size: 17px; }
 .heat-stage { position: relative; aspect-ratio: 4 / 3; max-height: 80vh; }
@@ -215,6 +249,7 @@ td.win { color: var(--emerald-hi); }
 #heat3d:active { cursor: grabbing; }
 .heat-fallback { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .heat-labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.heat-labels:not(.placed), .cal-labels:not(.placed) { visibility: hidden; }  /* until the scene has placed them */
 .heat-label { position: absolute; left: 0; top: 0; white-space: nowrap; font-size: 13px; color: var(--dim); }
 .heat-label.year { font-size: 14px; font-weight: 650; font-stretch: 115%; padding-bottom: 6px; }
 .heat-label.temp { padding-top: 8px; }
@@ -230,9 +265,10 @@ td.win { color: var(--emerald-hi); }
   background: rgba(11, 15, 14, 0.88); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
   box-shadow: 0 28px 70px rgba(0, 0, 0, 0.55);
 }
-.day-card::before {  /* the amber of the day's line in the year */
-  content: ""; position: absolute; left: 22px; top: 0; width: 46px; height: 2px; background: #f0a53a;
+.day-card::before {  /* the white of the day's line in the year (the calendar's card: amber, like its bar) */
+  content: ""; position: absolute; left: 22px; top: 0; width: 46px; height: 2px; background: #ffffff;
 }
+.day-card.inline::before { background: var(--amber); }
 .day-title { font-size: 22px; line-height: 1.15; max-width: none; padding-right: 72px; }
 .day-line { color: var(--silver); font-size: 15px; margin: 8px 0 14px; }
 .day-card .legend { gap: 6px 14px; font-size: 13px; }
@@ -260,7 +296,7 @@ td.win { color: var(--emerald-hi); }
 }
 
 /* ---------- footer ---------- */
-.foot { margin-top: 160px; border-top: 1px solid var(--rule); }
+.foot { margin-top: var(--chapter); border-top: 1px solid var(--rule); }
 .foot-in { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 48px; align-items: center; padding: 40px 0 64px; }
 #emblem { width: 300px; height: 300px; cursor: grab; }
 .emblem-still { width: 220px; }
@@ -272,8 +308,18 @@ td.win { color: var(--emerald-hi); }
 @media (max-width: 900px) {
   body { font-size: 17px; }
   .bar nav a:not(:last-child) { display: none; }
-  .hero::after { background: linear-gradient(0deg, rgba(11, 15, 14, 0.95) 0%, rgba(11, 15, 14, 0.8) 45%, rgba(11, 15, 14, 0) 75%); }
-  .readout { align-self: stretch; text-align: left; margin-bottom: 4vh; font-size: 14px; white-space: normal; height: 2.6em; }
+  /* On a phone the year gets a stage of its own above the headline, instead of sitting behind it, and its
+     readout (and a day's card, once one is tapped) sits right under it. */
+  .hero { --stage: min(52svh, 94vw); min-height: 0; justify-content: flex-start; padding-top: calc(56px + var(--stage)); }
+  #year, .hero-labels, .hero-fallback { inset: 56px 0 auto 0; height: var(--stage); }
+  .hero::after { inset: 56px 0 auto 0; height: var(--stage); background: linear-gradient(0deg, var(--black) 0%, rgba(11, 15, 14, 0) 16%); }
+  .readout { order: -1; align-self: stretch; text-align: left; margin: 0 24px 34px; font-size: 14px; white-space: normal; height: 2.6em; }
+  .day-card { order: -1; }
+  .hero-copy h1 { font-size: clamp(32px, 9.6vw, 46px); }
+  .hero-label.next { font-size: 12px; padding: 7px 10px 8px; margin-top: -14px; }
+  .hero-label.next span { font-size: 13.5px; }
+  .hero-label.record { font-size: 11.5px; padding: 3px 7px; }
+  .hero-label.month, .hero-label.hour { font-size: 11.5px; }
   .f-brief, .r-body, .foot-in { grid-template-columns: 1fr; gap: 28px; }
   .js .how-copy { justify-content: flex-end; padding-bottom: 9vh; }
   .js .how-stage::after {
@@ -290,6 +336,8 @@ td.win { color: var(--emerald-hi); }
   .b-name { grid-column: 1 / -1; }
   .row summary { grid-template-columns: 1fr; gap: 6px; }
   .r-num { text-align: left; }
+  .r-num small { display: inline; margin-left: 6px; }
+  .record-head { grid-template-columns: 1fr; gap: 28px; }
   #emblem { width: 240px; height: 240px; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -300,6 +348,10 @@ td.win { color: var(--emerald-hi); }
 
 /* ---------- the analyst's steps, lit one after another as they come into view ---------- */
 .trace { margin-top: 64px; }
+.forecast > .trace { margin-top: 88px; }
+.forecast > .trace h3 { color: var(--silver); font-size: clamp(22px, 2.1vw, 27px); font-stretch: 118%; font-weight: 700;
+  line-height: 1.15; margin-bottom: 18px; }
+.forecast > .trace .t-hint { margin-top: -6px; }
 .trace h3 { color: var(--steel); font-weight: 500; font-stretch: 100%; font-size: 15px; margin-bottom: 22px; }
 .trace-steps { list-style: none; margin: 0; padding: 0; position: relative;
   display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 20px; }
@@ -366,7 +418,7 @@ td.win { color: var(--emerald-hi); }
 .step-icons figcaption { font-size: 12.5px; color: var(--steel); line-height: 1.25; }
 
 /* ---------- Texas in 3D ---------- */
-.texas { padding-top: 150px; }
+.texas { padding-top: var(--chapter); }
 .texas-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 40px; align-items: center; }
 .texas-stage { position: relative; aspect-ratio: 4 / 3; }
 #texas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; }

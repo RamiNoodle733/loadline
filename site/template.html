@@ -30,17 +30,19 @@
 <header class="bar">
   <a class="mark" href="#top" aria-label="Loadline, back to top"><img src="img/mark.svg" alt="" width="22" height="22"><span>LOADLINE</span></a>
   <nav aria-label="Sections">
-    <a href="#forecast">Forecast</a><a href="#how">How it works</a><a href="#record">Track record</a><a href="#briefs">Briefs</a><a href="{{repo}}">Code</a>
+    <a href="#forecast">Forecast</a><a href="#how">How it works</a><a href="#weather">Weather</a><a href="#record">Track record</a><a href="#briefs">Briefs</a><a href="{{repo}}">Code</a>
   </nav>
 </header>
 
 <main id="top">
 <section class="hero" aria-labelledby="hero-title">
-  <canvas id="year" role="img" aria-label="A year of Texas power demand in 3D: 365 slices, one per day, each topped with that day's 24-hour load curve."></canvas>
+  <canvas id="year" role="img" aria-label="A year of Texas power demand in 3D: 365 slices, one per day, each topped with that day's 24-hour load curve, and in front of them Loadline's forecast for the next day."></canvas>
   <img class="hero-fallback" src="img/hero.jpg" alt="A year of Texas power demand rendered in Blender, one glowing line per day" hidden>
+  <div class="hero-labels" id="hero-labels" aria-hidden="true"></div>
   <div class="hero-copy">
     <h1 id="hero-title">Tomorrow's Texas power demand, forecast before the day begins.</h1>
-    <p>Each line is one real day on the Texas grid, from November 2025 to November 2026. Every day at noon, Loadline forecasts the next one, an AI analyst explains it, and code checks every number before it's published.</p>
+    <p>Every day at noon, Loadline forecasts the next day's demand on the Texas grid, hour by hour. An AI analyst explains the forecast, and code checks every number in it before it's published.</p>
+    {{hero_key}}
   </div>
   <p class="readout" id="readout" aria-live="polite">Drag to turn the year. Point at a day to read it, click to open it.</p>
   <aside class="day-card" id="day-card" aria-labelledby="day-title" aria-live="polite" hidden>
@@ -93,7 +95,7 @@
   </div>
 </section>
 
-<section class="texas wrap" id="cities" aria-labelledby="texas-title">
+<section class="texas wrap" id="weather" aria-labelledby="texas-title">
   <div class="texas-grid">
     <div class="texas-copy">
       <h2 id="texas-title">Four cities carry the weather</h2>
@@ -108,10 +110,31 @@
   </div>
 </section>
 
+<section class="heat wrap" id="heat" aria-labelledby="heat-title">
+  <div class="heat-grid">
+    <div class="heat-stage">
+      <canvas id="heat3d" role="img" aria-label="Three glass panes, one per summer from 2024 to 2026, each holding that summer's weekdays as points: across, the day's high temperature; up, its peak demand. A fitted line rises across each pane."></canvas>
+      <div class="heat-labels" id="heat-labels" aria-hidden="true"></div>
+      <img class="heat-fallback" src="img/temperature_sensitivity.png" alt="Scatter of summer weekday peak demand against the day's high temperature, with a fitted line for each year" width="1200" height="690" loading="lazy" hidden>
+    </div>
+    <div class="heat-copy">
+      <h2 id="heat-title">One degree hotter, about {{slope}} GW more</h2>
+      <p class="lede">Across {{slope_days}} summer weekdays from 2024 to 2026, each 1°F rise in the day's high went with {{slope}} GW more peak demand on the Texas grid (95% interval {{slope_low}} to {{slope_high}} GW). That's a regression with a separate baseline for each year. Hot days come in streaks, so the interval comes from resampling whole weeks. <a href="{{repo}}/blob/main/results/temperature_sensitivity.md">Assumption checks</a></p>
+      <p class="heat-key">Each glass pane is one summer and each bead one weekday: across is the day's high temperature, up is its peak demand. The lines climb at the same {{slope}} GW per °F, and each summer sits higher than the last because Texas uses more power every year.</p>
+      <p class="heat-legend" id="heat-legend" aria-hidden="true"></p>
+      <p class="heat-readout" id="heat-readout" aria-live="polite">Drag to turn it. Point at a day to read it.</p>
+    </div>
+  </div>
+</section>
+
 <section class="record wrap" id="record" aria-labelledby="record-title">
-  <h2 id="record-title">How the forecasts did</h2>
-  <p class="lede">Every hour of 2026 so far ({{first_day}} to {{last_day}}), forecast as if at 10 a.m. the day before, with each month's model trained only on earlier data. ERCOT's own forecast, built with far more data, is still more accurate. Loadline is about three times better than assuming tomorrow repeats last week.</p>
-  {{bars}}
+  <div class="record-head">
+    <div class="record-copy">
+      <h2 id="record-title">How the forecasts did</h2>
+      <p class="lede">Every hour of 2026 so far ({{first_day}} to {{last_day}}), forecast as if at 10 a.m. the day before, with each month's model trained only on earlier data. ERCOT's own forecast, built with far more data, is still more accurate. Loadline is about three times better than assuming tomorrow repeats last week.</p>
+    </div>
+    {{bars}}
+  </div>
   <div class="calendar">
     <h3>Every day of 2026</h3>
     <p class="cal-lede">A year at a glance: each grid is a month, Monday to Sunday across, and each bar is one day, as tall as that day's average miss per hour. Loadline was closer than ERCOT on {{closer_days}} of the {{calendar_days}} days.</p>
@@ -147,23 +170,6 @@
   <h2 id="briefs-title">Every brief, next to what happened</h2>
   <p class="lede">Live briefs are written the day before. Replays rerun a past day with only the data that existed at its deadline, so you can check the analyst against the outcome. Open one to read it.</p>
   <div class="rows">{{rows}}</div>
-</section>
-
-<section class="heat wrap" id="heat" aria-labelledby="heat-title">
-  <div class="heat-grid">
-    <div class="heat-stage">
-      <canvas id="heat3d" role="img" aria-label="Three glass panes, one per summer from 2024 to 2026, each holding that summer's weekdays as points: across, the day's high temperature; up, its peak demand. A fitted line rises across each pane."></canvas>
-      <div class="heat-labels" id="heat-labels" aria-hidden="true"></div>
-      <img class="heat-fallback" src="img/temperature_sensitivity.png" alt="Scatter of summer weekday peak demand against the day's high temperature, with a fitted line for each year" width="1200" height="690" loading="lazy" hidden>
-    </div>
-    <div class="heat-copy">
-      <h2 id="heat-title">One degree hotter, about {{slope}} GW more</h2>
-      <p class="lede">Across {{slope_days}} summer weekdays from 2024 to 2026, each 1°F rise in the day's high went with {{slope}} GW more peak demand on the Texas grid (95% interval {{slope_low}} to {{slope_high}} GW). That's a regression with a separate baseline for each year. Hot days come in streaks, so the interval comes from resampling whole weeks. <a href="{{repo}}/blob/main/results/temperature_sensitivity.md">Assumption checks</a></p>
-      <p class="heat-key">Each glass pane is one summer and each bead one weekday: across is the day's high temperature, up is its peak demand. The lines climb at the same {{slope}} GW per °F, and each summer sits higher than the last because Texas uses more power every year.</p>
-      <p class="heat-legend" id="heat-legend" aria-hidden="true"></p>
-      <p class="heat-readout" id="heat-readout" aria-live="polite">Drag to turn it. Point at a day to read it.</p>
-    </div>
-  </div>
 </section>
 </main>
 

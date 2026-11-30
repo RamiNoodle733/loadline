@@ -55,11 +55,21 @@ jobs:
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: python -m loadline.brief --skip-download
+      - name: Bring the website's 3D year up to the newest complete day (never blocks the forecast)
+        continue-on-error: true
+        run: |
+          python visuals/export_year.py visuals/year.csv.new
+          # keep it only if it ends later than the year already published
+          if [ "$(tail -n 1 visuals/year.csv.new | cut -d, -f1)" \> "$(tail -n 1 visuals/year.csv | cut -d, -f1)" ]; then
+            mv visuals/year.csv.new visuals/year.csv
+          else
+            rm visuals/year.csv.new
+          fi
       - name: Publish
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add forecasts track_record
+          git add forecasts track_record visuals/year.csv
           if [ -d briefs ]; then git add briefs; fi
           if git diff --cached --quiet; then echo "Nothing new to publish"; exit 0; fi
           git commit -m "Nightly run $(date -u +%Y-%m-%dT%H:%MZ)"

@@ -1,5 +1,5 @@
 // 2026, day by day: every day of the backtest as a bar on a year-at-a-glance calendar built in Blender
-// (visuals/calendar.py): twelve month grids, Monday to Sunday across, weeks front to back. A bar is as tall
+// (visuals/calendar_board.py): twelve month grids, Monday to Sunday across, weeks front to back. A bar is as tall
 // as that day's average forecast miss per hour. Switch between Loadline's misses and ERCOT's, or light up
 // the days Loadline was closer. The bars rise the first time the calendar comes into view. Drag to turn it;
 // point at a bar to read the day; click (or tap) it to open the day's card.
@@ -367,5 +367,6 @@ renderer.setAnimationLoop(() => {
     projected.copy(at).project(camera);
     el.style.transform = `translate(${((projected.x + 1) / 2) * width}px, ${((1 - projected.y) / 2) * height}px) ${anchor}`;
   }
+  labelBox.classList.add("placed");  // until now the labels sat stacked in a corner, hidden
   renderer.render(scene, camera);
 });

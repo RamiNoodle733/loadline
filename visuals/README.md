@@ -22,6 +22,8 @@ as 365 thin obsidian slices standing one behind another.
 - `year.csv`: the data behind the image, one row per day and one column per hour (GW, hour
   starting in Central time). Source: U.S. Energy Information Administration, EIA-930.
   EIA has no ERCOT data for December 5, 2025; that day is a blend of December 4 and 6.
+  The nightly job rewrites it after each forecast, so the 3D year that opens the website always
+  ends at the newest complete day; the renders here were made from the year ending November 28, 2026.
 - `export_year.py`: writes `year.csv` from the downloaded EIA-930 files.
 - `landscape.py`: builds the Blender scene from `year.csv` and renders it.
 
@@ -70,7 +72,7 @@ weekday from `results/temperature_sensitivity.json` on its summer's pane (across
 peak demand) with that summer's fitted line, using the scale written at the top of the script.
 [renders/heat-stand.png](renders/heat-stand.png) is a check render of the empty stand.
 
-## The 2026 calendar: [calendar.py](calendar.py)
+## The 2026 calendar: [calendar_board.py](calendar_board.py)
 
 A year at a glance on an obsidian slab: twelve month grids framed in silver, Monday to Sunday across, with
 an emerald inlay along the front. Exported twice, four months across (`site/img/3d/calendar-4.glb`, wide

@@ -48,6 +48,10 @@ export async function fillDayCard(card, d) {
     const miss = (k) => (scored[k].reduce((sum, v, i) => sum + Math.abs(v - scored[0][i]), 0) / n).toFixed(2);
     part("score").textContent = `Forecast as if at 10 a.m. the day before, Loadline missed by ${miss(2)} GW an hour ` +
       `on average; ERCOT's own forecast missed by ${miss(1)} GW.`;
+  } else if (year.backtest && day > year.backtest[1]) {
+    const last = new Date(year.backtest[1]).toLocaleDateString("en-US", { month: "long", day: "numeric", timeZone: "UTC" });
+    part("score").textContent = `The 2026 backtest ends on ${last}, so there is no backtest forecast for this day. ` +
+      "Live forecasts are scored in the track record below.";
   } else {
     part("score").textContent = "The 2026 backtest starts on January 1, so there is no forecast for this day to compare.";
   }

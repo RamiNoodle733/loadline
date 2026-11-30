@@ -328,5 +328,6 @@ renderer.setAnimationLoop(() => {
     el.style.transform = `translate(${((projected.x + 1) / 2) * width}px, ${((1 - projected.y) / 2) * height}px) ${anchor}`;
     if (kind === "year") el.style.opacity = turned ? 1 : 0;
   }
+  labelBox.classList.add("placed");  // until now the labels sat stacked in a corner, hidden
   renderer.render(scene, camera);
 });
