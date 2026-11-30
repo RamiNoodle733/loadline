@@ -69,6 +69,15 @@ Full numbers, model history and month-by-month results: [results/scorecard.md](r
 
 ![Texas power demand on two real 2026 days](results/two_real_days.png)
 
+## How much does each +1°F raise demand?
+
+**Each +1°F adds 1.07 GW to a summer weekday's peak** (95% CI 0.97 to 1.15 GW). That's from 252 summer
+weekdays in 2024 to 2026, regressing the daily ERCOT peak on the day's high temperature with a separate
+baseline for each year. Hot days come in streaks, so the interval comes from resampling whole weeks.
+Assumption checks and the Houston-only number: [results/temperature_sensitivity.md](results/temperature_sensitivity.md).
+
+![Summer peak demand against the day's high temperature](results/temperature_sensitivity.png)
+
 ## The rules
 
 A forecast for day D is made the day before, by 10:00 Central, when ERCOT's day-ahead market
@@ -89,6 +98,7 @@ uv venv .venv && uv pip install -e ".[dev]"
 python -m loadline.fetch            # download ERCOT demand/forecast (EIA-930) and archived weather forecasts
 python -m loadline.backtest         # train month by month and score 2026
 python -m loadline.report           # write results/scorecard.md and results/two_real_days.png
+python -m loadline.sensitivity      # how much each +1°F raises summer peak demand
 python -m loadline.live --dry-run   # show tomorrow's forecast without saving it
 pytest                              # the no-peeking tests
 ```
