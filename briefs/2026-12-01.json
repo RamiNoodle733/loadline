@@ -1,0 +1,240 @@
+{
+ "day": "2026-12-01",
+ "written_at_utc": "2026-11-30T17:42:30+00:00",
+ "model": "claude-opus-5-5",
+ "status": "verified",
+ "numbers_checked": 35,
+ "revisions": 0,
+ "brief": "**Tuesday peak: 54.2 GW at 7–8 p.m. Central (Loadline forecast, not official ERCOT)**\n\n- **An ordinary, mild weekday.** All three National Weather Service offices expect warmer weather on Tuesday as winds turn southerly. The Texas high is 69°F and the low 47°F, with clear, quiet skies. The next storm system arrives Thursday.\n- **Compared with recent days:** the forecast peak is 0.5 GW above Sunday's 53.7 GW. It's well below the 60.6 GW peak on the same Tuesday last year, which came at 8–9 a.m.\n- **How far to trust it:** fairly well, but it may run a little low. Over the last 30 days the average hourly miss was 1.0 GW, and forecast peaks came in 0.6 GW too low on average. Similar past days peaked 5.1% above their baseline week, compared with 4.7% forecast for Tuesday. The one similar day with a backtest (November 18) came in 1.1 GW too low.\n- **Hours to watch:** 5–6 p.m. through 8–9 p.m. for the peak. Also watch 7–8 a.m. and 8–9 a.m., both forecast at 51.7 GW, because several similar days peaked in the morning.\n\nSources: FWD 510 AM CST Mon Nov 30 2026; HGX 522 AM CST Mon Nov 30 2026; EWX 530 AM CST Mon Nov 30 2026.",
+ "rejected_numbers": [],
+ "tool_calls": [
+  {
+   "tool": "find_similar_days",
+   "input": {
+    "count": 5
+   },
+   "failed": false
+  },
+  {
+   "tool": "search_forecast_discussions",
+   "input": {
+    "query": "cold front timing temperatures Tuesday",
+    "office": "any"
+   },
+   "failed": false
+  },
+  {
+   "tool": "get_hourly_forecast",
+   "input": {},
+   "failed": false
+  }
+ ],
+ "usage": {
+  "input_tokens": 6,
+  "output_tokens": 1361,
+  "cache_creation_input_tokens": 6398,
+  "cache_read_input_tokens": 2987
+ },
+ "facts": {
+  "day": "2026-12-01",
+  "day_label": "Tuesday, December 1, 2026",
+  "day_type": "weekday",
+  "holiday_name": null,
+  "forecast_issued_central": "Monday, November 30, 2026, 11:42 a.m.",
+  "loadline_forecast": {
+   "peak_gw": 54.2,
+   "peak_hour": "7–8 p.m.",
+   "low_gw": 45.4,
+   "low_hour": "1–2 a.m.",
+   "average_gw": 50.2,
+   "hours_in_day": 24,
+   "model": "loadline v2",
+   "peak_vs_its_baseline_week_pct": 4.7
+  },
+  "last_full_day": {
+   "date": "2026-11-29",
+   "label": "Sunday, November 29, 2026",
+   "actual_peak_gw": 53.7,
+   "actual_peak_hour": "7–8 p.m.",
+   "actual_average_gw": 48.7,
+   "tomorrow_peak_minus_this_peak_gw": 0.5,
+   "tomorrow_peak_vs_this_peak_pct": 0.9
+  },
+  "baseline_week": {
+   "from": "2026-11-23",
+   "to": "2026-11-29",
+   "average_gw": 51.8
+  },
+  "same_weekday_last_year": {
+   "date": "2025-12-02",
+   "label": "Tuesday, December 2, 2025",
+   "actual_peak_gw": 60.6,
+   "actual_peak_hour": "8–9 a.m.",
+   "tomorrow_peak_minus_that_peak_gw": -6.4
+  },
+  "highest_demand_in_data": {
+   "data_starts": "2024-01-01",
+   "peak_gw": 91.1,
+   "date": "2026-07-22",
+   "label": "Wednesday, July 22, 2026",
+   "hour": "5–6 p.m.",
+   "tomorrow_forecast_is_above_it": false,
+   "gap_between_tomorrow_forecast_and_it_gw": 36.9
+  },
+  "weather_forecast": {
+   "source": "ECMWF forecast made about 48 hours ahead, via Open-Meteo",
+   "texas_note": "Texas = population-weighted average of Dallas, Houston, San Antonio and Austin",
+   "texas_high_f": 69,
+   "texas_low_f": 47,
+   "cities": {
+    "Dallas": {
+     "high_f": 68,
+     "low_f": 48,
+     "highest_dew_point_f": 52
+    },
+    "Houston": {
+     "high_f": 71,
+     "low_f": 48,
+     "highest_dew_point_f": 57
+    },
+    "San Antonio": {
+     "high_f": 69,
+     "low_f": 45,
+     "highest_dew_point_f": 58
+    },
+    "Austin": {
+     "high_f": 71,
+     "low_f": 45,
+     "highest_dew_point_f": 57
+    }
+   },
+   "last_full_day_observed_texas_high_f": 64,
+   "last_full_day_observed_texas_low_f": 47,
+   "texas_high_change_vs_last_full_day_f": 5
+  },
+  "track_record": {
+   "backtest_last_30_days": {
+    "from": "2026-10-30",
+    "to": "2026-11-28",
+    "average_hourly_miss_gw": 1.0,
+    "average_peak_error_gw": -0.6,
+    "note": "peak error is forecast minus actual; negative means the forecast was too low"
+   }
+  },
+  "forecast_discussions_available": [
+   {
+    "office": "FWD",
+    "office_name": "Dallas/Fort Worth",
+    "issued": "510 AM CST Mon Nov 30 2026"
+   },
+   {
+    "office": "HGX",
+    "office_name": "Houston/Galveston",
+    "issued": "522 AM CST Mon Nov 30 2026"
+   },
+   {
+    "office": "EWX",
+    "office_name": "Austin/San Antonio",
+    "issued": "530 AM CST Mon Nov 30 2026"
+   }
+  ]
+ },
+ "forecast_hours": [
+  {
+   "hour_end_central": "2026-12-01T01:00:00-06:00",
+   "loadline_mw": 46606
+  },
+  {
+   "hour_end_central": "2026-12-01T02:00:00-06:00",
+   "loadline_mw": 45383
+  },
+  {
+   "hour_end_central": "2026-12-01T03:00:00-06:00",
+   "loadline_mw": 45395
+  },
+  {
+   "hour_end_central": "2026-12-01T04:00:00-06:00",
+   "loadline_mw": 45570
+  },
+  {
+   "hour_end_central": "2026-12-01T05:00:00-06:00",
+   "loadline_mw": 45670
+  },
+  {
+   "hour_end_central": "2026-12-01T06:00:00-06:00",
+   "loadline_mw": 47984
+  },
+  {
+   "hour_end_central": "2026-12-01T07:00:00-06:00",
+   "loadline_mw": 51116
+  },
+  {
+   "hour_end_central": "2026-12-01T08:00:00-06:00",
+   "loadline_mw": 51687
+  },
+  {
+   "hour_end_central": "2026-12-01T09:00:00-06:00",
+   "loadline_mw": 51684
+  },
+  {
+   "hour_end_central": "2026-12-01T10:00:00-06:00",
+   "loadline_mw": 51073
+  },
+  {
+   "hour_end_central": "2026-12-01T11:00:00-06:00",
+   "loadline_mw": 50930
+  },
+  {
+   "hour_end_central": "2026-12-01T12:00:00-06:00",
+   "loadline_mw": 50389
+  },
+  {
+   "hour_end_central": "2026-12-01T13:00:00-06:00",
+   "loadline_mw": 50471
+  },
+  {
+   "hour_end_central": "2026-12-01T14:00:00-06:00",
+   "loadline_mw": 51013
+  },
+  {
+   "hour_end_central": "2026-12-01T15:00:00-06:00",
+   "loadline_mw": 51613
+  },
+  {
+   "hour_end_central": "2026-12-01T16:00:00-06:00",
+   "loadline_mw": 51786
+  },
+  {
+   "hour_end_central": "2026-12-01T17:00:00-06:00",
+   "loadline_mw": 52088
+  },
+  {
+   "hour_end_central": "2026-12-01T18:00:00-06:00",
+   "loadline_mw": 53203
+  },
+  {
+   "hour_end_central": "2026-12-01T19:00:00-06:00",
+   "loadline_mw": 53726
+  },
+  {
+   "hour_end_central": "2026-12-01T20:00:00-06:00",
+   "loadline_mw": 54195
+  },
+  {
+   "hour_end_central": "2026-12-01T21:00:00-06:00",
+   "loadline_mw": 53370
+  },
+  {
+   "hour_end_central": "2026-12-01T22:00:00-06:00",
+   "loadline_mw": 52688
+  },
+  {
+   "hour_end_central": "2026-12-01T23:00:00-06:00",
+   "loadline_mw": 50139
+  },
+  {
+   "hour_end_central": "2026-12-02T00:00:00-06:00",
+   "loadline_mw": 47487
+  }
+ ]
+}
