@@ -15,3 +15,4 @@ where = ["src"]
 
 [project.optional-dependencies]
 dev = ["pytest"]
+brand = ["shapely>=2", "pillow"]  # only for the scripts in brand/

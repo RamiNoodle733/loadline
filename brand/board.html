@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Loadline · brand board</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Michroma&family=IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root { --obsidian: #0b0f0e; --graphite: #111816; --steel: #26302d; --fog: #8c9792; --silver: #e3e9e6; --emerald: #18a874; }
+  * { box-sizing: border-box; margin: 0; }
+  body { width: 1920px; height: 1080px; overflow: hidden; color: var(--silver); font: 17px/1.5 "IBM Plex Sans", sans-serif;
+         background: radial-gradient(1200px 700px at 78% 0%, #0f2a20 0%, transparent 60%),
+                     linear-gradient(115deg, #0b0f0e 0%, #0c1411 55%, #0b0f0e 100%); }
+  .top { display: flex; align-items: center; gap: 22px; padding: 44px 64px 0; }
+  .top .dash { width: 54px; height: 5px; border-radius: 3px; background: var(--emerald); }
+  .top .label { font: 400 15px "Michroma"; letter-spacing: .32em; color: #b8c2be; }
+  .top .rule { flex: 1; height: 1px; background: var(--steel); }
+  .top .right { font: 400 15px "Michroma"; letter-spacing: .32em; color: var(--emerald); }
+  .row1 { display: grid; grid-template-columns: 560px 470px 1fr; gap: 44px; padding: 36px 64px 0; }
+  .card img { display: block; width: 100%; border-radius: 26px; }
+  .caption { margin-top: 16px; text-align: center; font: 400 12.5px "Michroma"; letter-spacing: .28em; color: #b8c2be; }
+  .title { font: 400 50px "Michroma"; letter-spacing: .2em; line-height: 1.1; }
+  .sub { margin-top: 14px; font: 400 14px "Michroma"; letter-spacing: .3em; color: var(--emerald); }
+  .short { width: 54px; height: 4px; border-radius: 2px; background: var(--emerald); margin: 24px 0 22px; }
+  .desc { color: #c9d2cf; max-width: 640px; }
+  .points { margin-top: 26px; display: grid; gap: 14px; }
+  .points div { display: flex; gap: 16px; align-items: baseline; font: 400 12.5px "Michroma"; letter-spacing: .2em; color: #d4dbd8; }
+  .points span { font: 400 13px "IBM Plex Sans"; letter-spacing: 0; color: var(--fog); }
+  .sizes { margin-top: 30px; display: flex; gap: 34px; align-items: flex-end; }
+  .size { text-align: center; }
+  .size .actual { display: block; margin: 0 auto 10px; image-rendering: auto; }
+  .size .zoom { display: block; margin: 0 auto; image-rendering: pixelated; border-radius: 10px; }
+  .size p { margin-top: 10px; font: 400 11.5px "IBM Plex Mono"; color: var(--fog); }
+  .line { margin: 40px 64px 0; height: 1px; background: var(--steel); }
+  .row2 { display: grid; grid-template-columns: 1.15fr 0.8fr 0.8fr 1.1fr; gap: 28px; padding: 28px 64px 0; }
+  .tile { background: rgba(17, 24, 22, .85); border: 1px solid var(--steel); border-radius: 20px; height: 250px; overflow: hidden; position: relative; }
+  .tile img { width: 100%; height: 100%; object-fit: cover; }
+  .tile.contain img { object-fit: contain; padding: 18px; }
+  .tlabel { margin-top: 14px; font: 400 12px "Michroma"; letter-spacing: .26em; color: #b8c2be; }
+  .swatches { display: flex; gap: 18px; padding: 30px 26px; height: 100%; }
+  .sw { flex: 1; }
+  .sw div { height: 120px; border-radius: 14px; border: 1px solid #2f3a36; }
+  .sw p { margin-top: 12px; font-size: 15px; }
+  .sw span { font: 400 13px "IBM Plex Mono"; color: var(--fog); }
+</style>
+</head>
+<body>
+  <div class="top"><div class="dash"></div><div class="label">LOADLINE — BRAND MARK</div><div class="rule"></div><div class="right">PRIMARY EMBLEM</div></div>
+
+  <div class="row1">
+    <div class="card"><img src="logo/emblem-icon-tile.jpg" alt="" style="border-radius:110px"><div class="caption">APP ICON</div></div>
+    <div class="card" style="padding-top:44px"><img src="logo/emblem-light.jpg" alt=""><div class="caption">ON LIGHT</div></div>
+    <div>
+      <div class="title">LOADLINE</div>
+      <div class="sub">FORECAST FIRST. GRADED BY REALITY.</div>
+      <div class="short"></div>
+      <p class="desc">Two interlocking italic L's from the founder's sketch: the larger L in front, the second tucked
+        behind it. Built as brushed emerald plates framed by 45° bevels of polished silver steel, with chrome edges, rendered
+        in Blender from the exact vector mark, so every version of the logo is the same shape.</p>
+      <div class="points">
+        <div>PRECISION BEVELS <span>each face lit from its own direction</span></div>
+        <div>LAYERED DEPTH <span>the second L is a separate plate set behind the first</span></div>
+        <div>EXACT GEOMETRY <span>3D, flat and favicon all come from one vector mark</span></div>
+      </div>
+      <div class="sizes">
+        <div class="size"><img class="actual" src="logo/board-64.png" width="64" height="64" alt=""><img class="zoom" src="logo/board-64.png" width="128" height="128" alt=""><p>64 px</p></div>
+        <div class="size"><img class="actual" src="logo/board-32.png" width="32" height="32" alt=""><img class="zoom" src="logo/board-32.png" width="128" height="128" alt=""><p>32 px</p></div>
+        <div class="size"><img class="actual" src="logo/favicon-16.png" width="16" height="16" alt=""><img class="zoom" src="logo/favicon-16.png" width="128" height="128" alt=""><p>16 px favicon</p></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="line"></div>
+
+  <div class="row2">
+    <div><div class="tile" style="background:#040706"><img src="logo/emblem-hero.jpg" alt="" style="object-fit:contain"></div><div class="tlabel">HERO</div></div>
+    <div><div class="tile"><img src="logo/emblem-angle-crop.jpg" alt=""></div><div class="tlabel">LAYERED DEPTH (3D)</div></div>
+    <div><div class="tile contain"><img src="logo/loadline-emblem-flat-1024.png" alt=""></div><div class="tlabel">FLAT (VECTOR)</div></div>
+    <div><div class="tile"><div class="swatches">
+      <div class="sw"><div style="background:#18A874"></div><p>Emerald</p><span>#18A874</span></div>
+      <div class="sw"><div style="background:#0F7A52"></div><p>Deep emerald</p><span>#0F7A52</span></div>
+      <div class="sw"><div style="background:#C9D2CF"></div><p>Steel</p><span>#C9D2CF</span></div>
+      <div class="sw"><div style="background:#0B0F0E"></div><p>Obsidian</p><span>#0B0F0E</span></div>
+    </div></div><div class="tlabel">PALETTE</div></div>
+  </div>
+</body>
+</html>
