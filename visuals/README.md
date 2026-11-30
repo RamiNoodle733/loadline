@@ -61,3 +61,11 @@ high, and renders [renders/texas.png](renders/texas.png) as a still.
 Three brushed-metal bars as tall as each forecast's average miss per hour in 2026, read from
 `results/scorecard.json`, with glass caps in each forecast's color. Rendered on a transparent background
 for the track record section of the website.
+
+## The +1°F study's stand: [heat.py](heat.py)
+
+An obsidian base with brushed-silver sides and an amber inlay, holding three glass panes in silver frames,
+one per summer (2024, 2025, 2026). It exports `site/img/3d/heat.glb`; the website places every summer
+weekday from `results/temperature_sensitivity.json` on its summer's pane (across: the day's high, up: its
+peak demand) with that summer's fitted line, using the scale written at the top of the script.
+[renders/heat-stand.png](renders/heat-stand.png) is a check render of the empty stand.

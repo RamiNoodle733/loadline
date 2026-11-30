@@ -9,8 +9,11 @@ comes from a block bootstrap that resamples whole weeks. Assumption checks: a qu
 (is the effect linear?), residual autocorrelation (are errors independent?), and the slope fitted
 separately for each year (is it stable?).
 
-Writes results/temperature_sensitivity.md and results/temperature_sensitivity.png.
+Writes results/temperature_sensitivity.md, .png, and .json (every day used and the fitted lines,
+for the website's 3D view).
 """
+import json
+
 import numpy as np
 import pandas as pd
 
@@ -97,6 +100,16 @@ def main():
     RESULTS.mkdir(exist_ok=True)
     (RESULTS / "temperature_sensitivity.md").write_text("\n".join(lines), encoding="utf-8")
     _chart(days, slope)
+    coef = fit(days)[0]
+    years = sorted(days["year"].unique())
+    data = {  # each year's fitted line: peak = peak_at_mean_high[year] + slope * (high - mean_high)
+        "slope_gw_per_f": round(float(slope), 4), "ci_gw_per_f": [round(float(low), 2), round(float(high), 2)],
+        "mean_high_f": round(float(days["texas_high_f"].mean()), 3),
+        "peak_at_mean_high_gw": {str(y): round(float(coef[1 + k]), 3) for k, y in enumerate(years)},
+        "days": [{"day": str(d.date()), "year": int(r.year), "high_f": round(float(r.texas_high_f), 1),
+                  "peak_gw": round(float(r.peak_gw), 2)} for d, r in days.iterrows()],
+    }
+    (RESULTS / "temperature_sensitivity.json").write_text(json.dumps(data, indent=1) + "\n", encoding="utf-8")
     print("\n".join(lines[4:7]))
 
 

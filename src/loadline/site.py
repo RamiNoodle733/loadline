@@ -206,7 +206,25 @@ def load_year():
     peaks = [[round(float(row.max()), 1), hour_label(int(row.argmax()) + 1)] for row in values]
     return {"days": table["day"].tolist(), "gw": table[hours].round(2).values.tolist(),
             "labels": [day_label(d) for d in table["day"]], "peak": peaks,
-            "record": int(values.max(axis=1).argmax())}
+            "record": int(values.max(axis=1).argmax()),
+            # for the card that opens when you click a day: its chart's hour labels and colors
+            "axis": [AXIS.get(h + 1, "") for h in range(24)], "tips": [hour_label(h + 1) for h in range(24)],
+            "colors": COLORS}
+
+
+def backtest_days():
+    """Each backtest day's actual demand, ERCOT's forecast and Loadline's, in GW, hour by hour. The site
+    fetches this (data/days.json) the first time someone clicks a day in the 3D year."""
+    table = pd.read_csv(RESULTS / "backtest_predictions.csv").sort_values("hour_end_utc")
+    return {day: [[round(v / 1000, 2) for v in rows[column]] for column in ("demand_mw", "ercot_forecast_mw", "loadline")]
+            for day, rows in table.groupby("operating_day")}
+
+
+def heat_data():
+    """The +1°F study's days and fitted lines (results/temperature_sensitivity.json), for its 3D view."""
+    study = read_json(RESULTS / "temperature_sensitivity.json")
+    return {"slope": study["slope_gw_per_f"], "mean": study["mean_high_f"], "base": study["peak_at_mean_high_gw"],
+            "days": [[d["day"], d["year"], d["high_f"], d["peak_gw"]] for d in study["days"]]}
 
 
 def sensitivity():
@@ -376,7 +394,7 @@ def brief_rows(views):
         outcome = f" It reached {view['actual_peak']} GW." if view["actual_peak"] is not None else ""
         kind = "Live" if view["kind"] == "live" else "Replay"
         rows.append(f"""
-    <details class="row">
+    <details class="row" id="brief-{esc(view['day'])}-{view['kind']}">
       <summary>
         <span class="r-day">{esc(short_day(view['day']))}<small>{kind}</small></span>
         <span class="r-head">{esc(head)}</span>
@@ -460,7 +478,10 @@ def build(out):
     else:
         replays = [v for v in views if v["kind"] == "replay"]
         top = max(replays, key=lambda v: v["peak"] or 0) if replays else None
-    charts = {"monthly": monthly_chart(scorecard), "year": load_year()}
+    charts = {"monthly": monthly_chart(scorecard), "year": load_year(), "heat": heat_data()}
+    # Days in the 3D year that have a brief: clicking one links to it (a live brief over a replay).
+    charts["year"]["briefs"] = {v["day"]: f"brief-{v['day']}-{v['kind']}"
+                                for v in sorted(views, key=lambda v: v["kind"] == "live")}
     if top:
         charts["featured"] = top["chart"]
     # The Texas map shows the weather behind the featured forecast.
@@ -497,7 +518,7 @@ def build(out):
 
     # Stamp each stylesheet and script with a hash of its contents, so a browser that cached an older
     # version fetches the new one as soon as it changes.
-    for name in ("style.css", "app.js", "js/year.js", "js/emblem.js", "js/texas.js"):
+    for name in ("style.css", "app.js", "js/year.js", "js/emblem.js", "js/texas.js", "js/heat.js"):
         stamp = hashlib.sha1((SITE / name).read_bytes()).hexdigest()[:10]
         page = page.replace(f'"{name}"', f'"{name}?v={stamp}"')
 
@@ -510,6 +531,15 @@ def build(out):
     shutil.copytree(SITE / "js", out / "js")
     shutil.copytree(SITE / "img", out / "img")
     shutil.copy(RESULTS / "temperature_sensitivity.png", out / "img" / "temperature_sensitivity.png")
+    # A brief's day shows the forecast that brief was written about (a replay retrains the model for its own
+    # day, so it can differ a little from the backtest, which retrains monthly).
+    days = backtest_days()
+    for v in views:
+        written = next((s["values"] for s in v["chart"]["series"] if s["short"] == "Loadline"), None)
+        if v["day"] in days and written and len(written) == len(days[v["day"]][2]):
+            days[v["day"]][2] = written
+    (out / "data").mkdir()
+    (out / "data" / "days.json").write_text(json.dumps(days, separators=(",", ":")), encoding="utf-8")
     (out / ".nojekyll").write_text("")
     print(f"Built {out / 'index.html'}: {len(forecasts)} live forecast(s), {len(views)} brief(s).")
 

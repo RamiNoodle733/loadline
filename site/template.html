@@ -42,7 +42,15 @@
     <h1 id="hero-title">Tomorrow's Texas power demand, forecast before the day begins.</h1>
     <p>Each line is one real day on the Texas grid, from November 2025 to November 2026. Every day at noon, Loadline forecasts the next one, an AI analyst explains it, and code checks every number before it's published.</p>
   </div>
-  <p class="readout" id="readout" aria-live="polite">Drag to turn the year. Point at any day to read it.</p>
+  <p class="readout" id="readout" aria-live="polite">Drag to turn the year. Point at a day to read it, click to open it.</p>
+  <aside class="day-card" id="day-card" aria-labelledby="day-title" aria-live="polite" hidden>
+    <button class="day-close" type="button">Close</button>
+    <h2 class="day-title" id="day-title"></h2>
+    <p class="day-line"></p>
+    <div class="chart day-chart"></div>
+    <p class="day-score"></p>
+    <p class="day-brief"></p>
+  </aside>
 </section>
 
 <section class="forecast wrap" id="forecast">{{featured}}</section>
@@ -118,9 +126,20 @@
 </section>
 
 <section class="heat wrap" id="heat" aria-labelledby="heat-title">
-  <h2 id="heat-title">One degree hotter, about {{slope}} GW more</h2>
-  <p class="lede">Across {{slope_days}} summer weekdays from 2024 to 2026, each 1°F rise in the day's high went with {{slope}} GW more peak demand on the Texas grid (95% interval {{slope_low}} to {{slope_high}} GW). That's a regression with a separate baseline for each year. Hot days come in streaks, so the interval comes from resampling whole weeks. <a href="{{repo}}/blob/main/results/temperature_sensitivity.md">Assumption checks</a></p>
-  <img class="plot" src="img/temperature_sensitivity.png" alt="Scatter of summer weekday peak demand against the day's high temperature, with the fitted line" width="1200" height="690" loading="lazy">
+  <div class="heat-grid">
+    <div class="heat-stage">
+      <canvas id="heat3d" role="img" aria-label="Three glass panes, one per summer from 2024 to 2026, each holding that summer's weekdays as points: across, the day's high temperature; up, its peak demand. A fitted line rises across each pane."></canvas>
+      <div class="heat-labels" id="heat-labels" aria-hidden="true"></div>
+      <img class="heat-fallback" src="img/temperature_sensitivity.png" alt="Scatter of summer weekday peak demand against the day's high temperature, with a fitted line for each year" width="1200" height="690" loading="lazy" hidden>
+    </div>
+    <div class="heat-copy">
+      <h2 id="heat-title">One degree hotter, about {{slope}} GW more</h2>
+      <p class="lede">Across {{slope_days}} summer weekdays from 2024 to 2026, each 1°F rise in the day's high went with {{slope}} GW more peak demand on the Texas grid (95% interval {{slope_low}} to {{slope_high}} GW). That's a regression with a separate baseline for each year. Hot days come in streaks, so the interval comes from resampling whole weeks. <a href="{{repo}}/blob/main/results/temperature_sensitivity.md">Assumption checks</a></p>
+      <p class="heat-key">Each glass pane is one summer and each bead one weekday: across is the day's high temperature, up is its peak demand. The lines climb at the same {{slope}} GW per °F, and each summer sits higher than the last because Texas uses more power every year.</p>
+      <p class="heat-legend" id="heat-legend" aria-hidden="true"></p>
+      <p class="heat-readout" id="heat-readout" aria-live="polite">Drag to turn it. Point at a day to read it.</p>
+    </div>
+  </div>
 </section>
 </main>
 
@@ -139,5 +158,6 @@
 <script type="module" src="js/year.js"></script>
 <script type="module" src="js/emblem.js"></script>
 <script type="module" src="js/texas.js"></script>
+<script type="module" src="js/heat.js"></script>
 </body>
 </html>

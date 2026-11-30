@@ -1,6 +1,7 @@
 // The hero: one real year of Texas power demand as 365 slices, one per day, each topped with that
 // day's 24-hour load curve. Same design as the Blender render (visuals/landscape.py), drawn live so it
-// can be turned and read. Drag to turn it; point at (or tap) a slice to read that day.
+// can be turned and read. Drag to turn it; point at a slice to read that day; click (or tap) it to open
+// a card with its 24 hours, the day-ahead forecasts for it, and its AI brief if there is one.
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { LineSegments2 } from "three/addons/lines/LineSegments2.js";
@@ -107,13 +108,28 @@ const core = new LineSegments2(lineGeometry, lineMaterial);
 core.renderOrder = 2;
 world.add(core);
 
-// The day you point at, drawn bright on top.
+// The day you point at, drawn bright on top; the day you opened, in amber.
 const pickGeometry = new LineSegmentsGeometry();
 const pickMaterial = new LineMaterial({ color: 0xffffff, linewidth: 2.6, fog: false });
 const picked = new LineSegments2(pickGeometry, pickMaterial);
 picked.visible = false;
 picked.renderOrder = 3;
 world.add(picked);
+const openGeometry = new LineSegmentsGeometry();
+const openMaterial = new LineMaterial({ color: 0xf0a53a, linewidth: 3.2, fog: false });
+const openLine = new LineSegments2(openGeometry, openMaterial);
+openLine.visible = false;
+openLine.renderOrder = 4;
+world.add(openLine);
+
+function linePositions(d, lift) {
+  const pts = curves[d];
+  const pos = [];
+  for (let k = 0; k < SAMPLES - 1; k++) {
+    pos.push(pts[k].x, pts[k].y + lift, z(d), pts[k + 1].x, pts[k + 1].y + lift, z(d));
+  }
+  return pos;
+}
 
 world.position.set(0, 0, 0);
 
@@ -135,7 +151,7 @@ if (still) { camera.lookAt(target); controls.update(); controls.enabled = !touch
 function resize() {
   const { clientWidth: w, clientHeight: h } = canvas;
   renderer.setSize(w, h, false);
-  for (const material of [haloMaterial, lineMaterial, pickMaterial]) material.resolution.set(w, h);
+  for (const material of [haloMaterial, lineMaterial, pickMaterial, openMaterial]) material.resolution.set(w, h);
   camera.aspect = w / h;
   // On wide screens the landscape sits right of the headline; on narrow ones it centers behind it.
   camera.setViewOffset(w, h, w > 900 ? -w * 0.16 : 0, w > 900 ? 0 : h * 0.06, w, h);
@@ -148,23 +164,19 @@ resize();
 const ray = new THREE.Raycaster();
 const pointer = new THREE.Vector2();
 let current = -1;
-if (touch) readout.textContent = "Tap a day to read it.";
+if (touch) readout.textContent = "Tap a day to open it.";
 const defaultText = readout.textContent;
 
 function show(d) {
   if (d === current) return;
   current = d;
+  if (!dragging) canvas.style.cursor = d >= 0 ? "pointer" : "";  // a day can be clicked open
   if (d < 0) {
     picked.visible = false;
     readout.textContent = defaultText;
     return;
   }
-  const pts = curves[d];
-  const pos = [];
-  for (let k = 0; k < SAMPLES - 1; k++) {
-    pos.push(pts[k].x, pts[k].y + 0.06, z(d), pts[k + 1].x, pts[k + 1].y + 0.06, z(d));
-  }
-  pickGeometry.setPositions(pos);
+  pickGeometry.setPositions(linePositions(d, 0.06));
   picked.visible = true;
   const [peak, hour] = year.peak[d];
   readout.textContent = `${year.labels[d]}: peak ${peak.toFixed(1)} GW, ${hour}` +
@@ -181,6 +193,81 @@ function pick(event) {
 canvas.addEventListener("pointermove", (event) => { if (event.pointerType === "mouse") pick(event); });
 canvas.addEventListener("pointerdown", pick);
 canvas.addEventListener("pointerleave", (event) => { if (event.pointerType === "mouse") show(-1); });
+
+// ---------- opening a day: a click (not a drag) shows its 24 hours, the forecasts and its brief ----------
+const card = document.getElementById("day-card");
+const hero = card.closest(".hero");
+const part = (name) => card.querySelector(`.day-${name}`);
+let backtest = null;  // every 2026 day's forecasts, fetched the first time a day is opened
+let open = -1;
+
+async function openDay(d) {
+  open = d;
+  openGeometry.setPositions(linePositions(d, 0.09));
+  openLine.visible = true;
+  const day = year.days[d];
+  const [peak, hour] = year.peak[d];
+  part("title").textContent = year.labels[d];
+  part("line").textContent = `Peak ${peak.toFixed(1)} GW, ${hour}` + (hour.endsWith(".") ? "" : ".") +
+    (d === year.record ? " The highest of the year." : "");
+  part("score").textContent = "";
+  part("brief").hidden = true;
+  card.hidden = false;
+  hero.classList.add("day-open");  // on wide screens the card takes the headline's place
+  if (touch) card.scrollIntoView({ behavior: still ? "auto" : "smooth", block: "nearest" });
+
+  backtest = backtest || fetch("data/days.json").then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+  const scored = (await backtest)[day];
+  if (open !== d) return;  // another day was opened while this one loaded
+  const colors = year.colors;
+  const series = [{ name: "What happened", short: "Actual", color: colors.actual, width: 2, dash: true,
+    values: scored ? scored[0] : year.gw[d] }];
+  if (scored) {
+    series.push({ name: "ERCOT's forecast", short: "ERCOT", color: colors.ercot, values: scored[1] });
+    series.push({ name: "Loadline's forecast", short: "Loadline", color: colors.loadline, width: 2.5, values: scored[2] });
+  }
+  const n = series[0].values.length;  // 23 or 25 on the days the clocks change
+  const chart = part("chart");
+  chart.replaceChildren();
+  window.loadlineChart(chart, { unit: "GW", digits: 1, height: 190, series,
+    labels: n === 24 ? year.axis : Array(n).fill(""),
+    tips: n === 24 ? year.tips : series[0].values.map((_, i) => `Hour ${i + 1}`) });
+  if (scored) {
+    const miss = (k) => (scored[k].reduce((sum, v, i) => sum + Math.abs(v - scored[0][i]), 0) / n).toFixed(2);
+    part("score").textContent = `Forecast as if at 10 a.m. the day before, Loadline missed by ${miss(2)} GW an hour ` +
+      `on average; ERCOT's own forecast missed by ${miss(1)} GW.`;
+  } else {
+    part("score").textContent = "The 2026 backtest starts on January 1, so there is no forecast for this day to compare.";
+  }
+  const brief = year.briefs[day];
+  if (brief) {
+    const link = document.createElement("a");
+    link.href = `#${brief}`;
+    link.textContent = "Read the AI analyst's brief for this day";
+    link.addEventListener("click", () => { document.getElementById(brief).open = true; });
+    part("brief").replaceChildren(link);
+    part("brief").hidden = false;
+  }
+}
+
+function closeDay() {
+  open = -1;
+  openLine.visible = false;
+  card.hidden = true;
+  hero.classList.remove("day-open");
+}
+card.querySelector(".day-close").addEventListener("click", closeDay);
+document.addEventListener("keydown", (event) => { if (event.key === "Escape" && !card.hidden) closeDay(); });
+
+let press = null;
+canvas.addEventListener("pointerdown", (event) => { press = { x: event.clientX, y: event.clientY, t: performance.now() }; });
+canvas.addEventListener("pointerup", (event) => {
+  const click = press && Math.hypot(event.clientX - press.x, event.clientY - press.y) < 6 && performance.now() - press.t < 600;
+  press = null;
+  if (!click) return;  // a drag turns the year; only a click opens a day
+  pick(event);
+  if (current >= 0) openDay(current); else closeDay();
+});
 
 // ---------- the loop: runs only while the hero is on screen ----------
 let visible = true;

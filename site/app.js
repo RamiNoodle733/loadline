@@ -144,6 +144,8 @@
     new ResizeObserver(draw).observe(box);
   }
 
+  window.loadlineChart = lineChart;  // the 3D year draws a clicked day's chart with it (js/year.js)
+
   function render(el) {
     if (el.dataset.drawn) return;
     el.dataset.drawn = "1";
