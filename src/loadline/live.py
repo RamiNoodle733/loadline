@@ -17,7 +17,7 @@ from zoneinfo import ZoneInfo
 
 import pandas as pd
 
-from . import backtest, eia, features, weather
+from . import backtest, drivers, eia, features, weather
 from .config import FORECASTS, LIVE_MODEL, MODEL_VERSION, TRACK_RECORD, TZ, WEATHER_MODEL
 
 REQUIRED = ["baseline_mw", "demand_2_days_ago", "demand_1_week_ago", "texas_temp"]
@@ -49,7 +49,11 @@ def make_forecast(day, demand, weather_frame):
     if missing:
         raise SystemExit(f"Inputs missing for {day.date()}: {missing}")
     train = backtest._usable(rows[rows.index <= day_2_before[-1]], need_ercot=False)
-    predicted = backtest._fit_predict(backtest.MODELS["loadline"], LIVE_MODEL, train, target)
+    spec = backtest.MODELS["loadline"]
+    model = backtest._fit(spec, LIVE_MODEL, train)
+    inputs = backtest._inputs(spec, target)
+    predicted = target[spec["anchor"]] * (1 + model.predict(inputs))
+    parts = drivers.explain(model, inputs, target[spec["anchor"]])  # what each kind of input contributes
     return {
         "day": str(day.date()),
         "issued_at_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
@@ -63,6 +67,7 @@ def make_forecast(day, demand, weather_frame):
                    "hour_end_central": stamp.tz_convert(TZ).isoformat(),
                    "loadline_mw": round(float(value))}
                   for stamp, value in predicted.items()],
+        "drivers": drivers.for_json(parts),
     }
 
 

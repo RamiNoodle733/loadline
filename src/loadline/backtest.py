@@ -42,7 +42,7 @@ def _inputs(spec, frame):
     return frame.assign(ercot_vs_baseline=frame.ercot_forecast_mw / frame.baseline_mw - 1)[spec["inputs"]]
 
 
-def _fit_predict(spec, settings, train, test):
+def _fit(spec, settings, train):
     settings = dict(settings)
     half_life = settings.pop("recency_half_life_days")
     weights = None
@@ -51,7 +51,11 @@ def _fit_predict(spec, settings, train, test):
         weights = 0.5 ** (age_days / half_life)
     model = xgb.XGBRegressor(**BASE, **settings)
     model.fit(_inputs(spec, train), train["demand_mw"] / train[spec["anchor"]] - 1, sample_weight=weights)
-    return test[spec["anchor"]] * (1 + model.predict(_inputs(spec, test)))
+    return model
+
+
+def _fit_predict(spec, settings, train, test):
+    return test[spec["anchor"]] * (1 + _fit(spec, settings, train).predict(_inputs(spec, test)))
 
 
 def _usable(rows, need_ercot=True):

@@ -89,6 +89,14 @@ Each month's model was trained only on data from before that month.
 
 Full numbers, model history and month-by-month results: [results/scorecard.md](results/scorecard.md).
 
+**What drives each forecast.** XGBoost can split any prediction exactly into one contribution per input
+(TreeSHAP). Loadline predicts each hour relative to its baseline week, so each contribution times the
+baseline is that input's share of the forecast in MW, grouped as time of day, weather, recent demand, day of
+the week and holidays, and time of year ([src/loadline/drivers.py](src/loadline/drivers.py)). Every live
+forecast saves its breakdown when it's made, and `python -m loadline.drivers` recomputes the backtest's
+(results/backtest_drivers.csv), keeping it only if the recomputed forecasts match the published backtest
+(they match to within 0.05 MW). The website shows the breakdown for any hour you point at.
+
 ![Texas power demand on two real 2026 days](results/two_real_days.png)
 
 ## Experiment tracking (MLflow)
@@ -136,6 +144,7 @@ before every forecast.
 uv venv .venv && uv pip install -e ".[dev]"
 python -m loadline.fetch            # download ERCOT demand/forecast (EIA-930) and archived weather forecasts
 python -m loadline.backtest         # train month by month and score 2026
+python -m loadline.drivers          # what drove each backtest forecast (results/backtest_drivers.csv)
 python -m loadline.report           # write results/scorecard.md and results/two_real_days.png
 python -m loadline.sensitivity      # how much each +1°F raises summer peak demand
 python -m loadline.live --dry-run   # show tomorrow's forecast without saving it

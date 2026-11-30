@@ -17,6 +17,7 @@ from zoneinfo import ZoneInfo
 
 import pandas as pd
 
+from . import drivers
 from .config import BRIEFS, FORECASTS, RESULTS, ROOT, TRACK_RECORD, TZ
 
 SITE = ROOT / "site"
@@ -278,6 +279,19 @@ def calendar_data():
                       int(r.loadline_miss < r.ercot_miss)] for day, r in daily.iterrows()]}
 
 
+def backtest_drivers(skip=()):
+    """What drove each backtest day's forecast, hour by hour, in MW (results/backtest_drivers.csv), for the
+    day cards. Days in `skip` are left out: their cards show a brief's own forecast instead."""
+    path = RESULTS / "backtest_drivers.csv"
+    if not path.exists():
+        return {}
+    table = pd.read_csv(path, index_col=0)
+    table = table.set_index(pd.to_datetime(table.index, utc=True)).sort_index()
+    return {"groups": list(drivers.GROUPS),
+            "days": {day: rows[drivers.COLUMNS].astype(int).values.tolist()
+                     for day, rows in table.groupby("operating_day") if day not in skip}}
+
+
 def heat_data():
     """The +1°F study's days and fitted lines (results/temperature_sensitivity.json), for its 3D view."""
     study = read_json(RESULTS / "temperature_sensitivity.json")
@@ -404,7 +418,7 @@ def featured(view, forecast):
     return f"""
   <h2 class="f-title">{esc(title)}</h2>
   <p class="f-meta">{esc(meta)}</p>
-  <div class="f-chart"><div class="chart" data-chart="featured"></div></div>
+  <div class="f-chart{' with-drivers' if (forecast or {}).get('drivers') else ''}"><div class="chart" data-chart="featured"></div>{'<div class="drivers" data-drivers="featured"></div>' if (forecast or {}).get('drivers') else ''}</div>
   <div class="f-brief">
     <article class="note">
       <h3>The analyst's brief</h3>
@@ -542,9 +556,9 @@ def check_panel(view):
             f'<ul class="figures">{"".join(rows)}</ul>')
 
 
-def trace(view):
+def trace(view, prefix="step"):
     """What the analyst did for this brief, in order, from the tool calls it recorded. Each step opens to
-    show what it asked for and what came back."""
+    show what it asked for and what came back. `prefix` keeps the ids apart when there are several."""
     steps = []
     for tool, given, output in view["calls"]:
         result = output if isinstance(output, dict) else None
@@ -574,9 +588,9 @@ def trace(view):
     for i, (icon, text, panel) in enumerate(steps):
         face = f'<img src="img/icons/{icon}.png" alt="" width="88" height="88"><span>{esc(text)}</span>'
         if panel:
-            items.append(f'<li style="--i:{i}"><button class="step" type="button" aria-controls="step-{i}" '
+            items.append(f'<li style="--i:{i}"><button class="step" type="button" aria-controls="{prefix}-{i}" '
                          f'aria-expanded="{"true" if i == first else "false"}">{face}</button></li>')
-            panels.append(f'<section class="t-panel" id="step-{i}" aria-label="{esc(text)}"'
+            panels.append(f'<section class="t-panel" id="{prefix}-{i}" aria-label="{esc(text)}"'
                           f'{"" if i == first else " hidden"}>{panel}</section>')
         else:
             items.append(f'<li style="--i:{i}"><div class="step">{face}</div></li>')
@@ -609,6 +623,7 @@ def brief_rows(views):
         <div class="chart" data-chart="{esc(view['day'])}-{view['kind']}"></div>
         <div class="note">{view['body'] or '<p>Only the forecast was published for this day.</p>'}
           <p class="made">{esc(made_line(view))}</p></div>
+        {f'<div class="row-trace" data-src="traces/{esc(view["day"])}-{view["kind"]}.html"></div>' if view["calls"] else ""}
       </div>
     </details>""")
     return "".join(rows) or "<p>No briefs yet.</p>"
@@ -690,6 +705,12 @@ def build(out):
                                 for v in sorted(views, key=lambda v: v["kind"] == "live")}
     if top:
         charts["featured"] = top["chart"]
+        saved = (forecasts.get(top["day"]) or {}).get("drivers") if top["kind"] == "live" else None
+        if saved:
+            hours = saved["hours"]
+            totals = [h["loadline_mw"] for h in forecasts[top["day"]]["hours"]]
+            charts["featured_drivers"] = {"groups": saved["groups"], "hours": hours, "tips": top["chart"]["tips"],
+                                          "totals": totals, "peak": totals.index(max(totals))}
     # The Texas map shows the weather behind the featured forecast.
     weather_view = top if top and top.get("weather") else next((v for v in reversed(views) if v.get("weather")), None)
     if weather_view:
@@ -752,8 +773,15 @@ def build(out):
         written = next((s["values"] for s in v["chart"]["series"] if s["short"] == "Loadline"), None)
         if v["day"] in days and written and len(written) == len(days[v["day"]][2]):
             days[v["day"]][2] = written
+    (out / "traces").mkdir()  # each brief's steps, loaded when its row in the list is opened
+    for v in views:
+        if v["calls"]:
+            (out / "traces" / f"{v['day']}-{v['kind']}.html").write_text(
+                trace(v, prefix=f"{v['day']}-{v['kind']}-step"), encoding="utf-8")
     (out / "data").mkdir()
     (out / "data" / "days.json").write_text(json.dumps(days, separators=(",", ":")), encoding="utf-8")
+    (out / "data" / "drivers.json").write_text(json.dumps(backtest_drivers(skip={v["day"] for v in views}),
+                                                          separators=(",", ":")), encoding="utf-8")
     (out / ".nojekyll").write_text("")
     print(f"Built {out / 'index.html'}: {len(forecasts)} live forecast(s), {len(views)} brief(s).")
 

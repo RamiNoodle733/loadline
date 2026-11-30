@@ -440,3 +440,36 @@ td.win { color: var(--emerald-hi); }
   .cal-label.scale { font-size: 11px; }
   .cal-modes button { font-size: 13.5px; padding: 7px 12px; }
 }
+
+/* ---------- what drives a forecast (app.js driversPanel) ---------- */
+.drivers { font-size: 14px; color: var(--steel); }
+.dr-title { color: var(--silver); font-size: 15px; margin: 0 0 10px; }
+.dr-title b { font-weight: 650; }
+.dr-row { display: grid; grid-template-columns: minmax(0, 1fr) 120px 72px; gap: 10px; align-items: center; margin: 0; padding: 6px 0;
+  border-bottom: 1px solid rgba(227, 233, 230, 0.07); line-height: 1.3; }
+.dr-row em { font-style: normal; text-align: right; color: var(--silver); font-variant-numeric: tabular-nums; font-weight: 600; }
+.dr-start, .dr-end { grid-template-columns: minmax(0, 1fr) 72px; }
+.dr-start span, .dr-end span { color: var(--silver); }
+.dr-end { border-bottom: 0; border-top: 1px solid var(--rule); margin-top: 2px; }
+.dr-end em { color: var(--emerald-hi); }
+.dr-track { position: relative; height: 10px; }
+.dr-track::before { content: ""; position: absolute; left: 50%; top: -4px; bottom: -4px; border-left: 1px solid rgba(227, 233, 230, 0.25); }
+.dr-track i { position: absolute; top: 0; bottom: 0; border-radius: 2px; transition: left 0.15s ease, width 0.15s ease; }
+.dr-track i.up { background: #f0a53a; }
+.dr-track i.down { background: #7db6d6; }
+.dr-hint { color: var(--dim); font-size: 13px; margin: 10px 0 0; }
+.f-chart.with-drivers { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 40px; align-items: center; }
+.day-why { margin-top: 12px; }
+.day-why summary { cursor: pointer; color: var(--silver); font-size: 14.5px; }
+.day-why .drivers { margin-top: 10px; }
+@media (max-width: 900px) {
+  .f-chart.with-drivers { grid-template-columns: 1fr; gap: 24px; }
+  .dr-row { grid-template-columns: minmax(0, 1fr) 90px 66px; }
+  .dr-start, .dr-end { grid-template-columns: minmax(0, 1fr) 66px; }
+}
+
+/* ---------- each brief's steps, inside its row in the list ---------- */
+.row-trace { grid-column: 1 / -1; }
+.row-trace .trace { margin-top: 8px; }
+.row-trace .trace-steps img { width: 64px; height: 64px; }
+.row-trace .trace-steps::before { left: 32px; right: 32px; top: 32px; }

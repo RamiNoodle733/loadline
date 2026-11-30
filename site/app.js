@@ -130,11 +130,16 @@
           .map((s) => `<span><i class="${s.dash ? "dash" : ""}" style="--c:${s.color}"></i>${s.name}<em>${fmt(s.values[i], spec.digits)} ${spec.unit}</em></span>`)
           .join("");
         tip.hidden = false;
+        host.dispatchEvent(new CustomEvent("hourhover", { detail: i }));  // a drivers panel can follow along
         const width = tip.offsetWidth;
         tip.style.left = (x(i) + 16 + width > W ? x(i) - 16 - width : x(i) + 16) + "px";
         tip.style.top = m.t + "px";
       }
-      function hide() { hover.setAttribute("visibility", "hidden"); tip.hidden = true; }
+      function hide() {
+        hover.setAttribute("visibility", "hidden");
+        tip.hidden = true;
+        host.dispatchEvent(new CustomEvent("hourhover", { detail: null }));
+      }
       hit.addEventListener("pointermove", (e) => show(e.clientX));
       hit.addEventListener("pointerdown", (e) => show(e.clientX));
       hit.addEventListener("pointerleave", hide);
@@ -146,6 +151,53 @@
 
   window.loadlineChart = lineChart;  // the 3D year draws a clicked day's chart with it (js/year.js)
 
+  // What drives a forecast: one hour's forecast as last week's average demand plus what the model
+  // attributes to each kind of input (see src/loadline/drivers.py), as bars to either side of zero.
+  // d = {groups, hours: one row per hour of MW [baseline week, typical hour, ...groups], tips, peak, totals?}.
+  // It shows the peak hour, and follows the pointer along the chart in `chartHost`.
+  function driversPanel(host, d, chartHost) {
+    const largest = Math.max(...d.hours.flatMap((h) => h.slice(2).map(Math.abs))) || 1;
+    host.innerHTML = "<p class=\"dr-title\">What drives the forecast for <b></b></p>" +
+      "<p class=\"dr-row dr-start\"><span>Last week\u2019s average demand, plus the usual lift</span><em></em></p>" +
+      d.groups.map((g) => `<p class="dr-row"><span>${g}</span><span class="dr-track"><i></i></span><em></em></p>`).join("") +
+      "<p class=\"dr-row dr-end\"><span>Loadline\u2019s forecast</span><em></em></p>" +
+      "<p class=\"dr-hint\">Amber pushes the forecast up, blue pulls it down. Point at an hour on the chart to see what drives it.</p>";
+    const title = host.querySelector(".dr-title b");
+    const start = host.querySelector(".dr-start em");
+    const end = host.querySelector(".dr-end em");
+    const rows = [...host.querySelectorAll(".dr-row")].filter((row) => row.querySelector(".dr-track"));
+    // Rounded to 0.1 GW so that the rounded parts add up to the rounded forecast (largest remainders).
+    // The total is the forecast itself where it's given (d.totals, MW), so the panel's last line matches the chart.
+    function tenths(values, total) {
+      const raw = values.map((v) => v / 100);
+      const units = raw.map(Math.floor);
+      const target = Math.round((total ?? values.reduce((a, b) => a + b, 0)) / 100);
+      const need = Math.max(0, Math.min(values.length, target - units.reduce((a, b) => a + b, 0)));
+      raw.map((v, k) => [v - units[k], k]).sort((a, b) => b[0] - a[0]).slice(0, need).forEach(([, k]) => { units[k] += 1; });
+      return units;
+    }
+    const gw = (units) => `${(Math.abs(units) / 10).toFixed(1)} GW`;
+    function draw(i) {
+      const h = d.hours[i];
+      const units = tenths([h[0] + h[1], ...h.slice(2)], d.totals ? d.totals[i] : undefined);
+      title.textContent = d.tips[i];
+      start.textContent = gw(units[0]);
+      end.textContent = gw(units.reduce((a, b) => a + b, 0));
+      rows.forEach((row, k) => {
+        const v = h[k + 2];
+        const bar = row.querySelector("i");
+        const width = (Math.abs(v) / largest) * 50;
+        bar.className = v >= 0 ? "up" : "down";
+        bar.style.left = v >= 0 ? "50%" : `${50 - width}%`;
+        bar.style.width = `${width}%`;
+        row.querySelector("em").textContent = `${units[k + 1] < 0 ? "\u2212" : "+"}${gw(units[k + 1])}`;
+      });
+    }
+    draw(d.peak);
+    if (chartHost) chartHost.addEventListener("hourhover", (event) => draw(event.detail == null ? d.peak : event.detail));
+  }
+  window.loadlineDrivers = driversPanel;
+
   function render(el) {
     if (el.dataset.drawn) return;
     el.dataset.drawn = "1";
@@ -156,6 +208,10 @@
     const card = el.closest("details");
     if (!card) { render(el); return; }
     card.addEventListener("toggle", () => { if (card.open) render(el); });
+  });
+  document.querySelectorAll(".drivers[data-drivers]").forEach((el) => {
+    const data = DATA[`${el.dataset.drivers}_drivers`];
+    if (data) driversPanel(el, data, el.parentElement.querySelector(".chart"));
   });
 })();
 
@@ -182,36 +238,56 @@
   update();
 })();
 
-// The analyst's steps light up one after another the first time they come into view. Each step with a
-// result opens it below the row (one at a time); long forecast-discussion passages open in full on request.
+// The analyst's steps. In the featured brief they light up one after another the first time they come into
+// view; in the list of briefs, each row loads its own steps when it's opened. Each step with a result opens
+// it below the row (one at a time); long forecast-discussion passages open in full on request.
 (function () {
   "use strict";
-  const trace = document.querySelector(".trace");
-  if (!trace) return;
-  new IntersectionObserver(([entry], observer) => {
-    if (!entry.isIntersecting) return;
-    trace.classList.add("go");
-    observer.disconnect();
-  }, { threshold: 0.35 }).observe(trace);
-
-  const buttons = [...trace.querySelectorAll("button.step")];
-  buttons.forEach((button) => button.addEventListener("click", () => {
-    const opening = button.getAttribute("aria-expanded") !== "true";
-    buttons.forEach((other) => {
-      const show = other === button && opening;
-      other.setAttribute("aria-expanded", String(show));
-      document.getElementById(other.getAttribute("aria-controls")).hidden = !show;
+  function wire(trace) {
+    const buttons = [...trace.querySelectorAll("button.step")];
+    buttons.forEach((button) => button.addEventListener("click", () => {
+      const opening = button.getAttribute("aria-expanded") !== "true";
+      buttons.forEach((other) => {
+        const show = other === button && opening;
+        other.setAttribute("aria-expanded", String(show));
+        document.getElementById(other.getAttribute("aria-controls")).hidden = !show;
+      });
+      // On a phone the steps stack, so bring the result that just opened into view.
+      if (opening && window.matchMedia("(max-width: 900px)").matches) {
+        document.getElementById(button.getAttribute("aria-controls")).scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    }));
+    trace.querySelectorAll(".quote").forEach((quote) => {
+      const text = quote.querySelector(".q-text");
+      const more = quote.querySelector(".q-more");
+      const fits = () => { more.hidden = quote.classList.contains("open") || text.scrollHeight <= text.clientHeight + 2; };
+      more.addEventListener("click", () => { quote.classList.add("open"); more.hidden = true; });
+      new ResizeObserver(fits).observe(text);
     });
-    // On a phone the steps stack, so bring the result that just opened into view.
-    if (opening && window.matchMedia("(max-width: 900px)").matches) {
-      document.getElementById(button.getAttribute("aria-controls")).scrollIntoView({ behavior: "smooth", block: "nearest" });
-    }
-  }));
-  trace.querySelectorAll(".quote").forEach((quote) => {
-    const text = quote.querySelector(".q-text");
-    const more = quote.querySelector(".q-more");
-    const fits = () => { more.hidden = quote.classList.contains("open") || text.scrollHeight <= text.clientHeight + 2; };
-    more.addEventListener("click", () => { quote.classList.add("open"); more.hidden = true; });
-    new ResizeObserver(fits).observe(text);
+  }
+
+  const featured = document.querySelector(".forecast .trace");
+  if (featured) {
+    wire(featured);
+    new IntersectionObserver(([entry], observer) => {
+      if (!entry.isIntersecting) return;
+      featured.classList.add("go");
+      observer.disconnect();
+    }, { threshold: 0.35 }).observe(featured);
+  }
+
+  document.querySelectorAll(".row-trace[data-src]").forEach((host) => {
+    const row = host.closest("details");
+    row.addEventListener("toggle", () => {
+      if (!row.open || host.dataset.loaded) return;
+      host.dataset.loaded = "1";
+      fetch(host.dataset.src).then((r) => (r.ok ? r.text() : "")).then((html) => {
+        host.innerHTML = html;
+        const trace = host.querySelector(".trace");
+        if (!trace) return;
+        trace.classList.add("go");
+        wire(trace);
+      }).catch(() => { delete host.dataset.loaded; });
+    });
   });
 })();
