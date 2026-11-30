@@ -280,6 +280,8 @@ def brief_view(record, forecast, actuals):
         "verified": bool(verified), "numbers": record.get("numbers_checked") or 0,
         "revisions": record.get("revisions", 0), "model": record.get("model", ""),
         "tools": sorted({TOOL_NAMES.get(t["tool"], t["tool"]) for t in record.get("tool_calls", [])}),
+        "calls": [(t["tool"], t.get("input") or {}) for t in record.get("tool_calls", []) if not t.get("failed")],
+        "weather": facts.get("weather_forecast"),
         "peak": lf.get("peak_gw"), "peak_hour": lf.get("peak_hour"),
         "actual_peak": round(actual_peak, 1) if actual_peak is not None else None,
         "actual_peak_hour": hour_label(seen["actual"].index(actual_peak) + 1) if actual_peak is not None else None,
@@ -332,6 +334,38 @@ def featured(view, forecast):
       <p class="hint">Point at any number in the brief to see what it was checked against.</p>
       <p>{esc(made_line(view))}</p>
     </aside>
+  </div>
+  {trace(view)}"""
+
+
+def trace(view):
+    """What the analyst did for this brief, in order, from the tool calls it recorded."""
+    steps = []
+    for tool, given in view["calls"]:
+        if tool == "find_similar_days":
+            steps.append(("similar", f"Pulled up the {given.get('count', 5)} most similar past days"))
+        elif tool == "search_forecast_discussions":
+            office = {"FWD": " from Dallas/Fort Worth", "HGX": " from Houston", "EWX": " from Austin/San Antonio"}.get(
+                given.get("office"), "")
+            steps.append(("nws", f"Searched the Weather Service's forecast discussions{office} for "
+                                 f"“{given.get('query', '')}”"))
+        elif tool == "get_hourly_forecast":
+            steps.append(("forecast", "Read the hourly forecast"))
+        elif tool == "get_city_weather":
+            steps.append(("weather", f"Checked the forecast for {given.get('city', 'a city')}"))
+    if not steps:
+        return ""
+    steps.append(("analyst", "Wrote the brief"))
+    if view["verified"]:
+        sent_back = (f", after {view['revisions']} rewrite{'s' if view['revisions'] != 1 else ''}"
+                     if view["revisions"] else "")
+        steps.append(("check", f"Checked all {view['numbers']} numbers against the data{sent_back}"))
+    items = "".join(f'<li style="--i:{i}"><img src="img/icons/{icon}.png" alt="" width="88" height="88">'
+                    f'<span>{esc(text)}</span></li>' for i, (icon, text) in enumerate(steps))
+    return f"""
+  <div class="trace">
+    <h3>How the analyst wrote it</h3>
+    <ol class="trace-steps">{items}</ol>
   </div>"""
 
 
@@ -426,6 +460,11 @@ def build(out):
     charts = {"monthly": monthly_chart(scorecard), "year": load_year()}
     if top:
         charts["featured"] = top["chart"]
+    # The Texas map shows the weather behind the featured forecast.
+    weather_view = top if top and top.get("weather") else next((v for v in reversed(views) if v.get("weather")), None)
+    if weather_view:
+        charts["weather"] = {"day": weather_view["label"], "cities": weather_view["weather"]["cities"]}
+    weather_day = (day_label(weather_view["day"], year=False) if weather_view else "the forecast day")
     for v in views:
         charts[f"{v['day']}-{v['kind']}"] = v["chart"]
 
@@ -434,6 +473,7 @@ def build(out):
         "featured": featured(top, forecasts.get(top["day"]) if top else None) if top else "",
         "rows": brief_rows(ordered),
         "brief_count": str(len(views)),
+        "weather_day": weather_day,
         "bars": bars(scorecard),
         "eval": eval_block(evaluation()),
         "live_table": live_table(load_scores(), forecasts),
@@ -454,7 +494,7 @@ def build(out):
 
     # Stamp each stylesheet and script with a hash of its contents, so a browser that cached an older
     # version fetches the new one as soon as it changes.
-    for name in ("style.css", "app.js", "js/year.js", "js/emblem.js"):
+    for name in ("style.css", "app.js", "js/year.js", "js/emblem.js", "js/texas.js"):
         stamp = hashlib.sha1((SITE / name).read_bytes()).hexdigest()[:10]
         page = page.replace(f'"{name}"', f'"{name}?v={stamp}"')
 

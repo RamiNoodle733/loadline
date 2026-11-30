@@ -179,3 +179,15 @@
   window.addEventListener("resize", update);
   update();
 })();
+
+// The analyst's steps light up one after another the first time they come into view.
+(function () {
+  "use strict";
+  const trace = document.querySelector(".trace");
+  if (!trace) return;
+  new IntersectionObserver(([entry], observer) => {
+    if (!entry.isIntersecting) return;
+    trace.classList.add("go");
+    observer.disconnect();
+  }, { threshold: 0.35 }).observe(trace);
+})();

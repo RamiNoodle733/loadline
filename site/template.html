@@ -60,23 +60,41 @@
         <li class="on">
           <span class="n">1</span>
           <h3>Forecast</h3>
+          <div class="step-icons"><figure><img src="img/icons/weather.png" alt="" width="72" height="72"><figcaption>ECMWF weather</figcaption></figure><figure><img src="img/icons/data.png" alt="" width="72" height="72"><figcaption>EIA demand</figcaption></figure><figure><img src="img/icons/model.png" alt="" width="72" height="72"><figcaption>XGBoost</figcaption></figure><figure><img src="img/icons/forecast.png" alt="" width="72" height="72"><figcaption>24 hours</figcaption></figure></div>
           <p>At noon Central, a scheduled job downloads ERCOT's hourly demand from the U.S. Energy Information Administration and archived ECMWF weather forecasts for Dallas, Houston, San Antonio and Austin, then trains an XGBoost model and forecasts all 24 hours of tomorrow.</p>
           <p>It may only use what existed at ERCOT's 10 a.m. day-ahead deadline: demand through two days earlier and weather forecasts made about 48 hours ahead. A test swaps every later value for random numbers and checks that the forecast doesn't move.</p>
         </li>
         <li>
           <span class="n">2</span>
           <h3>Brief</h3>
+          <div class="step-icons"><figure><img src="img/icons/analyst.png" alt="" width="72" height="72"><figcaption>Claude</figcaption></figure><figure><img src="img/icons/similar.png" alt="" width="72" height="72"><figcaption>Similar days</figcaption></figure><figure><img src="img/icons/nws.png" alt="" width="72" height="72"><figcaption>NWS discussions</figcaption></figure><figure><img src="img/icons/forecast.png" alt="" width="72" height="72"><figcaption>Hourly forecast</figcaption></figure></div>
           <p>An AI analyst, Claude running in a LangGraph workflow, writes a short note for the people who run power plants: the peak and when it hits, what's driving it, how far to trust it, and which hours to watch.</p>
           <p>Before writing, it can pull up the most similar past days, search the National Weather Service's forecast discussions for the Dallas/Fort Worth, Houston and Austin/San Antonio offices, and read the hourly forecast.</p>
         </li>
         <li>
           <span class="n">3</span>
           <h3>Check</h3>
+          <div class="step-icons"><figure><img src="img/icons/check.png" alt="" width="72" height="72"><figcaption>Every number</figcaption></figure><figure><img src="img/icons/score.png" alt="" width="72" height="72"><figcaption>Scored vs. ERCOT</figcaption></figure></div>
           <p>The model writes the words; code supplies the numbers. Every number in a draft must appear in the fact sheet or in something a tool returned. A failing draft goes back with the reason, up to twice, and if it still fails, only the forecast is published.</p>
           <p>Two days later, when the actual demand is published, the forecast is scored against it and against ERCOT's own day-ahead forecast.</p>
         </li>
       </ol>
       <div class="how-dots" aria-hidden="true"><span class="on"></span><span></span><span></span></div>
+    </div>
+  </div>
+</section>
+
+<section class="texas wrap" id="cities" aria-labelledby="texas-title">
+  <div class="texas-grid">
+    <div class="texas-copy">
+      <h2 id="texas-title">Four cities carry the weather</h2>
+      <p class="lede">Loadline reads the ECMWF weather forecast for Dallas, Houston, San Antonio and Austin, the four largest metros on ERCOT's grid, and weights them by population into one Texas temperature. Each pillar is a city's forecast high for {{weather_day}}: emerald for a mild day, amber for a hot one. The violet arcs stand for the grid that ties them together.</p>
+      <p class="texas-readout" id="texas-readout" aria-live="polite">Point at a city to read its forecast.</p>
+    </div>
+    <div class="texas-stage">
+      <canvas id="texas" role="img" aria-label="Texas in 3D with a pillar at Dallas, Houston, San Antonio and Austin, each as tall as that city's forecast high"></canvas>
+      <div class="texas-labels" id="texas-labels" aria-hidden="true"></div>
+      <img class="texas-fallback" src="img/texas.jpg" alt="Texas rendered in Blender with glowing pillars at Dallas, Houston, San Antonio and Austin" hidden>
     </div>
   </div>
 </section>
@@ -120,5 +138,6 @@
 <script src="app.js"></script>
 <script type="module" src="js/year.js"></script>
 <script type="module" src="js/emblem.js"></script>
+<script type="module" src="js/texas.js"></script>
 </body>
 </html>

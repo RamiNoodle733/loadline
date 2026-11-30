@@ -71,10 +71,13 @@ p { margin: 0 0 1em; }
 .hero-copy { margin: 0 var(--side); width: min(720px, 100% - 48px); }
 .hero-copy h1 { font-size: clamp(34px, min(5vw, 8.4vh), 76px); line-height: 0.98; margin-bottom: 24px; }
 .hero-copy p { color: var(--steel); max-width: 48ch; font-size: 18px; text-shadow: 0 1px 12px var(--black); }
+/* The readout changes as you point at days. It sits on one line in a slot of fixed height, so a long
+   date never moves anything else. */
 .readout {
-  align-self: flex-end; margin: 28px var(--side) 5vh; max-width: 44ch;
+  align-self: flex-end; margin: 28px var(--side) 5vh; height: 2.2em; line-height: 1.3;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: min(640px, 100% - 48px);
   text-align: right; color: var(--silver); font-size: 15px; font-stretch: 110%;
-  padding-top: 10px; border-top: 1px solid var(--rule);
+  padding-top: 10px; border-top: 1px solid var(--rule); box-sizing: content-box;
 }
 
 /* ---------- tomorrow's forecast ---------- */
@@ -218,7 +221,7 @@ td.win { color: var(--emerald-hi); }
   body { font-size: 17px; }
   .bar nav a:not(:last-child) { display: none; }
   .hero::after { background: linear-gradient(0deg, rgba(11, 15, 14, 0.95) 0%, rgba(11, 15, 14, 0.8) 45%, rgba(11, 15, 14, 0) 75%); }
-  .readout { align-self: stretch; text-align: left; margin-bottom: 4vh; font-size: 14px; }
+  .readout { align-self: stretch; text-align: left; margin-bottom: 4vh; font-size: 14px; white-space: normal; height: 2.6em; }
   .f-brief, .r-body, .foot-in { grid-template-columns: 1fr; gap: 28px; }
   .js .how-copy { justify-content: flex-end; padding-bottom: 9vh; }
   .js .how-stage::after {
@@ -241,4 +244,54 @@ td.win { color: var(--emerald-hi); }
   html { scroll-behavior: auto; }
   #year { transition: none; }
   .js .how-photos img, .js .how-steps li { transition: opacity 0.2s linear; transform: none; }
+}
+
+/* ---------- the analyst's steps, lit one after another as they come into view ---------- */
+.trace { margin-top: 64px; }
+.trace h3 { color: var(--steel); font-weight: 500; font-stretch: 100%; font-size: 15px; margin-bottom: 22px; }
+.trace-steps { list-style: none; margin: 0; padding: 0; position: relative;
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 20px; }
+.trace-steps::before {  /* the wire the steps run along; the icons sit on top of it */
+  content: ""; position: absolute; left: 44px; right: 44px; top: 44px; height: 1px;
+  background: linear-gradient(90deg, var(--emerald), rgba(24, 168, 116, 0.18));
+}
+.trace-steps li { position: relative; display: flex; flex-direction: column; gap: 10px; color: var(--steel); font-size: 15px; line-height: 1.45; }
+.trace-steps img { width: 88px; height: 88px; }
+.js .trace-steps li { opacity: 0.2; transform: translateY(8px); transition: opacity 0.5s ease, transform 0.5s ease; transition-delay: calc(var(--i) * 170ms); }
+.js .trace.go .trace-steps li { opacity: 1; transform: none; }
+
+/* ---------- icons inside "how a forecast gets made" ---------- */
+.step-icons { display: flex; flex-wrap: wrap; gap: 16px; margin: 6px 0 18px; }
+.step-icons figure { margin: 0; width: 86px; text-align: center; }
+.step-icons img { width: 72px; height: 72px; margin: 0 auto 6px; mix-blend-mode: lighten; }
+.step-icons figcaption { font-size: 12.5px; color: var(--steel); line-height: 1.25; }
+
+/* ---------- Texas in 3D ---------- */
+.texas { padding-top: 150px; }
+.texas-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 40px; align-items: center; }
+.texas-stage { position: relative; aspect-ratio: 4 / 3; }
+#texas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; }
+#texas:active { cursor: grabbing; }
+.texas-fallback { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.texas-labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.city-label {
+  position: absolute; left: 0; top: 0; padding: 4px 9px; border-radius: 4px; white-space: nowrap;
+  background: rgba(11, 15, 14, 0.74); border: 1px solid var(--rule); color: var(--steel); font-size: 13px;
+  opacity: 0; transition: opacity 0.4s ease, border-color 0.2s ease;
+}
+.city-label b { color: var(--silver); font-weight: 600; margin-right: 6px; }
+.city-label.on { border-color: var(--emerald); color: var(--silver); }
+.texas-readout { min-height: 4.4em; color: var(--silver); font-size: 16px; line-height: 1.45; border-top: 1px solid var(--rule); padding-top: 12px; margin-top: 24px; max-width: 46ch; }
+
+@media (max-width: 900px) {
+  .trace-steps { grid-template-columns: 1fr; gap: 14px; }
+  .trace-steps::before { left: 32px; right: auto; top: 32px; bottom: 32px; width: 1px; height: auto;
+    background: linear-gradient(180deg, var(--emerald), rgba(24, 168, 116, 0.18)); }
+  .trace-steps li { flex-direction: row; align-items: center; gap: 14px; }
+  .trace-steps img { width: 64px; height: 64px; flex: none; }
+  .step-icons { gap: 10px; }
+  .step-icons figure { width: 70px; }
+  .step-icons img { width: 56px; height: 56px; }
+  .texas-grid { grid-template-columns: 1fr; gap: 12px; }
+  .texas-stage { order: -1; }
 }
