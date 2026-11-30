@@ -1,0 +1,604 @@
+{
+ "summary": {
+  "briefs": 29,
+  "passed_first_draft": 29,
+  "passed_after_revision": 0,
+  "never_passed": 0,
+  "numbers_checked": 900,
+  "unsupported_numbers_published": 0,
+  "median_tool_calls": 3.0,
+  "median_cost_usd": 0.067,
+  "total_cost_usd": 2.02,
+  "days_with_actuals": 29,
+  "mean_peak_miss_gw": 2.37,
+  "mean_ercot_peak_miss_gw": 1.83,
+  "trust_calls": 22,
+  "trust_calls_right": 11,
+  "big_miss_gw": 3.0,
+  "big_miss_calls": 8,
+  "big_miss_calls_right": 6
+ },
+ "days": [
+  {
+   "day": "2026-01-07",
+   "day_type": "weekday",
+   "status": "verified",
+   "revisions": 0,
+   "numbers_checked": 24,
+   "tool_calls": 3,
+   "tools": [
+    "find_similar_days",
+    "get_hourly_forecast",
+    "search_forecast_discussions"
+   ],
+   "output_tokens": 2133,
+   "cost_usd": 0.075,
+   "forecast_peak_gw": 54.4,
+   "actual_peak_gw": 54.5,
+   "ercot_peak_gw": 55.5,
+   "trust_call": "lower",
+   "trust_call_right": false
+  },
+  {
+   "day": "2026-01-21",
+   "day_type": "weekday",
+   "status": "verified",
+   "revisions": 0,
+   "numbers_checked": 25,
+   "tool_calls": 3,
+   "tools": [
+    "find_similar_days",
+    "get_hourly_forecast",
+    "search_forecast_discussions"
+   ],
+   "output_tokens": 1550,
+   "cost_usd": 0.063,
+   "forecast_peak_gw": 53.7,
+   "actual_peak_gw": 52.5,
+   "ercot_peak_gw": 54.8,
+   "trust_call": "higher",
+   "trust_call_right": false
+  },
+  {
+   "day": "2026-01-26",
+   "day_type": "weekday",
+   "status": "verified",
+   "revisions": 0,
+   "numbers_checked": 33,
+   "tool_calls": 3,
+   "tools": [
+    "find_similar_days",
+    "get_hourly_forecast",
+    "search_forecast_discussions"
+   ],
+   "output_tokens": 1842,
+   "cost_usd": 0.07,
+   "forecast_peak_gw": 77.0,
+   "actual_peak_gw": 75.6,
+   "ercot_peak_gw": 85.2,
+   "trust_call": NaN,
+   "trust_call_right": null
+  },
+  {
+   "day": "2026-02-04",
+   "day_type": "weekday",
+   "status": "verified",
+   "revisions": 0,
+   "numbers_checked": 30,
+   "tool_calls": 3,
+   "tools": [
+    "find_similar_days",
+    "get_hourly_forecast",
+    "search_forecast_discussions"
+   ],
+   "output_tokens": 1942,
+   "cost_usd": 0.072,
+   "forecast_peak_gw": 59.0,
+   "actual_peak_gw": 55.8,
+   "ercot_peak_gw": 56.5,
+   "trust_call": "higher",
+   "trust_call_right": false
+  },
+  {
+   "day": "2026-02-18",
+   "day_type": "weekday",
+   "status": "verified",
+   "revisions": 0,
+   "numbers_checked": 34,
+   "tool_calls": 3,
+   "tools": [
+    "find_similar_days",
+    "get_hourly_forecast",
+    "search_forecast_discussions"
+   ],
+   "output_tokens": 2043,
+   "cost_usd": 0.075,
+   "forecast_peak_gw": 53.6,
+   "actual_peak_gw": 54.6,
+   "ercot_peak_gw": 54.8,
+   "trust_call": "lower",
+   "trust_call_right": false
+  },
+  {
+   "day": "2026-03-04",
+   "day_type": "weekday",
+   "status": "verified",
+   "revisions": 0,
+   "numbers_checked": 32,
+   "tool_calls": 3,
+   "tools": [
+    "find_similar_days",
+    "get_hourly_forecast",
+    "search_forecast_discussions"
+   ],
+   "output_tokens": 1505,
+   "cost_usd": 0.065,
+   "forecast_peak_gw": 58.0,
+   "actual_peak_gw": 60.2,
+   "ercot_peak_gw": 59.8,
+   "trust_call": "higher",
+   "trust_call_right": true
+  },
+  {
+   "day": "2026-03-18",
+   "day_type": "weekday",
+   "status": "verified",
+   "revisions": 0,
+   "numbers_checked": 36,
+   "tool_calls": 3,
+   "tools": [
+    "find_similar_days",
+    "get_hourly_forecast",
+    "search_forecast_discussions"
+   ],
+   "output_tokens": 1687,
+   "cost_usd": 0.067,
+   "forecast_peak_gw": 52.6,
+   "actual_peak_gw": 52.0,
+   "ercot_peak_gw": 52.8,
+   "trust_call": NaN,
+   "trust_call_right": null
+  },
+  {
+   "day": "2026-04-08",
+   "day_type": "weekday",
+   "status": "verified",
+   "revisions": 0,
+   "numbers_checked": 27,
+   "tool_calls": 4,
+   "tools": [
+    "find_similar_days",
+    "get_city_weather",
+    "get_hourly_forecast",
+    "search_forecast_discussions"
+   ],
+   "output_tokens": 1905,
+   "cost_usd": 0.075,
+   "forecast_peak_gw": 55.8,
+   "actual_peak_gw": 56.9,
+   "ercot_peak_gw": 55.1,
+   "trust_call": "higher",
+   "trust_call_right": true
+  },
+  {
+   "day": "2026-04-22",
+   "day_type": "weekday",
+   "status": "verified",
+   "revisions": 0,
+   "numbers_checked": 29,
+   "tool_calls": 4,
+   "tools": [
+    "find_similar_days",
+    "get_hourly_forecast",
+    "search_forecast_discussions"
+   ],
+   "output_tokens": 1463,
+   "cost_usd": 0.07,
+   "forecast_peak_gw": 57.2,
+   "actual_peak_gw": 58.2,
+   "ercot_peak_gw": 56.8,
+   "trust_call": "higher",
+   "trust_call_right": true
+  },
+  {
+   "day": "2026-05-06",
+   "day_type": "weekday",
+   "status": "verified",
+   "revisions": 0,
+   "numbers_checked": 37,
+   "tool_calls": 3,
+   "tools": [
+    "find_similar_days",
+    "get_hourly_forecast",
+    "search_forecast_discussions"
+   ],
+   "output_tokens": 1660,
+   "cost_usd": 0.065,
+   "forecast_peak_gw": 65.7,
+   "actual_peak_gw": 60.7,
+   "ercot_peak_gw": 65.5,
+   "trust_call": "lower",
+   "trust_call_right": true
+  },
+  {
+   "day": "2026-05-20",
+   "day_type": "weekday",
+   "status": "verified",
+   "revisions": 0,
+   "numbers_checked": 25,
+   "tool_calls": 3,
+   "tools": [
+    "find_similar_days",
+    "get_hourly_forecast",
+    "search_forecast_discussions"
+   ],
+   "output_tokens": 1589,
+   "cost_usd": 0.064,
+   "forecast_peak_gw": 67.1,
+   "actual_peak_gw": 64.0,
+   "ercot_peak_gw": 68.0,
+   "trust_call": "lower",
+   "trust_call_right": true
+  },
+  {
+   "day": "2026-05-25",
+   "day_type": "holiday",
+   "status": "verified",
+   "revisions": 0,
+   "numbers_checked": 28,
+   "tool_calls": 3,
+   "tools": [
+    "find_similar_days",
+    "get_hourly_forecast",
+    "search_forecast_discussions"
+   ],
+   "output_tokens": 1619,
+   "cost_usd": 0.064,
+   "forecast_peak_gw": 74.2,
+   "actual_peak_gw": 69.7,
+   "ercot_peak_gw": 71.1,
+   "trust_call": "lower",
+   "trust_call_right": true
+  },
+  {
+   "day": "2026-06-03",
+   "day_type": "weekday",
+   "status": "verified",
+   "revisions": 0,
+   "numbers_checked": 29,
+   "tool_calls": 3,
+   "tools": [
+    "find_similar_days",
+    "get_hourly_forecast",
+    "search_forecast_discussions"
+   ],
+   "output_tokens": 1401,
+   "cost_usd": 0.058,
+   "forecast_peak_gw": 76.3,
+   "actual_peak_gw": 71.0,
+   "ercot_peak_gw": 74.8,
+   "trust_call": NaN,
+   "trust_call_right": null
+  },
+  {
+   "day": "2026-06-17",
+   "day_type": "weekday",
+   "status": "verified",
+   "revisions": 0,
+   "numbers_checked": 32,
+   "tool_calls": 4,
+   "tools": [
+    "find_similar_days",
+    "get_hourly_forecast",
+    "search_forecast_discussions"
+   ],
+   "output_tokens": 1839,
+   "cost_usd": 0.079,
+   "forecast_peak_gw": 83.5,
+   "actual_peak_gw": 78.3,
+   "ercot_peak_gw": 78.3,
+   "trust_call": "lower",
+   "trust_call_right": true
+  },
+  {
+   "day": "2026-06-24",
+   "day_type": "weekday",
+   "status": "verified",
+   "revisions": 0,
+   "numbers_checked": 26,
+   "tool_calls": 5,
+   "tools": [
+    "find_similar_days",
+    "get_hourly_forecast",
+    "search_forecast_discussions"
+   ],
+   "output_tokens": 1850,
+   "cost_usd": 0.083,
+   "forecast_peak_gw": 82.7,
+   "actual_peak_gw": 82.1,
+   "ercot_peak_gw": 82.1,
+   "trust_call": "higher",
+   "trust_call_right": false
+  },
+  {
+   "day": "2026-07-01",
+   "day_type": "weekday",
+   "status": "verified",
+   "revisions": 0,
+   "numbers_checked": 34,
+   "tool_calls": 3,
+   "tools": [
+    "find_similar_days",
+    "get_hourly_forecast",
+    "search_forecast_discussions"
+   ],
+   "output_tokens": 1942,
+   "cost_usd": 0.071,
+   "forecast_peak_gw": 83.8,
+   "actual_peak_gw": 81.4,
+   "ercot_peak_gw": 83.2,
+   "trust_call": "higher",
+   "trust_call_right": false
+  },
+  {
+   "day": "2026-07-04",
+   "day_type": "holiday",
+   "status": "verified",
+   "revisions": 0,
+   "numbers_checked": 39,
+   "tool_calls": 4,
+   "tools": [
+    "find_similar_days",
+    "get_hourly_forecast",
+    "search_forecast_discussions"
+   ],
+   "output_tokens": 2133,
+   "cost_usd": 0.084,
+   "forecast_peak_gw": 79.4,
+   "actual_peak_gw": 82.2,
+   "ercot_peak_gw": 79.6,
+   "trust_call": NaN,
+   "trust_call_right": null
+  },
+  {
+   "day": "2026-07-15",
+   "day_type": "weekday",
+   "status": "verified",
+   "revisions": 0,
+   "numbers_checked": 26,
+   "tool_calls": 3,
+   "tools": [
+    "find_similar_days",
+    "get_hourly_forecast",
+    "search_forecast_discussions"
+   ],
+   "output_tokens": 1625,
+   "cost_usd": 0.065,
+   "forecast_peak_gw": 74.4,
+   "actual_peak_gw": 66.1,
+   "ercot_peak_gw": 71.7,
+   "trust_call": NaN,
+   "trust_call_right": null
+  },
+  {
+   "day": "2026-07-22",
+   "day_type": "weekday",
+   "status": "verified",
+   "revisions": 0,
+   "numbers_checked": 34,
+   "tool_calls": 3,
+   "tools": [
+    "find_similar_days",
+    "get_hourly_forecast",
+    "search_forecast_discussions"
+   ],
+   "output_tokens": 1963,
+   "cost_usd": 0.072,
+   "forecast_peak_gw": 87.0,
+   "actual_peak_gw": 91.1,
+   "ercot_peak_gw": 89.9,
+   "trust_call": "lower",
+   "trust_call_right": false
+  },
+  {
+   "day": "2026-08-05",
+   "day_type": "weekday",
+   "status": "verified",
+   "revisions": 0,
+   "numbers_checked": 32,
+   "tool_calls": 4,
+   "tools": [
+    "find_similar_days",
+    "get_hourly_forecast",
+    "search_forecast_discussions"
+   ],
+   "output_tokens": 2187,
+   "cost_usd": 0.081,
+   "forecast_peak_gw": 87.7,
+   "actual_peak_gw": 86.8,
+   "ercot_peak_gw": 89.2,
+   "trust_call": "higher",
+   "trust_call_right": false
+  },
+  {
+   "day": "2026-08-12",
+   "day_type": "weekday",
+   "status": "verified",
+   "revisions": 0,
+   "numbers_checked": 34,
+   "tool_calls": 3,
+   "tools": [
+    "find_similar_days",
+    "get_hourly_forecast",
+    "search_forecast_discussions"
+   ],
+   "output_tokens": 1613,
+   "cost_usd": 0.066,
+   "forecast_peak_gw": 87.1,
+   "actual_peak_gw": 88.1,
+   "ercot_peak_gw": 87.7,
+   "trust_call": "lower",
+   "trust_call_right": false
+  },
+  {
+   "day": "2026-08-19",
+   "day_type": "weekday",
+   "status": "verified",
+   "revisions": 0,
+   "numbers_checked": 33,
+   "tool_calls": 4,
+   "tools": [
+    "find_similar_days",
+    "get_hourly_forecast",
+    "search_forecast_discussions"
+   ],
+   "output_tokens": 1832,
+   "cost_usd": 0.077,
+   "forecast_peak_gw": 89.5,
+   "actual_peak_gw": 89.7,
+   "ercot_peak_gw": 90.4,
+   "trust_call": "higher",
+   "trust_call_right": true
+  },
+  {
+   "day": "2026-09-07",
+   "day_type": "holiday",
+   "status": "verified",
+   "revisions": 0,
+   "numbers_checked": 29,
+   "tool_calls": 4,
+   "tools": [
+    "find_similar_days",
+    "get_hourly_forecast",
+    "search_forecast_discussions"
+   ],
+   "output_tokens": 1046,
+   "cost_usd": 0.059,
+   "forecast_peak_gw": 83.7,
+   "actual_peak_gw": 86.4,
+   "ercot_peak_gw": 86.6,
+   "trust_call": "higher",
+   "trust_call_right": true
+  },
+  {
+   "day": "2026-09-16",
+   "day_type": "weekday",
+   "status": "verified",
+   "revisions": 0,
+   "numbers_checked": 25,
+   "tool_calls": 3,
+   "tools": [
+    "find_similar_days",
+    "get_hourly_forecast",
+    "search_forecast_discussions"
+   ],
+   "output_tokens": 1445,
+   "cost_usd": 0.063,
+   "forecast_peak_gw": 87.9,
+   "actual_peak_gw": 86.2,
+   "ercot_peak_gw": 88.2,
+   "trust_call": "higher",
+   "trust_call_right": false
+  },
+  {
+   "day": "2026-10-07",
+   "day_type": "weekday",
+   "status": "verified",
+   "revisions": 0,
+   "numbers_checked": 31,
+   "tool_calls": 3,
+   "tools": [
+    "find_similar_days",
+    "get_hourly_forecast",
+    "search_forecast_discussions"
+   ],
+   "output_tokens": 1605,
+   "cost_usd": 0.064,
+   "forecast_peak_gw": 68.7,
+   "actual_peak_gw": 73.2,
+   "ercot_peak_gw": 72.5,
+   "trust_call": "higher",
+   "trust_call_right": true
+  },
+  {
+   "day": "2026-10-21",
+   "day_type": "weekday",
+   "status": "verified",
+   "revisions": 0,
+   "numbers_checked": 29,
+   "tool_calls": 3,
+   "tools": [
+    "find_similar_days",
+    "get_hourly_forecast",
+    "search_forecast_discussions"
+   ],
+   "output_tokens": 1499,
+   "cost_usd": 0.063,
+   "forecast_peak_gw": 62.6,
+   "actual_peak_gw": 63.0,
+   "ercot_peak_gw": 62.1,
+   "trust_call": NaN,
+   "trust_call_right": null
+  },
+  {
+   "day": "2026-11-04",
+   "day_type": "weekday",
+   "status": "verified",
+   "revisions": 0,
+   "numbers_checked": 32,
+   "tool_calls": 3,
+   "tools": [
+    "find_similar_days",
+    "get_hourly_forecast",
+    "search_forecast_discussions"
+   ],
+   "output_tokens": 1703,
+   "cost_usd": 0.065,
+   "forecast_peak_gw": 55.4,
+   "actual_peak_gw": 58.5,
+   "ercot_peak_gw": 56.4,
+   "trust_call": "higher",
+   "trust_call_right": true
+  },
+  {
+   "day": "2026-11-18",
+   "day_type": "weekday",
+   "status": "verified",
+   "revisions": 0,
+   "numbers_checked": 38,
+   "tool_calls": 3,
+   "tools": [
+    "find_similar_days",
+    "get_hourly_forecast",
+    "search_forecast_discussions"
+   ],
+   "output_tokens": 1680,
+   "cost_usd": 0.066,
+   "forecast_peak_gw": 52.4,
+   "actual_peak_gw": 53.4,
+   "ercot_peak_gw": 53.3,
+   "trust_call": "lower",
+   "trust_call_right": false
+  },
+  {
+   "day": "2026-11-26",
+   "day_type": "holiday",
+   "status": "verified",
+   "revisions": 0,
+   "numbers_checked": 37,
+   "tool_calls": 3,
+   "tools": [
+    "find_similar_days",
+    "get_hourly_forecast",
+    "search_forecast_discussions"
+   ],
+   "output_tokens": 2154,
+   "cost_usd": 0.078,
+   "forecast_peak_gw": 58.5,
+   "actual_peak_gw": 58.7,
+   "ercot_peak_gw": 58.4,
+   "trust_call": NaN,
+   "trust_call_right": null
+  }
+ ]
+}

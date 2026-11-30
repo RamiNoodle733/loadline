@@ -57,6 +57,18 @@ Writing a brief needs `ANTHROPIC_API_KEY`; the nightly job reads it from the rep
 skips the brief without it. It runs on Claude Opus 5.5, and if a safety check ever declines a request,
 the API retries it on Anthropic's recommended fallback model.
 
+## How well does the AI analyst do?
+
+29 days of 2026 were replayed (two ordinary days a month, holidays, and the record heat), each with only
+the data that existed at its deadline. Full results: [results/brief_eval.md](results/brief_eval.md).
+
+- **The number check:** all 29 briefs passed on the first draft. 900 numbers were checked against the
+  data, and none were unsupported.
+- **Cost:** about $0.07 per brief at Claude Opus 5.5 list prices (median 3 tool calls); $2.02 for all 29.
+- **The trust call:** when a brief said which way the peak would likely miss, it was right 11 of 22 times,
+  no better than a coin flip. But on the 8 days the forecast missed by 3 GW or more, it warned the right way
+  6 times. Its worst call was the record heat of July 22, 2026: no similar past day had been that hot.
+
 ## Backtest results
 
 Every hour from January 1 to November 28, 2026, forecast as if at 10:00 Central the day before.
@@ -104,6 +116,8 @@ python -m loadline.backtest         # train month by month and score 2026
 python -m loadline.report           # write results/scorecard.md and results/two_real_days.png
 python -m loadline.sensitivity      # how much each +1°F raises summer peak demand
 python -m loadline.live --dry-run   # show tomorrow's forecast without saving it
+python -m loadline.evaluate         # score the replayed AI briefs (results/brief_eval.md)
+python -m loadline.site             # build the website into _site/
 pytest                              # the no-peeking tests
 ```
 
