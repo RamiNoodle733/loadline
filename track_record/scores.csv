@@ -1,2 +1,3 @@
 day,loadline_miss_gw,ercot_miss_gw,last_week_miss_gw,actual_peak_gw,loadline_peak_gw,ercot_peak_gw,issued_at_utc,published_before_day
 2026-12-01,2.1,0.94,4.26,56.1,54.2,56.4,2026-11-30T17:42:08+00:00,True
+2026-12-02,0.69,0.41,4.86,54.9,54.7,54.8,2026-12-01T18:14:45+00:00,True
