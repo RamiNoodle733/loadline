@@ -1,0 +1,461 @@
+{
+ "day": "2026-12-07",
+ "written_at_utc": "2026-12-06T18:10:12+00:00",
+ "model": "claude-opus-5-5",
+ "status": "verified",
+ "numbers_checked": 34,
+ "revisions": 0,
+ "brief": "**Monday peak: 59.6 GW at 8–9 p.m. Central (Loadline forecast, not ERCOT)**\n\n- **What drives it:** Heating. Sunday's cold front leaves Texas with a high of 57°F and a low of 46°F, after Saturday's observed high of 77°F. Dallas only reaches 51°F. Fort Worth forecasters expect clear, cold air Monday night, with temperatures below freezing across much of North Texas by Tuesday morning.\n- **Versus recent days:** The forecast peak is 1.6 GW above Saturday's 58.0 GW and 1.3 GW above the same Monday last year (58.3 GW).\n- **How much to trust it:** Moderately. The forecast peak is 15.9% above its baseline week. Similar past days averaged 12.9% and ranged from 7.5% to 17.3%, so the forecast sits high in that range but within it. On the other side, peaks ran low in the backtest (-0.6 GW). In live scoring, Loadline's average hourly miss is 1.09 GW, against ERCOT's 0.5 GW.\n- **Hours to watch:** 6–10 p.m., when demand climbs from 58.1 GW to the peak as temperatures fall toward 47°F. A smaller morning bump tops out at 56.8 GW at 9–10 a.m.\n\nSources: FWD 603 AM CST Sun Dec 6 2026; HGX 555 AM CST Sun Dec 6 2026; EWX 550 AM CST Sun Dec 6 2026.",
+ "rejected_numbers": [],
+ "tool_calls": [
+  {
+   "tool": "find_similar_days",
+   "input": {
+    "count": 5
+   },
+   "failed": false,
+   "output": {
+    "method": "same kind of day, forecast Texas high and low within a few degrees, same time of year; only days that had finished before the forecast deadline",
+    "tomorrow": {
+     "date": "2026-12-07",
+     "day_type": "weekday",
+     "forecast_texas_high_f": 57,
+     "forecast_texas_low_f": 46,
+     "loadline_peak_vs_baseline_week_pct": 15.9
+    },
+    "similar_days": [
+     {
+      "date": "2025-12-04",
+      "label": "Thursday, December 4, 2025",
+      "forecast_texas_high_f": 56,
+      "forecast_texas_low_f": 46,
+      "actual_peak_gw": 57.8,
+      "actual_peak_hour": "6–7 p.m.",
+      "actual_peak_vs_its_baseline_week_pct": 17.3
+     },
+     {
+      "date": "2024-12-05",
+      "label": "Thursday, December 5, 2024",
+      "forecast_texas_high_f": 59,
+      "forecast_texas_low_f": 45,
+      "actual_peak_gw": 51.5,
+      "actual_peak_hour": "7–8 p.m.",
+      "actual_peak_vs_its_baseline_week_pct": 12.2
+     },
+     {
+      "date": "2024-12-10",
+      "label": "Tuesday, December 10, 2024",
+      "forecast_texas_high_f": 57,
+      "forecast_texas_low_f": 43,
+      "actual_peak_gw": 55.4,
+      "actual_peak_hour": "8–9 p.m.",
+      "actual_peak_vs_its_baseline_week_pct": 15.4
+     },
+     {
+      "date": "2025-11-10",
+      "label": "Monday, November 10, 2025",
+      "forecast_texas_high_f": 57,
+      "forecast_texas_low_f": 44,
+      "actual_peak_gw": 52.1,
+      "actual_peak_hour": "7–8 p.m.",
+      "actual_peak_vs_its_baseline_week_pct": 7.5
+     },
+     {
+      "date": "2024-12-03",
+      "label": "Tuesday, December 3, 2024",
+      "forecast_texas_high_f": 60,
+      "forecast_texas_low_f": 44,
+      "actual_peak_gw": 51.4,
+      "actual_peak_hour": "7–8 a.m.",
+      "actual_peak_vs_its_baseline_week_pct": 12.2
+     }
+    ],
+    "similar_days_average_peak_vs_baseline_week_pct": 12.9
+   }
+  },
+  {
+   "tool": "search_forecast_discussions",
+   "input": {
+    "query": "cold front timing and temperatures Monday",
+    "office": "any"
+   },
+   "failed": false,
+   "output": {
+    "search_method": "embedding similarity (BAAI/bge-small-en-v1.5)",
+    "results": [
+     {
+      "office_name": "Austin/San Antonio",
+      "issued": "550 AM CST Sun Dec 6 2026",
+      "section": "KEY MESSAGES",
+      "text": "Updated at 542 AM CST Sun Dec 6 2026 - A cold front moves across the area early Sunday with rain chances through midday. - Breezy northerly wind Sunday into Monday with the return of cool conditions next week. - Low rain chances return by midweek, but cooler temperatures continue.",
+      "match": 0.836
+     },
+     {
+      "office_name": "Houston/Galveston",
+      "issued": "555 AM CST Sun Dec 6 2026",
+      "section": "DISCUSSION",
+      "text": "The highs on Monday will be cooler, peaking in the upper 50s to lower 60s areawide and skies will be mostly clear to partly cloudy...great day to go for a nice walk or run outdoors :D. Effective CAA will persist on Monday night, granting us colder nighttime temperatures. The lows will be dipping into the upper 30s to lower 40s over areas north of I-10 and the mid to upper 40s over areas along and south of I-10. Remember to layer up and dress warmly Tuesday morning.",
+      "match": 0.804
+     },
+     {
+      "office_name": "Dallas/Fort Worth",
+      "issued": "603 AM CST Sun Dec 6 2026",
+      "section": "LONG TERM",
+      "text": "(Monday through Saturday) Issued at 110 AM CST Sun Dec 6 2026 A much cooler start to the workweek is expected as high pressure remains atop the Southern Plains. Highs on Monday will be in the 50s, with portions of western North Texas struggling to climb out of the 40s. Clear skies, light winds and dry air will promote efficient radiational cooling Monday night with freezing temperatures expected across a good portion of North Texas Tuesday morning. Another system will move across the Southern Plains Wednesday , renewing low rain chances across portions of Central and East Texas. Precipitation convergence will remain limited due to the overall short window for moisture return. Zonal flow will return to the region by the middle of the week, with southerly winds allowing temperatures to climb closer to seasonal normals.",
+      "match": 0.786
+     },
+     {
+      "office_name": "Austin/San Antonio",
+      "issued": "550 AM CST Sun Dec 6 2026",
+      "section": "SHORT TERM",
+      "text": "A cold front currently draped across west Texas will rapidly push east overnight and eventually move through South Central Texas Sunday morning. Along this front, some showers and storms are expected to form, however, coverage is not particularly impressive per the latest SPC REFS members, the Texas Ensemble Prediction System (TEPS), or the Texas Assimilation and Prediction System (TAPS). The NBM is a bit bullish on overall coverage tonight, and will opt to trim/limit PoPs in most locations, as the actual front moves through rather quickly. The front is progged to arrive out west by 3am, through the I-35 Corridor by 7am and through the entire CWA by 9am. Due to the timing of the frontal passage, instability will be on the lower end, despite some adequate shear to work with ahead of the boundary. Gusty winds behind the front and lower RH values will result in near-critical fire weather conditions along the Rio Grande and into the Winter Garden region Sunday afternoon. The upper level low responsible for this storm system will slowly slide east through the weekend then become absorbed by a northern stream system over the Great Lakes, allowing much colder air to filter south, particularly by Monday. Cooler and drier weather arrives Sunday afternoon with highs in the 60s and 70s and followed by an even cooler day Monday with highs in the 50s and lower 60s.",
+      "match": 0.773
+     }
+    ]
+   }
+  },
+  {
+   "tool": "get_hourly_forecast",
+   "input": {},
+   "failed": false,
+   "output": {
+    "day": "2026-12-07",
+    "hours": [
+     {
+      "hour": "midnight–1 a.m.",
+      "loadline_gw": 48.1,
+      "texas_temp_f": 53
+     },
+     {
+      "hour": "1–2 a.m.",
+      "loadline_gw": 47.7,
+      "texas_temp_f": 52
+     },
+     {
+      "hour": "2–3 a.m.",
+      "loadline_gw": 47.2,
+      "texas_temp_f": 50
+     },
+     {
+      "hour": "3–4 a.m.",
+      "loadline_gw": 48.1,
+      "texas_temp_f": 49
+     },
+     {
+      "hour": "4–5 a.m.",
+      "loadline_gw": 48.6,
+      "texas_temp_f": 48
+     },
+     {
+      "hour": "5–6 a.m.",
+      "loadline_gw": 50.2,
+      "texas_temp_f": 47
+     },
+     {
+      "hour": "6–7 a.m.",
+      "loadline_gw": 54.2,
+      "texas_temp_f": 47
+     },
+     {
+      "hour": "7–8 a.m.",
+      "loadline_gw": 55.5,
+      "texas_temp_f": 47
+     },
+     {
+      "hour": "8–9 a.m.",
+      "loadline_gw": 56.3,
+      "texas_temp_f": 48
+     },
+     {
+      "hour": "9–10 a.m.",
+      "loadline_gw": 56.8,
+      "texas_temp_f": 49
+     },
+     {
+      "hour": "10–11 a.m.",
+      "loadline_gw": 56.2,
+      "texas_temp_f": 51
+     },
+     {
+      "hour": "11 a.m.–noon",
+      "loadline_gw": 55.2,
+      "texas_temp_f": 53
+     },
+     {
+      "hour": "noon–1 p.m.",
+      "loadline_gw": 55.0,
+      "texas_temp_f": 55
+     },
+     {
+      "hour": "1–2 p.m.",
+      "loadline_gw": 54.4,
+      "texas_temp_f": 56
+     },
+     {
+      "hour": "2–3 p.m.",
+      "loadline_gw": 54.3,
+      "texas_temp_f": 57
+     },
+     {
+      "hour": "3–4 p.m.",
+      "loadline_gw": 54.5,
+      "texas_temp_f": 56
+     },
+     {
+      "hour": "4–5 p.m.",
+      "loadline_gw": 55.6,
+      "texas_temp_f": 55
+     },
+     {
+      "hour": "5–6 p.m.",
+      "loadline_gw": 56.7,
+      "texas_temp_f": 53
+     },
+     {
+      "hour": "6–7 p.m.",
+      "loadline_gw": 58.1,
+      "texas_temp_f": 51
+     },
+     {
+      "hour": "7–8 p.m.",
+      "loadline_gw": 58.3,
+      "texas_temp_f": 50
+     },
+     {
+      "hour": "8–9 p.m.",
+      "loadline_gw": 59.6,
+      "texas_temp_f": 48
+     },
+     {
+      "hour": "9–10 p.m.",
+      "loadline_gw": 58.6,
+      "texas_temp_f": 47
+     },
+     {
+      "hour": "10–11 p.m.",
+      "loadline_gw": 57.0,
+      "texas_temp_f": 47
+     },
+     {
+      "hour": "11 p.m.–midnight",
+      "loadline_gw": 54.6,
+      "texas_temp_f": 46
+     }
+    ]
+   }
+  }
+ ],
+ "usage": {
+  "input_tokens": 6,
+  "output_tokens": 1762,
+  "cache_creation_input_tokens": 6423,
+  "cache_read_input_tokens": 3045
+ },
+ "facts": {
+  "day": "2026-12-07",
+  "day_label": "Monday, December 7, 2026",
+  "day_type": "weekday",
+  "holiday_name": null,
+  "forecast_issued_central": "Sunday, December 6, 2026, 12:09 p.m.",
+  "loadline_forecast": {
+   "peak_gw": 59.6,
+   "peak_hour": "8–9 p.m.",
+   "low_gw": 47.2,
+   "low_hour": "2–3 a.m.",
+   "average_gw": 54.2,
+   "hours_in_day": 24,
+   "model": "loadline v2",
+   "peak_vs_its_baseline_week_pct": 15.9
+  },
+  "last_full_day": {
+   "date": "2026-12-05",
+   "label": "Saturday, December 5, 2026",
+   "actual_peak_gw": 58.0,
+   "actual_peak_hour": "6–7 p.m.",
+   "actual_average_gw": 52.7,
+   "tomorrow_peak_minus_this_peak_gw": 1.6,
+   "tomorrow_peak_vs_this_peak_pct": 2.7
+  },
+  "baseline_week": {
+   "from": "2026-11-29",
+   "to": "2026-12-05",
+   "average_gw": 51.4
+  },
+  "same_weekday_last_year": {
+   "date": "2025-12-08",
+   "label": "Monday, December 8, 2025",
+   "actual_peak_gw": 58.3,
+   "actual_peak_hour": "7–8 a.m.",
+   "tomorrow_peak_minus_that_peak_gw": 1.3
+  },
+  "highest_demand_in_data": {
+   "data_starts": "2024-01-01",
+   "peak_gw": 91.1,
+   "date": "2026-07-22",
+   "label": "Wednesday, July 22, 2026",
+   "hour": "5–6 p.m.",
+   "tomorrow_forecast_is_above_it": false,
+   "gap_between_tomorrow_forecast_and_it_gw": 31.5
+  },
+  "weather_forecast": {
+   "source": "ECMWF forecast made about 48 hours ahead, via Open-Meteo",
+   "texas_note": "Texas = population-weighted average of Dallas, Houston, San Antonio and Austin",
+   "texas_high_f": 57,
+   "texas_low_f": 46,
+   "cities": {
+    "Dallas": {
+     "high_f": 51,
+     "low_f": 43,
+     "highest_dew_point_f": 39
+    },
+    "Houston": {
+     "high_f": 61,
+     "low_f": 50,
+     "highest_dew_point_f": 46
+    },
+    "San Antonio": {
+     "high_f": 60,
+     "low_f": 48,
+     "highest_dew_point_f": 41
+    },
+    "Austin": {
+     "high_f": 58,
+     "low_f": 46,
+     "highest_dew_point_f": 42
+    }
+   },
+   "last_full_day_observed_texas_high_f": 77,
+   "last_full_day_observed_texas_low_f": 65,
+   "texas_high_change_vs_last_full_day_f": -20
+  },
+  "track_record": {
+   "backtest_last_30_days": {
+    "from": "2026-10-30",
+    "to": "2026-11-28",
+    "average_hourly_miss_gw": 1.0,
+    "average_peak_error_gw": -0.6,
+    "note": "peak error is forecast minus actual; negative means the forecast was too low"
+   },
+   "live": {
+    "days_scored": 5,
+    "average_hourly_miss_gw": 1.09,
+    "ercot_average_hourly_miss_gw": 0.5
+   }
+  },
+  "forecast_discussions_available": [
+   {
+    "office": "FWD",
+    "office_name": "Dallas/Fort Worth",
+    "issued": "603 AM CST Sun Dec 6 2026"
+   },
+   {
+    "office": "HGX",
+    "office_name": "Houston/Galveston",
+    "issued": "555 AM CST Sun Dec 6 2026"
+   },
+   {
+    "office": "EWX",
+    "office_name": "Austin/San Antonio",
+    "issued": "550 AM CST Sun Dec 6 2026"
+   }
+  ]
+ },
+ "forecast_hours": [
+  {
+   "hour_end_central": "2026-12-07T01:00:00-06:00",
+   "loadline_mw": 48117
+  },
+  {
+   "hour_end_central": "2026-12-07T02:00:00-06:00",
+   "loadline_mw": 47693
+  },
+  {
+   "hour_end_central": "2026-12-07T03:00:00-06:00",
+   "loadline_mw": 47231
+  },
+  {
+   "hour_end_central": "2026-12-07T04:00:00-06:00",
+   "loadline_mw": 48081
+  },
+  {
+   "hour_end_central": "2026-12-07T05:00:00-06:00",
+   "loadline_mw": 48625
+  },
+  {
+   "hour_end_central": "2026-12-07T06:00:00-06:00",
+   "loadline_mw": 50213
+  },
+  {
+   "hour_end_central": "2026-12-07T07:00:00-06:00",
+   "loadline_mw": 54162
+  },
+  {
+   "hour_end_central": "2026-12-07T08:00:00-06:00",
+   "loadline_mw": 55478
+  },
+  {
+   "hour_end_central": "2026-12-07T09:00:00-06:00",
+   "loadline_mw": 56286
+  },
+  {
+   "hour_end_central": "2026-12-07T10:00:00-06:00",
+   "loadline_mw": 56830
+  },
+  {
+   "hour_end_central": "2026-12-07T11:00:00-06:00",
+   "loadline_mw": 56152
+  },
+  {
+   "hour_end_central": "2026-12-07T12:00:00-06:00",
+   "loadline_mw": 55245
+  },
+  {
+   "hour_end_central": "2026-12-07T13:00:00-06:00",
+   "loadline_mw": 54995
+  },
+  {
+   "hour_end_central": "2026-12-07T14:00:00-06:00",
+   "loadline_mw": 54427
+  },
+  {
+   "hour_end_central": "2026-12-07T15:00:00-06:00",
+   "loadline_mw": 54322
+  },
+  {
+   "hour_end_central": "2026-12-07T16:00:00-06:00",
+   "loadline_mw": 54507
+  },
+  {
+   "hour_end_central": "2026-12-07T17:00:00-06:00",
+   "loadline_mw": 55576
+  },
+  {
+   "hour_end_central": "2026-12-07T18:00:00-06:00",
+   "loadline_mw": 56662
+  },
+  {
+   "hour_end_central": "2026-12-07T19:00:00-06:00",
+   "loadline_mw": 58107
+  },
+  {
+   "hour_end_central": "2026-12-07T20:00:00-06:00",
+   "loadline_mw": 58317
+  },
+  {
+   "hour_end_central": "2026-12-07T21:00:00-06:00",
+   "loadline_mw": 59577
+  },
+  {
+   "hour_end_central": "2026-12-07T22:00:00-06:00",
+   "loadline_mw": 58583
+  },
+  {
+   "hour_end_central": "2026-12-07T23:00:00-06:00",
+   "loadline_mw": 56970
+  },
+  {
+   "hour_end_central": "2026-12-08T00:00:00-06:00",
+   "loadline_mw": 54600
+  }
+ ]
+}
