@@ -1,0 +1,516 @@
+{
+ "day": "2026-12-15",
+ "written_at_utc": "2026-12-14T18:12:17+00:00",
+ "model": "claude-opus-5-5",
+ "status": "verified",
+ "numbers_checked": 36,
+ "revisions": 0,
+ "brief": "**Tuesday peak: 62.8 GW at 8–9 a.m. Central**\n\n- **What drives it:** A cold morning. Texas lows are near 38°F and highs only 55°F. Demand holds at 62.8 GW from 7–8 a.m. through 8–9 a.m. It bottoms at 53.1 GW at 2–3 p.m., then rises to a smaller 59.0 GW at 6–7 p.m.\n- **Vs. recent days:** That's 6.0 GW above Sunday's 56.8 GW peak and 5.1 GW above the same Tuesday last year. It's far below the 91.1 GW record.\n- **How much to trust it:** Fairly. Similar cold December weekdays peaked an average of 22.5% above their baseline week, and Loadline has tomorrow at 21.9%. But since going live, Loadline's average hourly miss (1.22 GW) has been worse than ERCOT's (0.54 GW).\n- **Hours to watch:** 6–7 a.m. through 8–9 a.m. Weather Service forecasters expect a freeze across much of North, Central and inland Southeast Texas tonight. That's colder than the weather forecast Loadline used (Dallas low 36°F), so demand is more likely to come in above the forecast. The coldest similar day peaked at 63.1 GW.\n\nSources: NWS FWD 458 AM CST Mon Dec 14 2026; NWS HGX 523 AM CST Mon Dec 14 2026.",
+ "rejected_numbers": [],
+ "tool_calls": [
+  {
+   "tool": "find_similar_days",
+   "input": {
+    "count": 6
+   },
+   "failed": false,
+   "output": {
+    "method": "same kind of day, forecast Texas high and low within a few degrees, same time of year; only days that had finished before the forecast deadline",
+    "tomorrow": {
+     "date": "2026-12-15",
+     "day_type": "weekday",
+     "forecast_texas_high_f": 55,
+     "forecast_texas_low_f": 38,
+     "loadline_peak_vs_baseline_week_pct": 21.9
+    },
+    "similar_days": [
+     {
+      "date": "2025-12-30",
+      "label": "Tuesday, December 30, 2025",
+      "forecast_texas_high_f": 54,
+      "forecast_texas_low_f": 38,
+      "actual_peak_gw": 59.6,
+      "actual_peak_hour": "8–9 a.m.",
+      "actual_peak_vs_its_baseline_week_pct": 21.1
+     },
+     {
+      "date": "2024-12-11",
+      "label": "Wednesday, December 11, 2024",
+      "forecast_texas_high_f": 58,
+      "forecast_texas_low_f": 40,
+      "actual_peak_gw": 60.2,
+      "actual_peak_hour": "7–8 a.m.",
+      "actual_peak_vs_its_baseline_week_pct": 25.5
+     },
+     {
+      "date": "2026-11-25",
+      "label": "Wednesday, November 25, 2026",
+      "forecast_texas_high_f": 55,
+      "forecast_texas_low_f": 40,
+      "actual_peak_gw": 60.1,
+      "actual_peak_hour": "7–8 a.m.",
+      "actual_peak_vs_its_baseline_week_pct": 20.2,
+      "loadline_backtest_peak_gw": 60.4,
+      "loadline_peak_error_gw": 0.3,
+      "ercot_forecast_peak_gw": 61.7
+     },
+     {
+      "date": "2025-12-02",
+      "label": "Tuesday, December 2, 2025",
+      "forecast_texas_high_f": 52,
+      "forecast_texas_low_f": 39,
+      "actual_peak_gw": 60.6,
+      "actual_peak_hour": "8–9 a.m.",
+      "actual_peak_vs_its_baseline_week_pct": 26.3
+     },
+     {
+      "date": "2026-12-08",
+      "label": "Tuesday, December 8, 2026",
+      "forecast_texas_high_f": 55,
+      "forecast_texas_low_f": 43,
+      "actual_peak_gw": 58.5,
+      "actual_peak_hour": "7–8 a.m.",
+      "actual_peak_vs_its_baseline_week_pct": 13.6
+     },
+     {
+      "date": "2025-12-15",
+      "label": "Monday, December 15, 2025",
+      "forecast_texas_high_f": 52,
+      "forecast_texas_low_f": 35,
+      "actual_peak_gw": 63.1,
+      "actual_peak_hour": "7–8 a.m.",
+      "actual_peak_vs_its_baseline_week_pct": 28.4
+     }
+    ],
+    "similar_days_average_peak_vs_baseline_week_pct": 22.5,
+    "loadline_on_these_days": {
+     "days_with_a_backtest_forecast": 1,
+     "average_peak_error_gw": 0.3,
+     "days_forecast_too_low": 0,
+     "days_forecast_too_high": 1,
+     "note": "error is forecast minus actual peak; negative means the forecast was too low"
+    }
+   }
+  },
+  {
+   "tool": "search_forecast_discussions",
+   "input": {
+    "query": "cold front timing overnight lows Tuesday morning",
+    "office": "any"
+   },
+   "failed": false,
+   "output": {
+    "search_method": "embedding similarity (BAAI/bge-small-en-v1.5)",
+    "results": [
+     {
+      "office_name": "Houston/Galveston",
+      "issued": "523 AM CST Mon Dec 14 2026",
+      "section": "DISCUSSION",
+      "text": "Lows for Tuesday morning are forecasted to reach the upper 20s/30s inland and 40s along the coast. Subfreezing temperatures are most favored to occur in areas north of the I-10 corridor. However, a few isolated pockets of sub freezing temperatures could develop further south, especially across the coastal plains. The Houston metro and barrier islands are likely to stay above the freezing mark. Another light freeze will be possible Wednesday morning, threatening roughtly the same areas as before. Will maintain the current configuration for the Freeze Watch, though it may very likely be refined with the next forecast package depending on how conditions unfold.",
+      "match": 0.781
+     },
+     {
+      "office_name": "Houston/Galveston",
+      "issued": "523 AM CST Mon Dec 14 2026",
+      "section": "DISCUSSION",
+      "text": "Issued at 1139 PM CST Sun Dec 13 2026 The cold front has moved off the coast with lingering showers moving out of the region. Breezy conditions are developing in the wake of the cold front, stronger over the bays and especially so over the Gulf waters, where Gale conditions are expected. These strong winds and resulting high seas should bring hazardous marine conditions through the early week (approximately Tuesday morning). The Barrier Islands will also be fairly breezy, though not potent enough to warrant a wind advisory. Monday is slated to be a cold day with highs forecasted to top out in the upper 40s/mid 50s due to a combination of CAA and lingering cloud cover. Morning lows for Tuesday will threaten to break the freezing mark at many locations, though there is some disagreement on the finer details.",
+      "match": 0.772
+     },
+     {
+      "office_name": "Dallas/Fort Worth",
+      "issued": "458 AM CST Mon Dec 14 2026",
+      "section": "SHORT TERM",
+      "text": "IR and water vapor satellite imagery early this morning show an upper trough axis stretching from ABI to OKC moving slowly eastward. Radar indicates light precipitation developing along this axis which will swing across North Texas this morning. Main question mark continues to revolve around the s-word potential with this system. There remain several negative factors for snowfall and accumulations, including precipitation only occurring for a few hours, relatively warm surface temperatures in the mid 30s to near 40, lack of strong CAA, fairly high snow levels, and warm surfaces/ground limiting accumulations. Even so, cold temperatures aloft along with precipitation rates will likely aid in helping cool the low levels with time, resulting in a mix of light rain/light snow as the trough axis moves overhead. Latest NBM guidance and CAMS such as the HRRR/REFS have trended upward with snow potential, showing a mix as far south as the I-20/I-30 corridors. In fact, NBM even has a dusting up to 0.75 inches of snow accumulation across our northwest counties, generally along and north of a line from Breckenridge to Gainesville. Therefore, have trended forecast in that direction accordingly. Note though that there remains uncertainty in this forecast and how much accumulation can occur.",
+      "match": 0.754
+     },
+     {
+      "office_name": "Houston/Galveston",
+      "issued": "523 AM CST Mon Dec 14 2026",
+      "section": "DISCUSSION",
+      "text": "Surface high pressure pushes off to the east on Wednesday, allowing onshore winds to resume. Another trough is expected to dig into the Central/Southern Plains on Wednesday before ejecting out to the northeast. This disturbance will send another cold front to SE Texas, pushing through late Wednesday night/early Thursday morning. Moisture doesn't have much time to recover ahead of the front, thus rain chances will remain low. Long range models are out of phase behind this point in the forecast. Broadly, it looks like a coastal trough may develop off the remnants of Thursday's cold front. This allows moisture to return leading up to another shortwave trough that'll pass through the Central/Southern Plains around Friday/early Saturday. Another cold front should follow this system, paving the way for cooler, drier wx into Sunday. 03",
+      "match": 0.735
+     }
+    ]
+   }
+  },
+  {
+   "tool": "get_hourly_forecast",
+   "input": {},
+   "failed": false,
+   "output": {
+    "day": "2026-12-15",
+    "hours": [
+     {
+      "hour": "midnight–1 a.m.",
+      "loadline_gw": 54.4,
+      "texas_temp_f": 42
+     },
+     {
+      "hour": "1–2 a.m.",
+      "loadline_gw": 54.4,
+      "texas_temp_f": 41
+     },
+     {
+      "hour": "2–3 a.m.",
+      "loadline_gw": 55.2,
+      "texas_temp_f": 40
+     },
+     {
+      "hour": "3–4 a.m.",
+      "loadline_gw": 55.3,
+      "texas_temp_f": 39
+     },
+     {
+      "hour": "4–5 a.m.",
+      "loadline_gw": 56.9,
+      "texas_temp_f": 38
+     },
+     {
+      "hour": "5–6 a.m.",
+      "loadline_gw": 59.5,
+      "texas_temp_f": 38
+     },
+     {
+      "hour": "6–7 a.m.",
+      "loadline_gw": 62.5,
+      "texas_temp_f": 38
+     },
+     {
+      "hour": "7–8 a.m.",
+      "loadline_gw": 62.8,
+      "texas_temp_f": 39
+     },
+     {
+      "hour": "8–9 a.m.",
+      "loadline_gw": 62.8,
+      "texas_temp_f": 41
+     },
+     {
+      "hour": "9–10 a.m.",
+      "loadline_gw": 59.9,
+      "texas_temp_f": 43
+     },
+     {
+      "hour": "10–11 a.m.",
+      "loadline_gw": 58.4,
+      "texas_temp_f": 47
+     },
+     {
+      "hour": "11 a.m.–noon",
+      "loadline_gw": 55.9,
+      "texas_temp_f": 50
+     },
+     {
+      "hour": "noon–1 p.m.",
+      "loadline_gw": 54.2,
+      "texas_temp_f": 53
+     },
+     {
+      "hour": "1–2 p.m.",
+      "loadline_gw": 53.5,
+      "texas_temp_f": 55
+     },
+     {
+      "hour": "2–3 p.m.",
+      "loadline_gw": 53.1,
+      "texas_temp_f": 55
+     },
+     {
+      "hour": "3–4 p.m.",
+      "loadline_gw": 54.0,
+      "texas_temp_f": 55
+     },
+     {
+      "hour": "4–5 p.m.",
+      "loadline_gw": 54.7,
+      "texas_temp_f": 53
+     },
+     {
+      "hour": "5–6 p.m.",
+      "loadline_gw": 57.5,
+      "texas_temp_f": 50
+     },
+     {
+      "hour": "6–7 p.m.",
+      "loadline_gw": 59.0,
+      "texas_temp_f": 48
+     },
+     {
+      "hour": "7–8 p.m.",
+      "loadline_gw": 58.8,
+      "texas_temp_f": 47
+     },
+     {
+      "hour": "8–9 p.m.",
+      "loadline_gw": 58.6,
+      "texas_temp_f": 46
+     },
+     {
+      "hour": "9–10 p.m.",
+      "loadline_gw": 57.9,
+      "texas_temp_f": 45
+     },
+     {
+      "hour": "10–11 p.m.",
+      "loadline_gw": 57.7,
+      "texas_temp_f": 44
+     },
+     {
+      "hour": "11 p.m.–midnight",
+      "loadline_gw": 54.7,
+      "texas_temp_f": 43
+     }
+    ]
+   }
+  },
+  {
+   "tool": "search_forecast_discussions",
+   "input": {
+    "query": "Tuesday morning lows freeze North Texas",
+    "office": "FWD"
+   },
+   "failed": false,
+   "output": {
+    "search_method": "embedding similarity (BAAI/bge-small-en-v1.5)",
+    "results": [
+     {
+      "office_name": "Dallas/Fort Worth",
+      "issued": "458 AM CST Mon Dec 14 2026",
+      "section": "SHORT TERM",
+      "text": "All precipitation is expected to move out of our forecast area by mid-morning, with skies slowly clearing out this afternoon. It will still be a quite chilly day with gusty northwest winds and highs only in the 40s/50s. Winds are expected to subside significantly tonight as surface high pressure settles into West Texas, and with clear skies, a freeze is likely for nearly all of North and Central Texas tonight except for parts of the Metroplex urban heat island.",
+      "match": 0.739
+     },
+     {
+      "office_name": "Dallas/Fort Worth",
+      "issued": "458 AM CST Mon Dec 14 2026",
+      "section": "SHORT TERM",
+      "text": "IR and water vapor satellite imagery early this morning show an upper trough axis stretching from ABI to OKC moving slowly eastward. Radar indicates light precipitation developing along this axis which will swing across North Texas this morning. Main question mark continues to revolve around the s-word potential with this system. There remain several negative factors for snowfall and accumulations, including precipitation only occurring for a few hours, relatively warm surface temperatures in the mid 30s to near 40, lack of strong CAA, fairly high snow levels, and warm surfaces/ground limiting accumulations. Even so, cold temperatures aloft along with precipitation rates will likely aid in helping cool the low levels with time, resulting in a mix of light rain/light snow as the trough axis moves overhead. Latest NBM guidance and CAMS such as the HRRR/REFS have trended upward with snow potential, showing a mix as far south as the I-20/I-30 corridors. In fact, NBM even has a dusting up to 0.75 inches of snow accumulation across our northwest counties, generally along and north of a line from Breckenridge to Gainesville. Therefore, have trended forecast in that direction accordingly. Note though that there remains uncertainty in this forecast and how much accumulation can occur.",
+      "match": 0.722
+     },
+     {
+      "office_name": "Dallas/Fort Worth",
+      "issued": "458 AM CST Mon Dec 14 2026",
+      "section": "LONG TERM",
+      "text": "(Tuesday through next Sunday) Issued at 1210 AM CST Mon Dec 14 2026 Temperatures will begin to moderate/warmup Tuesday into Wednesday as today's storm system moves out and low level winds become more southerly/southwesterly. Highs look to reach the 50s areawide on Tuesday and 60s on Wednesday, which is near to slightly above normal for mid-December. Another cold front will sweep through our neck of the woods late Wednesday, knocking temperatures back down to near normal for the rest of the week with lows in the 30s and highs in the 50s. Yet another cold front looks to move through on Friday/Saturday bringing our next round of low rain chances to North and Central Texas.",
+      "match": 0.72
+     },
+     {
+      "office_name": "Dallas/Fort Worth",
+      "issued": "458 AM CST Mon Dec 14 2026",
+      "section": "KEY MESSAGES",
+      "text": "- A mix of light rain and light snow will move across Northeast Texas east of I-35 and along/north of I-20 through mid-morning. A dusting of light snow is possible near the Red River. No impacts are expected. - Near to slightly above normal temperatures are expected this week, with light rain possible on Friday and Saturday.",
+      "match": 0.675
+     }
+    ]
+   }
+  }
+ ],
+ "usage": {
+  "input_tokens": 8,
+  "output_tokens": 1937,
+  "cache_creation_input_tokens": 8407,
+  "cache_read_input_tokens": 9811
+ },
+ "facts": {
+  "day": "2026-12-15",
+  "day_label": "Tuesday, December 15, 2026",
+  "day_type": "weekday",
+  "holiday_name": null,
+  "forecast_issued_central": "Monday, December 14, 2026, 12:11 p.m.",
+  "loadline_forecast": {
+   "peak_gw": 62.8,
+   "peak_hour": "8–9 a.m.",
+   "low_gw": 53.1,
+   "low_hour": "2–3 p.m.",
+   "average_gw": 57.2,
+   "hours_in_day": 24,
+   "model": "loadline v2",
+   "peak_vs_its_baseline_week_pct": 21.9
+  },
+  "last_full_day": {
+   "date": "2026-12-13",
+   "label": "Sunday, December 13, 2026",
+   "actual_peak_gw": 56.8,
+   "actual_peak_hour": "6–7 p.m.",
+   "actual_average_gw": 50.9,
+   "tomorrow_peak_minus_this_peak_gw": 6.0,
+   "tomorrow_peak_vs_this_peak_pct": 10.6
+  },
+  "baseline_week": {
+   "from": "2026-12-07",
+   "to": "2026-12-13",
+   "average_gw": 51.6
+  },
+  "same_weekday_last_year": {
+   "date": "2025-12-16",
+   "label": "Tuesday, December 16, 2025",
+   "actual_peak_gw": 57.7,
+   "actual_peak_hour": "7–8 a.m.",
+   "tomorrow_peak_minus_that_peak_gw": 5.1
+  },
+  "highest_demand_in_data": {
+   "data_starts": "2024-01-01",
+   "peak_gw": 91.1,
+   "date": "2026-07-22",
+   "label": "Wednesday, July 22, 2026",
+   "hour": "5–6 p.m.",
+   "tomorrow_forecast_is_above_it": false,
+   "gap_between_tomorrow_forecast_and_it_gw": 28.3
+  },
+  "weather_forecast": {
+   "source": "ECMWF forecast made about 48 hours ahead, via Open-Meteo",
+   "texas_note": "Texas = population-weighted average of Dallas, Houston, San Antonio and Austin",
+   "texas_high_f": 55,
+   "texas_low_f": 38,
+   "cities": {
+    "Dallas": {
+     "high_f": 54,
+     "low_f": 36,
+     "highest_dew_point_f": 29
+    },
+    "Houston": {
+     "high_f": 55,
+     "low_f": 39,
+     "highest_dew_point_f": 34
+    },
+    "San Antonio": {
+     "high_f": 58,
+     "low_f": 38,
+     "highest_dew_point_f": 30
+    },
+    "Austin": {
+     "high_f": 57,
+     "low_f": 39,
+     "highest_dew_point_f": 31
+    }
+   },
+   "last_full_day_observed_texas_high_f": 60,
+   "last_full_day_observed_texas_low_f": 46,
+   "texas_high_change_vs_last_full_day_f": -5
+  },
+  "track_record": {
+   "backtest_last_30_days": {
+    "from": "2026-10-30",
+    "to": "2026-11-28",
+    "average_hourly_miss_gw": 1.0,
+    "average_peak_error_gw": -0.6,
+    "note": "peak error is forecast minus actual; negative means the forecast was too low"
+   },
+   "live": {
+    "days_scored": 13,
+    "average_hourly_miss_gw": 1.22,
+    "ercot_average_hourly_miss_gw": 0.54
+   }
+  },
+  "forecast_discussions_available": [
+   {
+    "office": "FWD",
+    "office_name": "Dallas/Fort Worth",
+    "issued": "458 AM CST Mon Dec 14 2026"
+   },
+   {
+    "office": "HGX",
+    "office_name": "Houston/Galveston",
+    "issued": "523 AM CST Mon Dec 14 2026"
+   }
+  ]
+ },
+ "forecast_hours": [
+  {
+   "hour_end_central": "2026-12-15T01:00:00-06:00",
+   "loadline_mw": 54382
+  },
+  {
+   "hour_end_central": "2026-12-15T02:00:00-06:00",
+   "loadline_mw": 54373
+  },
+  {
+   "hour_end_central": "2026-12-15T03:00:00-06:00",
+   "loadline_mw": 55152
+  },
+  {
+   "hour_end_central": "2026-12-15T04:00:00-06:00",
+   "loadline_mw": 55316
+  },
+  {
+   "hour_end_central": "2026-12-15T05:00:00-06:00",
+   "loadline_mw": 56862
+  },
+  {
+   "hour_end_central": "2026-12-15T06:00:00-06:00",
+   "loadline_mw": 59463
+  },
+  {
+   "hour_end_central": "2026-12-15T07:00:00-06:00",
+   "loadline_mw": 62541
+  },
+  {
+   "hour_end_central": "2026-12-15T08:00:00-06:00",
+   "loadline_mw": 62841
+  },
+  {
+   "hour_end_central": "2026-12-15T09:00:00-06:00",
+   "loadline_mw": 62842
+  },
+  {
+   "hour_end_central": "2026-12-15T10:00:00-06:00",
+   "loadline_mw": 59873
+  },
+  {
+   "hour_end_central": "2026-12-15T11:00:00-06:00",
+   "loadline_mw": 58432
+  },
+  {
+   "hour_end_central": "2026-12-15T12:00:00-06:00",
+   "loadline_mw": 55893
+  },
+  {
+   "hour_end_central": "2026-12-15T13:00:00-06:00",
+   "loadline_mw": 54243
+  },
+  {
+   "hour_end_central": "2026-12-15T14:00:00-06:00",
+   "loadline_mw": 53452
+  },
+  {
+   "hour_end_central": "2026-12-15T15:00:00-06:00",
+   "loadline_mw": 53091
+  },
+  {
+   "hour_end_central": "2026-12-15T16:00:00-06:00",
+   "loadline_mw": 54032
+  },
+  {
+   "hour_end_central": "2026-12-15T17:00:00-06:00",
+   "loadline_mw": 54724
+  },
+  {
+   "hour_end_central": "2026-12-15T18:00:00-06:00",
+   "loadline_mw": 57530
+  },
+  {
+   "hour_end_central": "2026-12-15T19:00:00-06:00",
+   "loadline_mw": 59005
+  },
+  {
+   "hour_end_central": "2026-12-15T20:00:00-06:00",
+   "loadline_mw": 58759
+  },
+  {
+   "hour_end_central": "2026-12-15T21:00:00-06:00",
+   "loadline_mw": 58604
+  },
+  {
+   "hour_end_central": "2026-12-15T22:00:00-06:00",
+   "loadline_mw": 57897
+  },
+  {
+   "hour_end_central": "2026-12-15T23:00:00-06:00",
+   "loadline_mw": 57659
+  },
+  {
+   "hour_end_central": "2026-12-16T00:00:00-06:00",
+   "loadline_mw": 54673
+  }
+ ]
+}

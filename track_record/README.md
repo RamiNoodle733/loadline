@@ -2,10 +2,11 @@
 
 Every forecast in [forecasts/](../forecasts) was published by the nightly GitHub Actions job before the day it predicts. A day is scored here once EIA publishes ERCOT's actual demand and ERCOT's own day-ahead forecast for it, usually a day or two after it ends. A miss is the average gap between forecast and actual demand across the day's hours.
 
-12 days scored. Average miss: Loadline 1.20 GW, ERCOT 0.55 GW, same hour last week 3.59 GW. Loadline was closer than ERCOT on 1 of 12 days.
+13 days scored. Average miss: Loadline 1.22 GW, ERCOT 0.54 GW, same hour last week 3.52 GW. Loadline was closer than ERCOT on 1 of 13 days.
 
 | Day | Loadline miss | ERCOT miss | Same hour last week | Actual peak | Loadline peak | ERCOT peak |
 |---|---|---|---|---|---|---|
+| 2026-12-13 | 1.36 GW | 0.50 GW | 2.73 GW | 56.8 GW | 56.4 GW | 57.2 GW |
 | 2026-12-12 | 1.17 GW | 0.31 GW | 3.42 GW | 52.4 GW | 54.0 GW | 52.6 GW |
 | 2026-12-11 | 0.92 GW | 0.41 GW | 4.14 GW | 59.4 GW | 56.5 GW | 59.2 GW |
 | 2026-12-10 | 1.16 GW | 0.39 GW | 3.58 GW | 57.4 GW | 55.9 GW | 57.2 GW |
