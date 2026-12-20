@@ -1,12 +1,12 @@
-"""Write the plain-English brief for a forecast day: python -m loadline.brief
+"""Inspect forecast context or explicitly opt in to writing a new brief.
 
-  python -m loadline.brief                     brief for tomorrow (the nightly job runs this)
-  python -m loadline.brief --day 2026-07-22    replay a past day using only what existed at its deadline
+  python -m loadline.brief                     show the paused status without downloading data
+  python -m loadline.brief --day 2026-07-22 --show-context   inspect a past day at its deadline
   python -m loadline.brief --show-context      print what the agent would read; no model call, no key needed
   python -m loadline.brief --fill-tool-results add tool results to briefs saved before they were recorded
 
 The agent works under the forecast's rule: it sees only what existed at 10:00 Central on day D-1.
-Needs ANTHROPIC_API_KEY. Without it the brief is skipped and the nightly job carries on.
+New briefs require --allow-paid-api and local credentials. Forecasting runs separately.
 """
 import argparse
 import json
@@ -132,13 +132,20 @@ def fill_tool_results(demand, weather_frame):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Write the plain-English brief for a forecast day.")
+    parser = argparse.ArgumentParser(description="Inspect forecast context or opt into a new brief.",
+                                     allow_abbrev=False)
+    parser.add_argument("--allow-paid-api", action="store_true",
+                        help="explicitly allow Claude API charges for this run only")
     parser.add_argument("--day", help="replay this past day instead of writing tomorrow's brief")
     parser.add_argument("--skip-download", action="store_true", help="use the data already on disk")
     parser.add_argument("--show-context", action="store_true", help="print what the agent would read and stop")
     parser.add_argument("--fill-tool-results", action="store_true",
                         help="add tool results to briefs saved before they were recorded, then stop")
     args = parser.parse_args()
+
+    if not (args.allow_paid_api or args.show_context or args.fill_tool_results):
+        print("New AI briefs are paused. Use --show-context to inspect the inputs without Claude.")
+        return
 
     if not args.skip_download:
         eia.download()

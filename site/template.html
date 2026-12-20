@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Loadline: tomorrow's Texas power demand, forecast before the day begins</title>
-<meta name="description" content="A live forecast of every hour of Texas grid (ERCOT) demand, published the day before, explained by an AI analyst whose every number is checked, and scored against ERCOT's own forecast.">
+<meta name="description" content="Hourly Texas grid demand forecasts, scored against actual demand and ERCOT's own forecast, with an archive of AI briefs.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Loadline: tomorrow's Texas power demand">
-<meta property="og:description" content="Forecast before the day begins, explained by an AI analyst, scored against ERCOT.">
+<meta property="og:description" content="Explore hourly Texas power forecasts, the track record against ERCOT and archived AI briefs.">
 <meta property="og:image" content="{{url}}img/og.jpg">
 <meta property="og:url" content="{{url}}">
 <meta name="twitter:card" content="summary_large_image">
@@ -41,7 +41,7 @@
   <div class="hero-labels" id="hero-labels" aria-hidden="true"></div>
   <div class="hero-copy">
     <h1 id="hero-title">Tomorrow's Texas power demand, forecast before the day begins.</h1>
-    <p>Every day at noon, Loadline forecasts the next day's demand on the Texas grid, hour by hour. An AI analyst explains the forecast, and code checks every number in it before it's published.</p>
+    <p>Loadline forecasts the next day's demand on the Texas grid, hour by hour. Once actual demand is available, you can see how close Loadline and ERCOT came.</p>
     {{hero_key}}
   </div>
   <p class="readout" id="readout" aria-live="polite">Drag to turn the year. Point at a day to read it, click to open it.</p>
@@ -77,16 +77,16 @@
         </li>
         <li>
           <span class="n">2</span>
-          <h3>Brief</h3>
+          <h3>Archived briefs</h3>
           <div class="step-icons"><figure><img src="img/icons/analyst.png" alt="" width="72" height="72"><figcaption>Claude</figcaption></figure><figure><img src="img/icons/similar.png" alt="" width="72" height="72"><figcaption>Similar days</figcaption></figure><figure><img src="img/icons/nws.png" alt="" width="72" height="72"><figcaption>NWS discussions</figcaption></figure><figure><img src="img/icons/forecast.png" alt="" width="72" height="72"><figcaption>Hourly forecast</figcaption></figure></div>
-          <p>An AI analyst, Claude running in a LangGraph workflow, writes a short note for the people who run power plants: the peak and when it hits, what's driving it, how far to trust it, and which hours to watch.</p>
-          <p>Before writing, it can pull up the most similar past days, search the National Weather Service's forecast discussions for the Dallas/Fort Worth, Houston and Austin/San Antonio offices, and read the hourly forecast.</p>
+          <p>For the archived forecasts, Claude ran in a LangGraph workflow and wrote notes for plant operators about the expected peak, what might drive it and which hours to watch.</p>
+          <p>It could look up similar days, search National Weather Service forecast discussions and read the hourly forecast.</p>
         </li>
         <li>
           <span class="n">3</span>
           <h3>Check</h3>
           <div class="step-icons"><figure><img src="img/icons/check.png" alt="" width="72" height="72"><figcaption>Every number</figcaption></figure><figure><img src="img/icons/score.png" alt="" width="72" height="72"><figcaption>Scored vs. ERCOT</figcaption></figure></div>
-          <p>The model writes the words; code supplies the numbers. Every number in a draft must appear in the fact sheet or in something a tool returned. A failing draft goes back with the reason, up to twice, and if it still fails, only the forecast is published.</p>
+          <p>Code checked each number in a draft against the fact sheet or a tool result. If the draft still failed after two revisions, only the forecast was published.</p>
           <p>Two days later, when the actual demand is published, the forecast is scored against it and against ERCOT's own day-ahead forecast.</p>
         </li>
       </ol>
@@ -168,7 +168,7 @@
 
 <section class="briefs wrap" id="briefs" aria-labelledby="briefs-title">
   <h2 id="briefs-title">Every brief, next to what happened</h2>
-  <p class="lede">Live briefs are written the day before. Replays rerun a past day with only the data that existed at its deadline, so you can check the analyst against the outcome. Open one to read it.</p>
+  <p class="lede">New briefs are paused. The archive includes live briefs written the day before and replays using only data available at each day's deadline. Open one to compare it with the outcome.</p>
   <div class="rows">{{rows}}</div>
 </section>
 </main>

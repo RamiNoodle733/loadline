@@ -1,6 +1,6 @@
 # Loadline
 
-**Live site: [raminoodle733.github.io/loadline](https://raminoodle733.github.io/loadline/)**, with tomorrow's forecast, the AI analyst's brief and the track record.
+**Live site: [raminoodle733.github.io/loadline](https://raminoodle733.github.io/loadline/)**, with the latest forecast, track record and archived AI briefs.
 
 ![A year of Texas power demand, one line per day, rendered in Blender](site/img/og.jpg)
 
@@ -17,11 +17,11 @@ A GitHub Actions job runs every day, the day before the forecast day. It commits
 Once EIA publishes the actual demand, about a day after the day ends, the forecast is scored in
 [track_record/](track_record/README.md).
 
-## The daily brief
+## Archived AI briefs
 
-After each forecast is published, an AI agent (Claude, run as a LangGraph workflow) writes a short,
-plain-English brief for the people who run power plants: tomorrow's peak and when it hits, what's
-driving it, how much to trust it, and which hours to watch. Briefs are saved in [briefs/](briefs).
+GitHub Actions publishes and scores forecasts without calling Claude. New briefs are paused.
+The [archive](briefs) preserves the notes Claude wrote in a LangGraph workflow for plant operators
+about each day's peak, what drove it, how much to trust it and which hours to watch.
 
 The agent works under the forecast's deadline (10:00 Central the day before) and can use:
 
@@ -52,16 +52,15 @@ graph TD;
   check -- every number checks out --> publish([brief published])
 ```
 
-Replay any past day with only what existed at its deadline:
+Score saved replays locally without a network connection or API key:
 
 ```sh
-python -m loadline.brief --day 2026-07-22 --show-context   # what the agent would read; no API key needed
-python -m loadline.brief --day 2026-07-22                  # writes briefs/replays/2026-07-22.md
+python -m loadline.evaluate
 ```
 
-Writing a brief needs `ANTHROPIC_API_KEY`; the nightly job reads it from the repository's secrets and
-skips the brief without it. It runs on Claude Opus 5.5, and if a safety check ever declines a request,
-the API retries it on Anthropic's recommended fallback model.
+The local `loadline.brief` command skips generation by default, even with credentials present.
+Use `--show-context` to inspect the inputs. Generating a new brief requires an explicit
+`--allow-paid-api` flag and local Anthropic credentials. No GitHub workflow runs that command.
 
 ## How well does the AI analyst do?
 

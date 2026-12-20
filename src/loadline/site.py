@@ -371,7 +371,7 @@ def brief_view(record, forecast, actuals):
         "headline": headline, "body": markdown(body, annotate) if body else "",
         "text": record.get("brief") or "", "sources": annotate.values, "facts": facts,
         "results_rerun": record.get("tool_results") == "re-run",
-        "verified": bool(verified), "numbers": record.get("numbers_checked") or 0,
+        "status": record.get("status"), "verified": bool(verified), "numbers": record.get("numbers_checked") or 0,
         "revisions": record.get("revisions", 0), "model": record.get("model", ""),
         "tools": sorted({TOOL_NAMES.get(t["tool"], t["tool"]) for t in record.get("tool_calls", [])}),
         "calls": calls,
@@ -413,12 +413,15 @@ def featured(view, forecast):
         meta = ("A replay: the forecast and brief Loadline would have published the day before, using only data that "
                 f"existed at 10 a.m. Central on {short_day(pd.Timestamp(view['day']) - pd.Timedelta(days=1))}. "
                 "The first live forecast appears here once it's published.")
-    brief = (f'<p class="lead">{esc(view["headline"])}</p>{view["body"]}' if view["verified"] else
-             "<p>The written brief for this day didn't pass the number check, so only the forecast was published.</p>")
-    return f"""
+    chart = f"""
   <h2 class="f-title">{esc(title)}</h2>
   <p class="f-meta">{esc(meta)}</p>
-  <div class="f-chart{' with-drivers' if (forecast or {}).get('drivers') else ''}"><div class="chart" data-chart="featured"></div>{'<div class="drivers" data-drivers="featured"></div>' if (forecast or {}).get('drivers') else ''}</div>
+  <div class="f-chart{' with-drivers' if (forecast or {}).get('drivers') else ''}"><div class="chart" data-chart="featured"></div>{'<div class="drivers" data-drivers="featured"></div>' if (forecast or {}).get('drivers') else ''}</div>"""
+    if view["status"] == "none":
+        return chart + '<p class="hint">New AI briefs are paused. <a href="#briefs">Read archived briefs</a>.</p>'
+    brief = (f'<p class="lead">{esc(view["headline"])}</p>{view["body"]}' if view["verified"] else
+             "<p>The written brief for this day didn't pass the number check, so only the forecast was published.</p>")
+    return chart + f"""
   <div class="f-brief">
     <article class="note">
       <h3>The analyst's brief</h3>
@@ -729,11 +732,14 @@ def build(out):
             totals = [h["loadline_mw"] for h in forecasts[top["day"]]["hours"]]
             charts["featured_drivers"] = {"groups": saved["groups"], "hours": hours, "tips": top["chart"]["tips"],
                                           "totals": totals, "peak": totals.index(max(totals))}
-    # The Texas map shows the weather behind the featured forecast.
-    weather_view = top if top and top.get("weather") else next((v for v in reversed(views) if v.get("weather")), None)
+    # Without a new brief, show the most recent dated weather example from the archive.
+    weather_view = top if top and top.get("weather") else max(
+        (v for v in views if v.get("weather")), key=lambda v: v["day"], default=None)
     if weather_view:
         charts["weather"] = {"day": weather_view["label"], "cities": weather_view["weather"]["cities"]}
-    weather_day = (day_label(weather_view["day"], year=False) if weather_view else "the forecast day")
+    weather_day = day_label(weather_view["day"], year=weather_view is not top) if weather_view else "the forecast day"
+    if weather_view and weather_view is not top:
+        weather_day += " (archived example)"
     for v in views:
         charts[f"{v['day']}-{v['kind']}"] = v["chart"]
 

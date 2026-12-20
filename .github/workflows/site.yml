@@ -1,13 +1,13 @@
 name: Website
 
 # Rebuilds the site from the repository and publishes it to GitHub Pages: after every push to main,
-# after each nightly forecast and replay (their own pushes don't trigger workflows), or by hand.
+# after each nightly forecast (its own pushes don't trigger workflows), or by hand.
 
 on:
   push:
     branches: [main]
   workflow_run:
-    workflows: ["Nightly forecast", "Replay briefs"]
+    workflows: ["Nightly forecast"]
     types: [completed]
   workflow_dispatch:
 
